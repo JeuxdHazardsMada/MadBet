@@ -1,0 +1,48 @@
+KLSBET — MOTEUR INTERNE AVIATOR GM + JETX
+
+Contenu du patch (fichiers modifiés/ajoutés uniquement)
+- supabase/migrations/20261215_klsbet_internal_crash_engine.sql
+- src/routes/aviator.js
+- src/routes/jetx.js
+- src/server.js (route API existante conservée)
+- app.js et app/app.js (les actions Aviator/JetX passent par l'API authentifiée)
+- index.html (cache-busting du frontend)
+- package.json (dépendances et commande start)
+
+INSTALLATION
+1. Faites une sauvegarde de la base Supabase et testez d'abord sur un projet de préproduction.
+2. Dans Supabase > SQL Editor, exécutez le fichier de migration SQL en entier.
+3. Remplacez les fichiers du patch dans le projet aux mêmes chemins. Ne remplacez pas les autres fichiers.
+4. À la racine du backend, exécutez `npm install`, puis `npm start`.
+5. Configurez dans l'environnement backend : SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY,
+   FRONTEND_ORIGIN et PORT. N'ajoutez jamais une clé service_role au frontend.
+6. Déployez le frontend et le backend, puis reconnectez-vous.
+
+FONCTIONNEMENT
+- Les tables ajoutées sont klsbet_game_rounds et klsbet_game_bets.
+- Les tours sont générés côté base avec une seed aléatoire, un hash SHA-256 publié
+  avant le tour et une révélation du seed après le crash.
+- Le calcul HMAC utilise la seed serveur, la seed client et le nonce. La vérification
+  Aviator reprend la convention de vérification déjà présente dans l'interface.
+- Le départ suivant est programmé cinq secondes après le crash précédent.
+- Les mises sont débitées de public.cash_wallets et les gains y sont crédités dans
+  la même transaction SQL que le règlement du pari. Le navigateur ne calcule jamais
+  le solde final.
+- Aviator : 400 à 500 000 MGA, deux emplacements one/two.
+- JetX : 1 000 à 100 000 MGA, un pari actif par tour.
+- Le plafond de versement par pari est de 25 000 000 MGA.
+- Les accès directs aux tables de jeu sont révoqués ; les RPC nécessitent une session
+  authentifiée. Les routes Express vérifient le JWT Supabase avant chaque action.
+
+IMPORTANT — AVANT L'ARGENT RÉEL
+Ce patch crée un moteur KLSBET indépendant ; il ne s'agit pas du moteur officiel
+Aviator ou JetX d'un fournisseur. Le moteur SQL doit encore être validé sur un
+projet de test avec des tests de concurrence, de règlement, de cashout à la limite
+du crash et de vérification des preuves. Ne l'activez pas en production avec de
+l'argent réel avant un audit indépendant du RNG, des règles de paiement et des
+obligations réglementaires applicables.
+
+AUTH, dépôt et retrait
+La migration est additive : elle ne remplace aucune fonction Auth, aucune table de
+cash_transactions, aucune fonction de dépôt/retrait et ne modifie pas les soldes
+existants lors de son installation.
