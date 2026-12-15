@@ -209,11 +209,12 @@ async function refreshAccount() {
     const isSuspended=Boolean(access?.is_suspended ?? profile?.is_suspended);
     if (isSuspended) { await sb.auth.signOut(); token=null; refreshToken=null; localStorage.removeItem('klsbet_token'); localStorage.removeItem('klsbet_refresh_token'); localStorage.removeItem('klsbet_user'); throw new Error('Ce compte est temporairement suspendu. Contactez le service client.'); }
     const normalizedEmail=String(user.email||'').trim().toLowerCase();
-    const roleFromDatabase=String(access?.role || profile?.role || '').toLowerCase();
-    // L'accès administrateur exige le rôle admin confirmé en base
-    // ET l'adresse du compte administrateur MadBet désigné.
+    // Le profil personnel Supabase est la source de vérité du rôle MadBet.
+    // Le RPC historique peut renvoyer un rôle provenant d'un ancien schéma
+    // KLSBET : il ne doit jamais écraser le rôle réellement stocké dans profiles.
+    const roleFromDatabase=String(profile?.role || '').trim().toLowerCase();
     const isDesignatedAdmin = normalizedEmail === 'madbet.mg@gmail.com';
-    const hasAdminRole = roleFromDatabase === 'admin';
+    const hasAdminRole = Boolean(profile) && roleFromDatabase === 'admin';
     const role = (hasAdminRole && isDesignatedAdmin) ? 'admin' : 'user';
     adminAccessVerified = !isSuspended && hasAdminRole && isDesignatedAdmin;
     currentUser={id:user.id,email:user.email,fullName:profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',role,isSuspended};

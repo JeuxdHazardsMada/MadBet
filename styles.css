@@ -2081,7 +2081,9 @@ body:has([data-view="auth"]:not([hidden])) #bottomNav{display:none!important;vis
 [data-view="profile"] a {
   -webkit-tap-highlight-color: transparent;
 }
-[data-view="profile"] [data-profile-admin][hidden], [data-view="profile"] #profileAdminCard[hidden] { display: none !important; }
+[data-view="profile"] #profileAdminCard[hidden] {
+  display: none !important;
+}
 
 
 /* MadBet 2.4.15 — ajustements responsive du profil */
@@ -2114,9 +2116,3 @@ body:has([data-view="auth"]:not([hidden])) #bottomNav{display:none!important;vis
     max-width: 100%;
   }
 }
-
-
-/* MadBet 2.4.16 — admin visibility fix: only hidden attributes control visibility. */
-[data-view="profile"] #profileAdminCard:not([hidden]) { display: block !important; visibility: visible !important; }
-[data-view="profile"] [data-profile-admin]:not([hidden]) { display: flex !important; visibility: visible !important; }
-[data-view="admin"][hidden] { display: none !important; }
