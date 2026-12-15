@@ -1,0 +1,8 @@
+KLSBET FOOT VIRTUEL V5
+- Ajout du règlement serveur des tickets terminés.
+- Paiement des tickets gagnants dans le portefeuille cash_wallets existant.
+- Remboursement des tickets void lorsque l'un des matchs est annulé.
+- Ledger bet_payout / bet_refund pour audit.
+- Exécution limitée à service_role / postgres.
+- Les marchés non supportés restent pending.
+- Interface V4 conservée sans changement visuel.

@@ -1,0 +1,6 @@
+V3 - Coupon en deux étapes
+- Ajout de la validation des sélections avant l'étape de mise.
+- Relecture des matchs depuis Supabase avant validation.
+- Refus si un match n'est plus scheduled ou si la cote a changé.
+- Ajout de l'aperçu de mise et du gain potentiel.
+- Aucun débit MGA ni placement de pari activé dans cette version.

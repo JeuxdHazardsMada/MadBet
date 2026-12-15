@@ -1,0 +1,20 @@
+KLSBET — AJOUTS ADMIN UNIQUEMENT
+
+Fichiers ajoutés/modifié :
+- admin-enhancements.js : interface Admin en 5 rubriques, rapports, filtres, exports, notifications, pagination de 5 éléments.
+- supabase/migrations/20261213_klsbet_admin_complete_addons.sql : fonctions RPC sécurisées en lecture seule pour les rapports et la pagination.
+- index.html : une seule balise script ajoutée après app.js pour charger admin-enhancements.js.
+
+INSTALLATION
+1. Copier admin-enhancements.js à la racine du projet, à côté de app.js.
+2. Copier le fichier SQL dans supabase/migrations/ puis exécuter son contenu dans Supabase SQL Editor.
+3. Dans index.html, vérifier que le script admin-enhancements.js est chargé après app.js (déjà ajouté dans ce patch).
+4. Déployer les fichiers et recharger l'application.
+
+SÉCURITÉ ET LIMITES
+- Les fonctions RPC vérifient le rôle admin et l'état non suspendu.
+- Les rapports sont en lecture seule : aucun solde, mise, cashout, résultat ou moteur de jeu n'est modifié.
+- Les demandes de caisse en attente gardent les boutons et le traitement existants.
+- Les listes longues sont paginées par 5 éléments; utilisateurs et transactions utilisent une pagination côté serveur.
+- Les statistiques n'affichent que les données réellement présentes dans les tables.
+- La rubrique Jeux est volontairement consultative : l'activation/désactivation des moteurs n'est pas ajoutée, afin de ne pas modifier le fonctionnement des jeux hors Admin.

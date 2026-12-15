@@ -1,0 +1,17 @@
+KLSBET — CORRECTIF AVIATOR GM UNIQUEMENT
+
+Fichiers à remplacer à la racine du projet :
+- index.html
+- app.js
+- styles.css
+
+Historique Aviator GM :
+- Affiche les 10 derniers tours directement sur la page, en deux rangées alignées de 5 résultats (5 en haut et 5 en bas).
+- Un bouton ouvre une nouvelle fenêtre dédiée aux 20 tours précédents (tours 11 à 30).
+- La fenêtre possède plusieurs commandes Fermer et se ferme aussi avec la touche Échap pour revenir à l'écran du jeu.
+- Chaque coefficient, sur la page ou dans la fenêtre des 20 autres tours, reste cliquable et ouvre uniquement la preuve du tour choisi.
+- Les résultats proviennent de la fonction Supabase existante klsbet_aviator_list_proofs (30 tours).
+- Le rendu ne clignote pas lors des actualisations périodiques : la liste est redessinée uniquement si les données changent.
+
+Installation : remplacez uniquement ces trois fichiers. Aucune migration SQL supplémentaire n'est ajoutée.
+Ne remplacez aucun autre fichier. JetX, Menu, Casino, Profil, Admin, Authentification, soldes, mises et configuration Supabase restent hors périmètre.

@@ -1,0 +1,11 @@
+KLSBET FOOT VIRTUEL — VERSION 7
+
+- Ajout d’un moteur SQL autonome planifié par Supabase Cron.
+- Génération de matchs partagés pour deux pools distincts : clubs européens et sélections nationales.
+- Démarrage automatique des matchs, progression de minute, score final et événements de but.
+- Cotes 1X2 conservées dans market_data ; le placement reste contrôlé par la RPC V4.
+- Règlement des tickets terminés via la fonction V5.
+- Interface conservée depuis la V6 : app.js et index.html. Aucun changement de styles.css.
+
+Les affiches, scores, cotes et événements générés sont des données de jeu virtuel KLSBET,
+pas des calendriers ni résultats officiels de l’UEFA, de la FIFA ou d’autres compétitions réelles.

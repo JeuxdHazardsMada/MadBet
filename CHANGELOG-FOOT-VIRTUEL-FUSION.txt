@@ -1,0 +1,6 @@
+Correctif fusion Foot Virtuel
+- Répare le mauvais point d'entrée (racine vs dossier app/).
+- Score live visible, horloge Madagascar et chronomètre depuis started_at.
+- Résumé des événements disponibles et pagination de 3 matchs.
+- Bouton de pari piloté par les validations du formulaire et RPC V4.
+- Versions de cache JS/CSS incrémentées.

@@ -1,0 +1,13 @@
+État exact du code source examiné (KLSBET-main (3).zip)
+
+1) src/routes/virtual.js : POST /bet est explicitement verrouillé avec HTTP 423.
+2) GET /wallet lit cash_wallets.balance en lecture seule.
+3) migrations 20261213_klsbet_virtual_my_bets_readonly.sql et
+   20261213_klsbet_virtual_shared_results_readonly.sql sont en lecture seule.
+4) index.html indique encore que les mises MGA sont indisponibles.
+5) app.js accepte actuellement les sélections pour les matchs live (il bloque seulement
+   les matchs finished), ce qui doit être corrigé avant tout lancement.
+6) Les matchs et résultats du moteur actuel sont générés à la volée dans le backend;
+   ils ne constituent pas encore un calendrier persistant géré par un planificateur.
+
+Ce paquet ne prétend donc pas que les paris MGA sont déjà opérationnels.

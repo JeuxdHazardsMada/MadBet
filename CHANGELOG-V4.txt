@@ -1,0 +1,10 @@
+KLSBET FOOT VIRTUEL — VERSION 4
+
+- Activation du placement du coupon via Supabase RPC.
+- Débit transactionnel du portefeuille MGA cash_wallets existant.
+- Contrôle serveur du solde, du statut du compte, des horaires, marchés et cotes.
+- Idempotence du placement via request_id.
+- Historique individuel des tickets et ledger avec RLS.
+- Aucun fournisseur de données sportives externe.
+
+Non inclus : génération serveur automatique des matchs et règlement/paiement des gains (versions ultérieures).

@@ -1,0 +1,56 @@
+--- a/app.js
++++ b/app.js
+@@ -994,6 +994,33 @@
+   const fmt=n=>Math.max(0,Number(n)||0).toLocaleString('fr-FR',{maximumFractionDigits:0});
+   let walletBalance=null;
+   let walletLoading=false;
++  let walletChannel=null;
++  let walletChannelUserId=null;
++
++  async function subscribeWalletUpdates(){
++    if(!sb || !currentUser?.id) return;
++    if(walletChannel && walletChannelUserId===currentUser.id) return;
++    if(walletChannel){try{await sb.removeChannel(walletChannel);}catch{} walletChannel=null;}
++    walletChannelUserId=currentUser.id;
++    walletChannel=sb.channel(`vf-wallet-${currentUser.id}`)
++      .on('postgres_changes',{
++        event:'UPDATE',schema:'public',table:'cash_wallets',
++        filter:`user_id=eq.${currentUser.id}`
++      },payload=>{
++        const next=Number(payload?.new?.balance);
++        if(!Number.isFinite(next)||next<0) return;
++        walletBalance=next;
++        const balance=document.getElementById('vfBalance');
++        if(balance) balance.textContent=fmt(next)+' MGA';
++        const status=document.querySelector('.vf-status small');
++        if(status) status.textContent='Solde actualisé en temps réel depuis votre compte KLSBET.';
++      })
++      .subscribe(status=>{
++        if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
++          console.warn('Synchronisation temps réel du portefeuille indisponible:',status);
++        }
++      });
++  }
+ 
+   async function loadRealWallet(){
+     if(!sb) throw new Error('Connexion Supabase indisponible.');
+@@ -1022,6 +1049,7 @@
+       <footer class="vf-footnote">Mise minimale prévue : 1 000 MGA · Mise maximale prévue : 10 000 MGA. Aucun pari n'est actuellement accepté.</footer>
+     </section>`;
+     await refreshWalletDisplay();
++    await subscribeWalletUpdates();
+   }
+ 
+   async function refreshWalletDisplay(){
+@@ -1046,7 +1074,10 @@
+     const refresh=event.target.closest('#vfRefresh');
+     if(refresh)refreshWalletDisplay();
+   });
+-  window.KLSBETVirtualAPI={getBalance:loadRealWallet,refreshBalance:refreshWalletDisplay};
++  window.addEventListener('pagehide',()=>{
++    if(walletChannel && sb){sb.removeChannel(walletChannel).catch(()=>{});walletChannel=null;walletChannelUserId=null;}
++  });
++  window.KLSBETVirtualAPI={getBalance:loadRealWallet,refreshBalance:refreshWalletDisplay,subscribeWalletUpdates};
+ })();
+ 
+ // JetX — tours partagés et mises MGA réglées côté Supabase.

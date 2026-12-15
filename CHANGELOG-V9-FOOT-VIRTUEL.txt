@@ -1,0 +1,9 @@
+KLSBET FOOT VIRTUEL V9
+- Remplacement contrôlé du job Cron moteur par une tâche V9 unique.
+- Nouveaux matchs identifiés klsbet-v9-*.
+- Génération déterministe et idempotente des buts et cartons.
+- Probabilité de carton rouge portée à 1/3 par match.
+- Score calculé depuis les événements de buts persistés.
+- Vues statistiques par match et buteurs.
+- Conservation des matchs et historiques V7/V8.
+- Aucun changement wallet, balance, tickets ou règlement.

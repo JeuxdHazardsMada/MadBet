@@ -1,0 +1,8 @@
+KLSBET FOOT VIRTUEL V6
+- Ajout d'un job Supabase Cron chaque minute pour appeler le règlement sécurisé V5.
+- Ajout des tables de matchs et d'événements à la publication Realtime Supabase lorsque disponible.
+- Ajout de l'écoute Realtime côté interface avec polling de secours de 15 secondes.
+- Nettoyage du canal Realtime lors de la fermeture de la vue.
+- Correction du texte obsolète indiquant qu'aucun montant n'était débité.
+- Aucun changement de styles.css.
+- Aucun générateur de matchs ou de scores ajouté dans cette version.

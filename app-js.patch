@@ -1,0 +1,24 @@
+--- a/app.js
++++ b/app.js
+@@ -187,7 +187,7 @@
+     let virtualRows = [];
+     let virtualUnavailable = false;
+     try {
+-      const response = await db.rpc('klsbet_virtual_my_bets', {p_limit:100});
++      const response = await db.rpc('klsbet_virtual_my_bets_with_results', {p_limit:100});
+       if (response.error) throw response.error;
+       virtualRows = Array.isArray(response.data) ? response.data : [];
+     } catch (virtualError) {
+@@ -199,7 +199,11 @@
+       const outcome = bet.status === 'won' ? `+${money(bet.payout)}` : bet.status === 'lost' ? `-${money(bet.stake)}` : bet.status === 'void' ? 'Remboursé' : 'En attente';
+       const fixture = `${escapeHtml(bet.home_team)} – ${escapeHtml(bet.away_team)}`;
+       const details = `${escapeHtml(bet.competition)} · ${escapeHtml(bet.market)} : ${escapeHtml(bet.selection)} · Cote ${Number(bet.odds || 0).toFixed(2)}x`;
+-      return `<article class="profile-bet-row"><div class="profile-bet-title"><strong>⚽ ${fixture}</strong><small>${details} · Mise ${money(bet.stake)} · ${new Date(bet.created_at).toLocaleString('fr-FR')}</small></div><span class="profile-bet-status ${escapeHtml(bet.status)}">${statusLabel}</span><b>${outcome}</b></article>`;
++      const matchState = bet.match_status === 'finished' ? 'Match terminé' : bet.match_status === 'live' ? 'Match en direct' : bet.match_status === 'cancelled' ? 'Match annulé' : bet.match_status === 'scheduled' ? 'À venir' : 'Résultat indisponible';
++      const score = Number.isInteger(bet.home_score) && Number.isInteger(bet.away_score) ? `${bet.home_score} – ${bet.away_score}` : '—';
++      const resultLine = `<small class="profile-bet-match-result">${matchState} · Score commun : ${score}${bet.result_updated_at ? ` · MAJ ${new Date(bet.result_updated_at).toLocaleString('fr-FR')}` : ''}</small>`;
++      const settlementNote = bet.status === 'pending' && bet.match_status === 'finished' ? '<small class="profile-bet-match-result">Ticket en attente de validation — aucun règlement automatique activé.</small>' : '';
++      return `<article class="profile-bet-row"><div class="profile-bet-title"><strong>⚽ ${fixture}</strong><small>${details} · Mise ${money(bet.stake)} · ${new Date(bet.created_at).toLocaleString('fr-FR')}</small>${resultLine}${settlementNote}</div><span class="profile-bet-status ${escapeHtml(bet.status)}">${statusLabel}</span><b>${outcome}</b></article>`;
+     }).join('');
+     const virtualSection = `<section class="profile-game-history"><h3>⚽ Foot Virtuel</h3>${virtualUnavailable ? '<div class="empty-state">Historique Foot Virtuel indisponible : appliquez la migration SQL fournie avec ce correctif.</div>' : (virtualHtml || '<div class="empty-state">Aucun pari Foot Virtuel enregistré pour le moment.</div>')}</section>`;
+     panel.innerHTML = `<div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Mes paris</h2><p>Historique personnel des paris et résultats</p></div></div><section class="profile-game-history"><h3>✈ Aviator GM</h3>${aviatorRows || '<div class="empty-state">Aucun pari Aviator enregistré pour le moment.</div>'}</section>${virtualSection}<section class="profile-game-history profile-game-pending"><h3>Autres jeux</h3><p>Historique disponible après vérification et activation de chaque jeu.</p></section>`;

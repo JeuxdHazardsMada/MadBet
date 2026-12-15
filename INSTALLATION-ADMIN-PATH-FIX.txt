@@ -1,0 +1,15 @@
+KLSBET — CORRECTIF DE CHARGEMENT ADMIN
+
+Constat : app/index.html charge admin-enhancements.js avec un chemin relatif au dossier /app/, alors que le fichier existait uniquement à la racine.
+
+Fichier ajouté :
+- app/admin-enhancements.js
+
+Installation :
+1. Copier le dossier app/ dans le projet en fusionnant les fichiers.
+2. Ne pas remplacer app/index.html ni app/app.js.
+3. Le fichier racine admin-enhancements.js et la migration SQL Admin déjà présents restent inchangés.
+4. Déployer puis recharger /app/ si cette route est utilisée.
+
+Ce correctif ne modifie ni Supabase, ni les soldes, ni les paris, ni les jeux.
+La migration SQL Admin existante doit déjà avoir été exécutée pour activer les rapports et la pagination serveur.
