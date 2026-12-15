@@ -5,7 +5,7 @@
 
 ## Cause identifiée
 Dans la version fournie, le navigateur envoyait l'inscription, la connexion, la vérification e-mail, la récupération de session et la déconnexion vers `${location.origin}/api/auth/...`.
-Le site est publié sur `mg.klsbet.workers.dev`, mais le projet fourni ne contient pas de Worker qui expose ces routes `/api/auth`. Le serveur Express (`src/server.js`) existe séparément : s'il n'est pas déployé et relié au domaine, les appels renvoient 404.
+Le site est publié sur `mg.madbet.workers.dev`, mais le projet fourni ne contient pas de Worker qui expose ces routes `/api/auth`. Le serveur Express (`src/server.js`) existe séparément : s'il n'est pas déployé et relié au domaine, les appels renvoient 404.
 
 ## Correctif appliqué
 L'authentification du navigateur utilise maintenant directement Supabase Auth via le client Supabase déjà chargé dans `index.html` :
@@ -21,7 +21,7 @@ Les appels `/api/aviator/...` restent dirigés vers l'API KLSBET. Ce correctif s
 Dans le même projet Supabase dont l'URL et la clé publishable sont configurées dans `index.html` :
 1. Authentication → Sign In / Providers → Email : activé.
 2. Si « Confirm email » est activé, le modèle « Confirm signup » doit contenir `{{ .Token }}` pour que l'utilisateur puisse saisir le code à 6 chiffres dans l'application.
-3. Authentication → URL Configuration : ajouter `https://mg.klsbet.workers.dev` aux URL autorisées si des liens e-mail de confirmation sont utilisés.
+3. Authentication → URL Configuration : ajouter `https://mg.madbet.workers.dev` aux URL autorisées si des liens e-mail de confirmation sont utilisés.
 4. Vérifier que la clé dans `index.html` est une clé publishable/anon du même projet. Ne jamais mettre une clé `service_role` dans le navigateur.
 
 ## Déploiement

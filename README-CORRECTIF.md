@@ -21,7 +21,7 @@ Dans Supabase Dashboard :
 
 ## Important : backend du jeu
 L'authentification e-mail est indépendante du backend Express. Les routes Aviator (`/api/aviator/live`) nécessitent toujours que `src/server.js` soit déployé sur un hébergeur Node.js et que `window.KLSBET_API_URL` dans `index.html` pointe vers son URL publique, par exemple `https://votre-api.example.com/api`.
-Le domaine `mg.klsbet.workers.dev` ne devient pas automatiquement un serveur Express simplement parce que les fichiers frontend y sont publiés. Sans URL réelle du backend, le jeu en direct peut encore afficher une erreur 404 ; je ne peux pas garantir le fonctionnement complet du jeu sans ce déploiement.
+Le domaine `mg.madbet.workers.dev` ne devient pas automatiquement un serveur Express simplement parce que les fichiers frontend y sont publiés. Sans URL réelle du backend, le jeu en direct peut encore afficher une erreur 404 ; je ne peux pas garantir le fonctionnement complet du jeu sans ce déploiement.
 
 ## Sécurité
 Ne publiez jamais le fichier `.env` dans le dépôt frontend. Le secret `AVIATOR_ROUND_SECRET` présent dans l'archive fournie doit être remplacé par une nouvelle valeur aléatoire privée, car il a été inclus dans l'archive. Ne publiez jamais une clé `service_role`.

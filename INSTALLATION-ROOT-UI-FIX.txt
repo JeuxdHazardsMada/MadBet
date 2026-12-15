@@ -1,7 +1,7 @@
 KLSBET — ROOT UI FIX (FICHIERS MODIFIÉS UNIQUEMENT)
 
 IMPORTANT: Cette correction cible les fichiers servis par le site à la racine du projet.
-Les précédents fichiers app/index.html et app/styles.css ne correspondaient pas à la page réellement servie par mg.klsbet.workers.dev, d'où l'absence de changement visible.
+Les précédents fichiers app/index.html et app/styles.css ne correspondaient pas à la page réellement servie par mg.madbet.workers.dev, d'où l'absence de changement visible.
 
 Fichiers à remplacer à la racine du dépôt KLSBET-main:
 - index.html

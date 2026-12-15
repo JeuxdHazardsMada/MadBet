@@ -15,9 +15,9 @@
 4. Redéployez le frontend.
 
 ## Configuration API obligatoire
-Le frontend appelle par défaut `${location.origin}/api`. Le projet fourni contient un backend Express séparé (`src/server.js`). Un déploiement statique sur `mg.klsbet.workers.dev` ne démarre pas automatiquement ce serveur Express.
+Le frontend appelle par défaut `${location.origin}/api`. Le projet fourni contient un backend Express séparé (`src/server.js`). Un déploiement statique sur `mg.madbet.workers.dev` ne démarre pas automatiquement ce serveur Express.
 
-Après avoir déployé le backend sur un hébergeur Node.js, remplacez dans `index.html` la valeur de `window.KLSBET_API_URL` par l’URL publique réelle du backend, par exemple `https://VOTRE-API.example.com/api` (remplacez l’exemple par votre vraie URL). Configurez aussi `FRONTEND_ORIGIN=https://mg.klsbet.workers.dev` dans l’environnement du backend, puis vérifiez `https://VOTRE-API.example.com/api/health`.
+Après avoir déployé le backend sur un hébergeur Node.js, remplacez dans `index.html` la valeur de `window.KLSBET_API_URL` par l’URL publique réelle du backend, par exemple `https://VOTRE-API.example.com/api` (remplacez l’exemple par votre vraie URL). Configurez aussi `FRONTEND_ORIGIN=https://mg.madbet.workers.dev` dans l’environnement du backend, puis vérifiez `https://VOTRE-API.example.com/api/health`.
 
 Les routes nécessaires sont `/api/auth/*` et `/api/aviator/live`. Sans backend accessible et autorisé par CORS, l’inscription, la connexion et le flux Aviator ne peuvent pas fonctionner.
 

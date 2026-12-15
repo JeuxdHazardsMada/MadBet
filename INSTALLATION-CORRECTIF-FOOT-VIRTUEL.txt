@@ -23,7 +23,7 @@ KLSBET — CORRECTIF DE CONFIGURATION FOOT VIRTUEL
 4) Configurer les variables non secrètes du Worker dans Cloudflare/Wrangler :
    SUPABASE_URL = URL de votre projet Supabase
    SUPABASE_PUBLISHABLE_KEY = clé publishable de votre projet Supabase
-   FRONTEND_ORIGIN = https://mg.klsbet.workers.dev
+   FRONTEND_ORIGIN = https://mg.madbet.workers.dev
 
    Pour tester localement : copier .dev.vars.example en .dev.vars et renseigner les
    valeurs locales. .dev.vars est désormais ignoré par Git.
