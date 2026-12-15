@@ -9,8 +9,18 @@ import jetxRoutes from './routes/jetx.js';
 
 const app = express();
 app.use(helmet());
-const origins = (process.env.FRONTEND_ORIGIN || 'http://localhost:5500').split(',').map(v => v.trim());
-app.use(cors({ origin: origins, credentials:true }));
+const configuredOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:5500').split(',').map(v => v.trim()).filter(Boolean);
+// Production Cloudflare domain plus any explicitly configured preview/local origins.
+const allowedOrigins = new Set([...configuredOrigins, 'https://mg.madbet.workers.dev']);
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error(`Origine CORS non autorisée: ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(express.json({ limit:'20kb' }));
 app.use('/api', rateLimit({ windowMs:15*60*1000, limit:5000, standardHeaders:true, legacyHeaders:false }));
 app.get('/api/health', (_req,res) => res.json({ status:'ok', app:'MadBet API' }));
