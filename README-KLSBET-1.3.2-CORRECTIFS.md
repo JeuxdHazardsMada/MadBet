@@ -12,7 +12,7 @@
 1. Sauvegardez votre projet actuel.
 2. Remplacez uniquement les fichiers fournis dans leurs dossiers correspondants.
 3. Dans Supabase > SQL Editor, exécutez `supabase/migrations/20261212_klsbet_admin_console.sql` avec le compte propriétaire du projet.
-4. Assurez-vous que le compte `klsbet.mg@gmail.com` existe déjà dans Authentication > Users et que l’adresse est confirmée.
+4. Assurez-vous que le compte `madbet.mg@gmail.com` existe déjà dans Authentication > Users et que l’adresse est confirmée.
 5. Si ce compte n'existait pas lors de l'exécution de la migration, relancez uniquement :
 
 ```sql
@@ -20,11 +20,11 @@ UPDATE public.profiles p
 SET role = 'admin', is_suspended = false, updated_at = now()
 FROM auth.users u
 WHERE u.id = p.user_id
-  AND lower(u.email) = lower('klsbet.mg@gmail.com');
+  AND lower(u.email) = lower('madbet.mg@gmail.com');
 ```
 
 6. Déployez le frontend sur Cloudflare Pages/Workers selon votre configuration.
-7. Connectez-vous avec `klsbet.mg@gmail.com`, ouvrez Menu > Administration et testez la recherche et les actions sur un compte de test.
+7. Connectez-vous avec `madbet.mg@gmail.com`, ouvrez Menu > Administration et testez la recherche et les actions sur un compte de test.
 
 ## Fonctions Admin ajoutées
 - Indicateurs : comptes inscrits, actifs sur 30 jours, administrateurs, comptes suspendus et total des crédits démo.
@@ -35,7 +35,7 @@ WHERE u.id = p.user_id
 - Un administrateur ne peut pas modifier ou suspendre son propre compte depuis cette console.
 
 ## Important
-- L'adresse de contact devient `klsbet.mg@gmail.com`.
+- L'adresse de contact devient `madbet.mg@gmail.com`.
 - La protection empêche la copie ordinaire du texte depuis l'interface, mais ne peut pas empêcher les captures d'écran ou toutes les méthodes techniques d'extraction.
 - KLSBET conserve ici son fonctionnement de démonstration : les soldes sont des crédits démo et aucun dépôt, retrait ou pari en argent réel n'est activé. Une exploitation avec argent réel nécessite les autorisations applicables, des fournisseurs agréés, des contrôles d'âge et de jeu responsable, ainsi qu'un système de paiement et de jeu audité.
 - Ne publiez jamais `.env`, `service_role` ou des secrets backend dans le frontend ou un dépôt public. Le ZIP correctif n'inclut pas `.env`.

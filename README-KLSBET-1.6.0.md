@@ -12,7 +12,7 @@
 1. Faites une sauvegarde de votre projet et de votre base Supabase.
 2. Remplacez `index.html`, `app.js` et `styles.css` par ceux du correctif.
 3. Dans Supabase Dashboard → SQL Editor, exécutez le fichier `20261212_klsbet_cashier_requests.sql` **après** les migrations KLSBET qui créent `profiles` et `klsbet_admin_audit_logs`.
-4. Vérifiez que le compte `klsbet.mg@gmail.com` a bien `role = 'admin'` dans `public.profiles`.
+4. Vérifiez que le compte `madbet.mg@gmail.com` a bien `role = 'admin'` dans `public.profiles`.
 5. Déployez le site et videz le cache du navigateur.
 
 ## Fonctionnement

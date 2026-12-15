@@ -11,6 +11,6 @@
 2. Copier les fichiers modifiés à la racine du projet en remplaçant les versions précédentes.
 3. Déployer le site Cloudflare Pages/Workers selon le déploiement actuel.
 4. Vider le cache du navigateur ou recharger la page.
-5. Se connecter avec le compte administrateur `klsbet.mg@gmail.com` pour voir la carte « Espace administrateur » dans Profil.
+5. Se connecter avec le compte administrateur `madbet.mg@gmail.com` pour voir la carte « Espace administrateur » dans Profil.
 
 Les actions Déposer et Retirer affichent uniquement les écrans d’information déjà prévus dans l’application. Aucun paiement réel n’est activé par cette mise à jour. Les fonctions d’administration continuent d’utiliser les RPC Supabase sécurisées déjà configurées.

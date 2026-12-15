@@ -10,7 +10,7 @@
 2. Dans Supabase > SQL Editor, exécuter toute la migration SQL fournie.
 3. Dans Supabase > Authentication > Providers > Email, activer Email. Pour la vérification par code, configurer le modèle de confirmation avec `{{ .Token }}`.
 4. Dans Authentication > URL Configuration, ajouter l'URL exacte du site dans Site URL et Redirect URLs.
-5. Créer le compte `klsbet.mg@gmail.com` depuis l'écran Créer un compte, confirmer l'adresse e-mail, puis exécuter à nouveau la dernière instruction `UPDATE ... role='admin'` de la migration (si le compte n'existait pas au moment du premier passage).
+5. Créer le compte `madbet.mg@gmail.com` depuis l'écran Créer un compte, confirmer l'adresse e-mail, puis exécuter à nouveau la dernière instruction `UPDATE ... role='admin'` de la migration (si le compte n'existait pas au moment du premier passage).
 6. Se déconnecter puis se reconnecter. Le bouton Administration apparaît dans Menu.
 
 ## Sécurité et limites
