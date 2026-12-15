@@ -1,0 +1,22 @@
+PATCH KENOD MG — PLAGE 1 À 100
+
+Fichier modifié :
+- app/app.js
+- app.js (copie racine synchronisée)
+
+Modification :
+- La grille de sélection affiche désormais les numéros 1 à 100.
+- AUTO PICK choisit toujours 5 numéros parmi les 100.
+- La limite de sélection reste de 10 numéros maximum.
+
+Installation :
+1. Faites une sauvegarde de votre projet.
+2. Remplacez les deux fichiers par ceux du patch en gardant exactement leurs chemins.
+3. Redéployez votre application Cloudflare.
+
+IMPORTANT : ce patch ne crée pas encore le tirage partagé 24/7 ni les migrations de paiement.
+Le code frontend existant appelle des RPC Supabase dont les définitions SQL ne sont pas
+présentes dans l'archive fournie. Pour écrire les migrations sûres des quatre jeux sans
+risquer le solde, exécutez SCHEMA-CHECK-GAMES.sql dans Supabase SQL Editor et envoyez
+le résultat. Il faut connaître les colonnes et les fonctions réellement présentes avant
+de créer les RPC de mise, débit, gain et cashout.
