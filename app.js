@@ -90,14 +90,14 @@ async function api(path, options={}) {
 }
 function showView(view) {
   if (view === 'admin' && !canOpenAdmin()) {
-    showNotice('Accès réservé aux administrateurs.', 'error');
+    // Un compte standard ne doit jamais voir de notification ni d'entrée admin.
     view = 'profile';
   }
   const previousView = document.querySelector('[data-view]:not([hidden])')?.dataset.view || null;
   if (previousView && previousView !== view && typeof KLSBET_AUDIO !== 'undefined') KLSBET_AUDIO.stop();
   if (view !== 'splash' && view !== 'auth' && view !== 'category') localStorage.setItem('klsbet_last_view', view);
   document.querySelectorAll('[data-view]').forEach(section => { const active = section.dataset.view === view; section.hidden = !active; section.setAttribute('aria-hidden', String(!active)); });
-  if (view === 'profile') { document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => { if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false; }); const adminCard = $('#profileAdminCard'); if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); } returnToProfileHome(); }
+  if (view === 'profile') { document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => { if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false; }); const adminCard = $('#profileAdminCard'); if (adminCard) { const allowed = canOpenAdmin(); adminCard.hidden = !allowed; adminCard.setAttribute('aria-hidden', String(!allowed)); adminCard.style.display = allowed ? '' : 'none'; } returnToProfileHome(); }
   // Close overlays belonging to the previous game whenever navigation changes.
   if (view !== 'game') { ['aviatorProofModal','aviatorHistoryModal'].forEach(id => { const modal = document.getElementById(id); if (modal) modal.hidden = true; }); document.body.classList.remove('aviator-proof-open','aviator-history-open'); }
   if (view !== 'jetx') { const modal = document.getElementById('jetxHistoryModal'); if (modal) modal.hidden = true; document.body.classList.remove('jetx-modal-open'); }
@@ -604,7 +604,7 @@ function renderAdminAudit(items) {
   });
 }
 async function updateAdminUser(user, patch) {
-  if(!canOpenAdmin()) return showNotice('Accès réservé aux administrateurs.','error');
+  if(!canOpenAdmin()) return;
   const role=patch.role||user.role;
   const suspended=patch.is_suspended===undefined?Boolean(user.is_suspended):Boolean(patch.is_suspended);
   const action=patch.role ? (role==='admin'?'promouvoir cet utilisateur administrateur':'retirer son rôle administrateur') : (suspended?'suspendre ce compte':'réactiver ce compte');
@@ -649,7 +649,7 @@ async function reviewCashRequest(tx,decision){
 }
 
 async function loadAdminOverview(searchValue) {
-  if(!canOpenAdmin()) return showNotice('Accès réservé aux administrateurs.','error');
+  if(!canOpenAdmin()) return;
   const feedback=$('#adminFeedback'), stats=$('#adminStats'), users=$('#adminUsers'), audit=$('#adminAudit');
   feedback.textContent='Chargement des données administrateur…'; stats.replaceChildren(); users.replaceChildren(); audit.replaceChildren();
   try {
@@ -871,7 +871,7 @@ $('#toggleProfileBalance')?.addEventListener('click', () => {
   $('#profileBalance').textContent = hidden ? '•••••• MGA' : `${cashBalance.toLocaleString('fr-FR')} MGA`;
 });
 document.querySelectorAll('[data-profile-admin]').forEach(button => button.addEventListener('click', async () => {
-  if (!canOpenAdmin()) return showNotice('Accès réservé aux administrateurs.', 'error');
+  if (!canOpenAdmin()) return;
   showView('admin');
   await loadAdminOverview();
   const target = button.dataset.profileAdmin;
