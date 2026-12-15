@@ -1,17 +1,30 @@
-MADBET — PATCH 2.4.15
+KLSBET — PATCH RPC ADMIN
 
-Ce ZIP contient uniquement les fichiers modifiés.
+1. Faites une sauvegarde de la base.
+2. Ouvrez Supabase > SQL Editor.
+3. Exécutez 20261215_klsbet_admin_rpc_fix.sql.
+4. Actualisez l'application et reconnectez-vous avec le compte ayant déjà role='admin'.
+5. Ne changez pas le rôle manuellement si vous n'êtes pas certain du compte admin autorisé.
 
-Installation :
-1. Décompressez le ZIP.
-2. Remplacez les fichiers correspondants dans le dépôt MadBet en conservant exactement les chemins :
-   - index.html
-   - app.js
-   - styles.css
-   - package.json
-   - app/index.html
-   - app/app.js
-   - app/styles.css
-3. Committez les modifications sur la branche main, puis laissez Cloudflare Pages/Workers effectuer le déploiement habituel.
+Ce patch corrige les RPC Admin manquantes visibles dans le code :
+- klsbet_admin_users(p_search)
+- klsbet_admin_audit_log()
+- klsbet_admin_update_user(p_user_id,p_role,p_suspended)
+- klsbet_my_admin_access()
 
-Changements : version 2.4.15, validation stricte de l'administrateur (email désigné ET rôle admin confirmé en base), ajustements responsive du profil.
+Il ne touche pas aux tables de solde, dépôts/retraits, paris ou jeux.
+
+IMPORTANT — JEUX
+Le résultat du schéma fourni ne montre aucune table de partie/historique pour MINOS, KENO ou AVIATOR.
+Le code client appelle notamment :
+- klsbet_minos_start(p_stake,p_mine_count,p_client_seed)
+- klsbet_minos_pick(p_game_id,p_cell)
+- klsbet_minos_cashout(p_game_id)
+- klsbet_minos_history(p_limit,p_offset)
+- klsbet_minos_analytics(p_days)
+- klsbet_keno_play(p_selected_numbers,p_stake,p_client_seed)
+- klsbet_keno_history(p_limit,p_offset)
+- klsbet_keno_analytics(p_days)
+- klsbet_aviator_my_bets(p_limit)
+
+Les fonctions de jeu ne sont volontairement pas simulées : il faut d'abord inventorier toutes les tables et fonctions existantes pour ne pas inventer une logique de mise, débiter deux fois un portefeuille ou exposer des graines secrètes. Exécutez DIAGNOSTIC-SUPABASE-COMPLET.sql et transmettez les résultats.
