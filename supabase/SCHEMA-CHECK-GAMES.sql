@@ -1,5 +1,3 @@
--- Alefaso ao Supabase SQL Editor ary alefaso eto ny valiny.
--- Ity dia fanamarinana vakiana fotsiny: tsy manova na mamafa data.
 SELECT table_name, column_name, data_type, is_nullable, column_default
 FROM information_schema.columns
 WHERE table_schema = 'public'
