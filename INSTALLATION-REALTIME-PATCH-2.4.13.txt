@@ -1,0 +1,31 @@
+MADBET — PATCH REALTIME COMPTE 2.4.13
+
+CONTENU
+- app.js et app/app.js : subscriptions Realtime pour profiles, cash_wallets,
+  demo_wallets et cash_transactions.
+- index.html : cache-busting du script.
+- supabase/migrations/20261215_enable_account_realtime.sql : ajoute ces tables
+  à la publication supabase_realtime uniquement si elles existent déjà.
+
+INSTALLATION
+1. Faire une sauvegarde du dépôt actuel.
+2. Remplacer app.js, app/app.js et index.html par les versions de ce patch.
+3. Dans Supabase > SQL Editor, exécuter le contenu du fichier SQL.
+4. Vérifier que les tables existantes possèdent bien user_id et que les politiques
+   RLS autorisent l'utilisateur connecté à lire uniquement ses propres lignes.
+5. Déployer le site et tester avec deux comptes distincts.
+
+LIMITES IMPORTANTES
+- Ce patch rend temps réel les données de compte explicitement identifiées dans
+  le code fourni. Il ne crée aucune table, RPC ou logique de paiement.
+- Les tables/RPC internes des moteurs JetAv MG et AviaD MG ne sont pas définies
+  dans ce ZIP sous forme de migrations SQL. Il serait dangereux d'inventer leur
+  schéma ou de modifier leurs mises/settlements sans les définitions exactes.
+- AviaD MG utilise dans src/routes/aviator.js une horloge de tour calculée à partir
+  du temps serveur commun; ce patch ne remplace pas cette mécanique par une base
+  Realtime. JetAv MG dépend des RPC klsbet_jetx_* non définies dans le ZIP.
+- Auth utilise déjà Supabase Auth; le patch conserve le flux actuel et ajoute la
+  synchronisation des tables de profil/compte. Il ne change pas les identifiants.
+
+Si une table n'existe pas encore, le SQL l'ignore au lieu de créer une structure
+supposée. Les erreurs RLS/grants doivent être corrigées selon le schéma réel.

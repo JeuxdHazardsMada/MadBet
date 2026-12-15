@@ -10,6 +10,7 @@ let adminAccessVerified = false;
 let livePoll = null;
 let presenceClient = null;
 let presenceChannel = null;
+let accountRealtimeChannel = null;
 let authMode = 'login';
 let accountDb = null;
 let demoBalance = 0;
@@ -139,8 +140,49 @@ async function startPresence() {
   } catch (error) { console.warn('Presence indisponible', error); }
 }
 async function stopPresence() {
+  if (accountRealtimeChannel && sb) { try { await sb.removeChannel(accountRealtimeChannel); } catch {} }
+  accountRealtimeChannel = null;
   if (presenceChannel && presenceClient) { try { await presenceClient.removeChannel(presenceChannel); } catch {} }
   presenceChannel = null; presenceClient = null;
+}
+
+// Synchronisation temps réel des données de compte dont les tables sont
+// explicitement utilisées par cette version de l'application.
+async function startAccountRealtime() {
+  if (!currentUser?.id || !sb) return;
+  try {
+    if (accountRealtimeChannel) await sb.removeChannel(accountRealtimeChannel);
+    accountRealtimeChannel = sb.channel(`madbet-account-${currentUser.id}`)
+      .on('postgres_changes', {event:'*', schema:'public', table:'profiles', filter:`user_id=eq.${currentUser.id}`}, async payload => {
+        const row = payload.new || {};
+        if (row.is_suspended === true) {
+          showNotice('Ce compte est temporairement suspendu. Contactez le service client.', 'error');
+          await logout();
+          return;
+        }
+        if (typeof row.full_name === 'string' && currentUser) {
+          currentUser.fullName = row.full_name;
+          setUserUI();
+        }
+      })
+      .on('postgres_changes', {event:'*', schema:'public', table:'cash_wallets', filter:`user_id=eq.${currentUser.id}`}, async () => {
+        try { await loadCashWalletOnly(); } catch (error) { console.warn('Actualisation solde temps réel impossible:', error); }
+        try { await loadDemoWallet(); } catch {}
+      })
+      .on('postgres_changes', {event:'*', schema:'public', table:'demo_wallets', filter:`user_id=eq.${currentUser.id}`}, async () => {
+        try { await loadDemoWallet(); } catch {}
+      })
+      .on('postgres_changes', {event:'*', schema:'public', table:'cash_transactions', filter:`user_id=eq.${currentUser.id}`}, async () => {
+        if ($('#cashTransactionHistory') && !$('#cashTransactionHistory').closest('[hidden]')) {
+          try { await loadCashTransactionHistory(); } catch (error) { console.warn('Actualisation transactions impossible:', error); }
+        }
+      });
+    await accountRealtimeChannel.subscribe(status => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('Canal Realtime compte:', status);
+    });
+  } catch (error) {
+    console.warn('Realtime compte indisponible:', error);
+  }
 }
 async function refreshAccount() {
   if (!sb) throw new Error('Le client Supabase ne se charge pas. Vérifiez la connexion Internet et le script Supabase.');
@@ -169,6 +211,7 @@ async function refreshAccount() {
     setUserUI();
     await loadDemoWallet();
     startPresence();
+    startAccountRealtime();
     return true;
   } catch (error) {
     // A network/database outage must not erase a valid Supabase session.
