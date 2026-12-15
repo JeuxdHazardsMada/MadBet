@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111111"><meta name="klsbet-version" content="2.4.8"><meta name="application-name" content="MadBet"><meta name="description" content="MadBet">
+  <title>MadBet</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=2.4.10">
+
+<style id="klsbet-premium-pages-v238">
+/* MadBet v2.3.8 — premium sombre pages */
+.profile-panel{background:linear-gradient(145deg,#101914 0%,#0b100e 100%)!important;border:1px solid rgba(57,255,20,.28)!important;border-radius:18px!important;color:#f4fff5!important;box-shadow:0 14px 36px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.035)!important;padding:18px!important}
+.profile-panel h2,.profile-panel h3,.profile-panel strong,.profile-panel b,.profile-panel label,.profile-panel p,.profile-panel span{color:#f2fff4}
+.profile-panel .empty-state{background:#151d18!important;border:1px solid #2a3c30!important;border-radius:13px!important;color:#d8e6da!important;padding:18px!important;text-align:center}
+.profile-panel input,.profile-panel select,.profile-panel textarea{background:#080d0a!important;color:#f5fff6!important;border:1px solid #38523e!important;border-radius:10px!important}
+.profile-panel button{color:#f5fff6}
+.apk-download-page{min-height:100vh;padding:clamp(14px,4vw,26px);background:radial-gradient(ellipse at 50% 0%,rgba(57,255,20,.13),transparent 48%),linear-gradient(180deg,#080d0a,#050806 75%);color:#f4fff5!important}
+.apk-download-header{max-width:680px;margin:0 auto 24px;padding:12px 14px;display:flex;align-items:center;gap:12px;background:#101914;border:1px solid rgba(57,255,20,.24);border-radius:16px;color:#f4fff5}
+.apk-download-header button{width:36px;height:36px;border:1px solid #35543b;border-radius:10px;background:#17251b;color:#baffad;font-size:25px;line-height:1}
+.apk-download-header>span{font-weight:900;letter-spacing:.08em}.apk-download-header small{display:block;color:#b5c8b8;font-size:10px;letter-spacing:.15em}.apk-download-header i{margin-left:auto;color:#39ff14}
+.apk-download-hero{max-width:680px;margin:0 auto 18px;padding:28px 20px;text-align:center;background:linear-gradient(145deg,#142219,#0d140f 70%);border:1px solid rgba(57,255,20,.28);border-radius:22px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.apk-download-logo{width:68px;height:68px;margin:0 auto 15px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#39ff14,#168d12);color:#061006;font-size:34px;box-shadow:0 0 28px rgba(57,255,20,.22)}
+.apk-download-hero>small{color:#9eff8e;font-weight:800;letter-spacing:.17em;font-size:10px}.apk-download-hero h1{margin:12px 0;color:#fff;font-size:clamp(29px,7vw,42px);line-height:1.08}.apk-download-hero h1 span{color:#54ff38}.apk-download-hero p{max-width:440px;margin:0 auto;color:#d0dfd2;line-height:1.65;font-size:14px}
+.apk-download-badges{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:20px}.apk-download-badges span{padding:7px 11px;border:1px solid #38583d;border-radius:30px;background:#0b120d;color:#dfffe1;font-size:10px;font-weight:800;letter-spacing:.08em}
+.apk-download-card{max-width:680px;margin:0 auto;padding:18px;background:#101914;border:1px solid rgba(57,255,20,.28);border-radius:19px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.apk-file-row{display:flex;align-items:center;gap:12px;padding:12px;background:#0a100c;border:1px solid #263d2b;border-radius:13px}.apk-file-row>span{width:43px;height:43px;display:grid;place-items:center;border-radius:11px;background:#1a351e;color:#7cff69;font-weight:900}.apk-file-row>div{display:grid;gap:4px}.apk-file-row b{color:#fff}.apk-file-row small{color:#bfd0c1}.apk-file-row i{margin-left:auto;color:#58ff43;font-style:normal;font-size:20px}
+.apk-download-button{display:flex;justify-content:center;align-items:center;min-height:50px;margin-top:14px;padding:12px;border-radius:12px;background:linear-gradient(100deg,#39ff14,#8aff62);color:#071007!important;text-decoration:none;font-weight:900;box-shadow:0 8px 22px rgba(57,255,20,.18)}.apk-download-card>p{margin:13px 2px 0;color:#c6d5c8;font-size:12px;line-height:1.65}.apk-back-link{display:block;margin:16px auto 0;padding:10px 18px;border:1px solid #36533b;border-radius:11px;background:#111a14;color:#dfffe1}
+@media(max-width:420px){.apk-download-hero{padding:23px 15px}.apk-download-card{padding:14px}.profile-panel{padding:14px!important}}
+</style>
+</head>
+<body>
+<div class="shell app-shell">
+  <header class="topbar app-topbar" id="appHeader" hidden>
+    <button class="global-back" id="globalBack" type="button" data-back-menu aria-label="Retour" hidden>‹</button>
+    
+    <div class="header-quick-actions"><button class="header-wallet" id="walletShortcut" aria-label="Solde disponible et dépôt"><span class="wallet-plus">＋</span><span class="wallet-amount"><b id="headerBalance">0</b><small>MGA · Dépôt</small></span></button></div>
+  </header>
+  <div id="notice" class="notice" hidden role="alert"></div>
+  <main>
+    <section data-view="auth" class="auth-welcome">
+      <div class="auth-brand"><img src="assets/madbet-logo.png" alt="MadBet"></div>
+      <p class="eyebrow">VOTRE ESPACE DE DIVERTISSEMENT</p><h1>Bienvenue</h1>
+      <p class="muted">Connectez-vous ou créez votre compte pour découvrir nos jeux.</p>
+      <div class="auth-promo-marquee" aria-label="Annonces et nouveautés"><div class="auth-promo-track"><span>✦ Découvrez nos jeux disponibles</span><span>♛ Consultez les nouveautés</span><span>🎁 Offres et annonces à venir</span><span>✦ Découvrez nos jeux disponibles</span><span>♛ Consultez les nouveautés</span><span>🎁 Offres et annonces à venir</span></div></div>
+      <div class="auth-actions"><button class="primary-btn auth-main-btn" id="openLogin">Connexion <b>→</b></button><button class="secondary-auth-btn" id="openRegister">Créer un compte</button></div>
+      <footer class="auth-brand-footer"><img src="assets/madbet-logo.png" alt="Logo MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.4.10</strong></footer>
+    </section>
+
+    <section data-view="home" hidden class="casino-home">
+      <div class="promo-window" aria-label="Publicités"><div class="promo-track">
+        <article class="promo-slide promo-one"><div><small>À DÉCOUVRIR</small><h2>Vivez le jeu<br>autrement.</h2><p>Explorez les nouveautés et les jeux disponibles.</p><button data-open-games>Découvrir</button></div><span class="promo-symbol">♛</span></article>
+        <article class="promo-slide promo-two"><div><small>AVIADMG</small><h2>Le prochain vol<br>vous attend.</h2><p>Suivez les tours partagés en direct.</p><button data-open-aviator>Jouer à AviaD MG</button></div><span class="promo-symbol">✈</span></article>
+        <article class="promo-slide promo-three"><div><small>ACTUALITÉS</small><h2>Restez au courant<br>des nouveautés.</h2><p>Retrouvez les jeux et les annonces officielles.</p><button data-open-games>Voir les jeux</button></div><span class="promo-symbol">✦</span></article>
+      </div></div>
+      <div class="category-strip"><button class="category-pill active" data-category="all">⌕ <span>Rechercher</span></button><button class="category-pill" data-category="favorites">★ <span>Favoris</span></button><button class="category-pill" data-category="tournaments">♛ <span>Tournois</span></button><button class="category-pill" data-category="all">▦ <span>Catégories</span></button></div>
+      <section class="game-shelf"><div class="shelf-heading"><h2>✺ Smartsoft Spin &amp; Win</h2><button class="count-pill" data-open-games data-catalog-count="spin">3 ›</button></div><div class="game-row">
+        <button class="game-cover cover-split" data-game="Split X"><span class="new-ribbon">NEW</span><span class="cover-title">SPLIT X</span><span class="favorite-star">☆</span></button>
+        <button class="game-cover cover-chicken" data-game="Chicken Highway"><span class="cover-title">CHICKEN<br>HIGHWAY</span><span class="favorite-star">☆</span></button>
+        <button class="game-cover cover-jet" data-game="JetAv MG"><span class="cover-title">JETAV MG</span><span class="favorite-star">☆</span></button>
+      </div></section>
+    </section>
+
+    <section data-view="games" hidden class="section games-page crash-lobby">
+      <div class="crash-lobby-title bet-mg-heading"><span class="crash-title-icon">🚀</span><div class="bet-mg-wordmark"><small>MadBet CASINO</small><h1>BET MG</h1></div></div>
+      <section class="bet-mg-preview" aria-label="Aperçu animé des jeux">
+        <div class="bet-mg-preview-copy"><span class="preview-pulse"></span><b>APERÇU ANIMÉ</b><small>Découvrez les univers de jeux</small></div>
+        <div class="bet-mg-preview-track" aria-hidden="true"><span>✈ AVIATOR</span><span>🎱 KENOD MG</span><span>💎 MINOS MG</span><span>🚀 CRASH</span><span>✦ LIVE GAMES</span></div>
+      </section>
+      <div class="crash-game-grid" id="crashGameGrid" aria-label="Les six premiers jeux Crash"></div><button type="button" class="crash-more-toggle" id="crashMoreToggle" aria-expanded="false">Voir les 11 autres jeux (en attente) <span>→</span></button>
+      <div class="crash-lobby-footer"><div class="responsible-banner"><img src="assets/madbet-logo.png" alt="Logo"><span>Jouez de manière responsable. Réservé aux personnes majeures.</span><strong>18+</strong></div><div class="lobby-service"><b>SERVICE CLIENT</b><a href="mailto:klsbet.mg@gmail.com">✉ klsbet.mg@gmail.com</a><a href="tel:+261383955105">☎ Yas : +261 38 39 551 05</a><a href="tel:+261379594257">☎ Orange : +261 37 95 942 57</a></div><div class="lobby-payment-brands"><a href="tel:+261383955105">☎ Appeler Yas</a><a href="tel:+261379594257">☎ Appeler Orange</a></div></div>
+    </section>
+    <section data-view="keno" hidden class="section keno-page">
+      <header class="keno-header"><button type="button" id="kenoBack">‹</button><div><small>MadBet CASINO</small><h1 class="game-logo-title"><img src="assets/kenod-mg-logo.svg" alt="KenoD MG"></h1></div><strong id="kenoBalance">— MGA</strong></header>
+      <section class="keno-live-stage" aria-label="Espace du tirage Keno">
+        <div class="live-stage-top"><span class="live-stage-dot"></span><b>TIRAGE KENOD MG</b><small>FLUX SERVEUR</small></div>
+        <div class="keno-live-balls" aria-hidden="true"><i>07</i><i>14</i><i>22</i><i>31</i><i>38</i></div>
+        <p>Affichage du tirage officiel partagé dès que le flux serveur est connecté.</p>
+      </section>
+      <section class="game-analytics" aria-label="Statistiques KenoD MG">
+        <div class="analytics-heading"><div><small>VUE PERSONNELLE · 30 JOURS</small><h2>Statistiques KenoD MG</h2></div><button type="button" id="kenoExport" class="analytics-export">Exporter CSV</button></div>
+        <div class="analytics-cards"><article><small>PARTIES</small><b id="kenoStatGames">—</b></article><article><small>TOTAL MISÉ</small><b id="kenoStatStake">—</b></article><article><small>TOTAL PAYÉ</small><b id="kenoStatPayout">—</b></article><article><small>RÉSULTAT NET</small><b id="kenoStatNet">—</b></article></div>
+        <div class="analytics-subtitle"><h3>Fréquence des numéros tirés</h3><span>Basée sur vos parties enregistrées</span></div><div id="kenoNumberStats" class="number-frequency">Chargement des statistiques…</div>
+      </section>
+      <div class="keno-summary"><label>MISE (MGA)<input id="kenoStake" type="number" min="100" step="100" value="1000"></label><div><small>GAIN POTENTIEL</small><b id="kenoPotential">—</b></div></div>
+      <div class="keno-instructions"><b>Choisissez 1 à 10 numéros</b><span id="kenoSelectedCount">0 / 10 sélectionnés</span></div>
+      <div class="keno-grid" id="kenoGrid" aria-label="Choisir des numéros de 1 à 40"></div>
+      <div class="keno-actions"><button type="button" id="kenoAuto">AUTO PICK</button><button type="button" id="kenoClear">CLEAR</button><button type="button" id="kenoStart">START GAME</button></div>
+      <div class="keno-result" id="kenoResult" aria-live="polite">Le tirage de 10 numéros apparaîtra ici.</div>
+      <section class="keno-history"><div class="analytics-heading"><div><small>TRAÇABILITÉ</small><h2>Historique KenoD MG</h2></div></div><div id="kenoHistoryDetail" class="history-detail" hidden></div><div id="kenoHistory">Aucun tirage pour le moment.</div><div class="keno-pages"><button id="kenoPrev" type="button">Précédent</button><span id="kenoPage">1</span><button id="kenoNext" type="button">Suivant</button></div></section>
+    </section>
+
+    <section data-view="minos" hidden class="section minos-page">
+      <header class="minos-header"><button type="button" id="minosBack" aria-label="Retour">‹</button><div><small>MadBet CASINO</small><h1 class="game-logo-title"><img src="assets/minos-mg-logo.svg" alt="MinoS MG"></h1></div><strong id="minosBalance">— MGA</strong></header>
+      <section class="minos-live-preview" aria-label="Aperçu animé MinoS">
+        <div class="live-stage-top"><span class="live-stage-dot"></span><b>MINOS MG · GAME PREVIEW</b><small>ANIMATION</small></div>
+        <div class="minos-preview-grid" aria-hidden="true"><i>◆</i><i>◆</i><i>?</i><i>◆</i><i>?</i><i>◆</i><i>?</i><i>◆</i><i>◆</i><i>?</i></div>
+        <p>Aperçu animé du jeu. Chaque partie conserve son propre résultat vérifiable.</p>
+      </section>
+      <div class="minos-panel"><div class="minos-controls"><label>MISE (MGA)<input id="minosStake" type="number" min="100" step="100" value="1000"></label><label>NOMBRE DE MINES<select id="minosMines"><option value="1">1 mines</option><option value="2">2 mines</option><option value="3" selected>3 mines</option><option value="4">4 mines</option><option value="5">5 mines</option><option value="6">6 mines</option><option value="7">7 mines</option><option value="8">8 mines</option><option value="9">9 mines</option><option value="10">10 mines</option><option value="11">11 mines</option><option value="12">12 mines</option><option value="13">13 mines</option><option value="14">14 mines</option><option value="15">15 mines</option><option value="16">16 mines</option><option value="17">17 mines</option><option value="18">18 mines</option><option value="19">19 mines</option><option value="20">20 mines</option><option value="21">21 mines</option><option value="22">22 mines</option><option value="23">23 mines</option><option value="24">24 mines</option></select></label></div>
+      <div class="minos-stats"><div><small>MULTIPLICATEUR</small><b id="minosMultiplier">1.00×</b></div><div><small>GAIN POTENTIEL</small><b id="minosPotential">0 MGA</b></div><div><small>CASES OUVERTES</small><b id="minosOpened">0</b></div></div>
+      <div class="minos-board" id="minosBoard" aria-label="Grille Mines 5 par 5"></div>
+      <div class="minos-actions"><button type="button" id="minosStart">START GAME</button><button type="button" id="minosCashout" disabled>CASH OUT</button></div>
+      <div class="minos-result" id="minosResult" aria-live="polite">Choisissez votre mise et le nombre de mines.</div><details class="minos-fair"><summary>Provably Fair · VERIFY FAIRNESS</summary><p id="minosFair">Le hash du serveur apparaîtra au démarrage.</p></details></div>
+      <section class="game-analytics" aria-label="Statistiques MinoS MG"><div class="analytics-heading"><div><small>VUE PERSONNELLE · 30 JOURS</small><h2>Statistiques MinoS MG</h2></div><button type="button" id="minosExport" class="analytics-export">Exporter CSV</button></div><div class="analytics-cards"><article><small>PARTIES</small><b id="minosStatGames">—</b></article><article><small>TAUX DE RÉUSSITE</small><b id="minosStatWinRate">—</b></article><article><small>TOTAL MISÉ</small><b id="minosStatStake">—</b></article><article><small>TOTAL PAYÉ</small><b id="minosStatPayout">—</b></article><article><small>RÉSULTAT NET</small><b id="minosStatNet">—</b></article><article><small>MULTIPLICATEUR MOYEN</small><b id="minosStatMultiplier">—</b></article></div></section>
+       <section class="minos-history"><div class="analytics-heading"><div><small>TRAÇABILITÉ</small><h2>Historique MinoS MG</h2></div></div><div id="minosHistoryDetail" class="history-detail" hidden></div><div id="minosHistory">Aucune partie pour le moment.</div><div class="minos-pages"><button id="minosPrev" type="button">Précédent</button><span id="minosPage">1</span><button id="minosNext" type="button">Suivant</button></div></section>
+    </section>
+    <section data-view="crash-more" hidden class="section games-page crash-lobby crash-more-page">
+      <div class="crash-more-heading"><button type="button" class="crash-more-back" id="crashMoreBack">‹</button><div><small>UNIVERS MadBet</small><h1>Crash Games</h1><p>16 jeux en attente · AviaD MG est le seul jeu actif</p></div><span>✦</span></div>
+      <div class="crash-game-grid" id="crashExtraGrid" aria-label="Les onze autres crash games"></div>
+      <p class="crash-more-note">Les 16 jeux autres que AviaD MG restent en attente de vérification et de mise à jour.</p>
+    </section>
+    <section data-view="splash" hidden class="splash-screen"><div class="splash-plane">✈</div><p class="eyebrow">PRÉSENTE</p><h1>AviaD <span>MG</span></h1><p>Connexion au flux de jeu…</p><div class="loading-line"><i></i></div></section>
+
+    <section data-view="game" hidden class="section game-page aviator-page">
+      <div class="aviator-topline"><button class="aviator-home" id="backGames" aria-label="Retour">⌂</button><div class="aviator-wordmark">✈ <b>AviaD <span>MG</span></b></div>
+      
+<div class="aviator-top-meta"><span id="aviatorBalance">0 MGA</span><span class="live-dot"></span></div></div>
+      <nav class="crash-game-nav" aria-label="Outils du jeu">
+        <button type="button" data-game-tool="stats">▥ <span>Statistiques</span></button>
+        <button type="button" data-game-tool="ranking">♛ <span>Classement</span></button>
+        <button type="button" data-game-tool="settings">⚙ <span>Paramètres</span></button>
+      </nav>
+      <section class="crash-tool-panel" data-crash-tool-panel hidden aria-live="polite">
+        <header><div><small>MadBet ARENA</small><h2 data-crash-tool-title>Statistiques</h2></div><button type="button" data-close-game-tool aria-label="Fermer">×</button></header>
+        <div class="crash-tool-content" data-crash-tool-content></div>
+      </section>
+
+      <section class="aviator-history-panel" aria-label="Historique des 30 derniers tours">
+        <div class="aviator-history-heading"><strong>30 DERNIERS TOURS</strong><small>Résultats réels · Touchez un tour pour voir sa preuve</small></div>
+        <div class="aviator-history-list" id="aviatorHistoryStrip"><p class="aviator-history-empty">Chargement des tours clôturés…</p></div>
+        <div class="aviator-history-pagination" id="aviatorHistoryPagination" hidden>
+          <span id="aviatorHistoryPageLabel">10 derniers tours</span>
+          <button type="button" id="aviatorHistoryPageToggle">Voir les 20 autres</button>
+        </div>
+      </section>
+      <div class="aviator-history-modal" id="aviatorHistoryModal" hidden>
+        <button class="aviator-history-backdrop" type="button" data-aviator-history-close aria-label="Fermer"></button>
+        <section class="aviator-history-modal-panel" role="dialog" aria-modal="true" aria-labelledby="aviatorHistoryModalTitle">
+          <header><div><small>AVIADMG · HISTORIQUE</small><h2 id="aviatorHistoryModalTitle">20 tours précédents</h2><p>Touchez un résultat pour consulter sa preuve.</p></div><button type="button" data-aviator-history-close aria-label="Fermer">×</button></header>
+          <div class="aviator-history-modal-list" id="aviatorHistoryMoreList"></div>
+          <footer><button type="button" data-aviator-history-close>Fermer et revenir au jeu</button></footer>
+        </section>
+      </div>
+      <div class="aviator-canvas game-card" aria-live="polite">
+        <div class="aviator-canvas-head"><span id="liveRound">TOUR —</span><span id="liveStatus">CONNEXION…</span><span id="liveClock">--:--:--</span></div>
+        <div class="aviator-scene" id="aviatorScene">
+          <div class="aviator-rays"></div><div class="aviator-curve" id="aviatorCurve"></div>
+          <div class="aviator-plane" id="livePlane">✈</div>
+          <div class="aviator-multiplier" id="liveMultiplier">1.00x</div>
+          <p id="gameMessage">Le prochain vol démarre dans 5 secondes…</p><div class="aviator-current-win" id="aviatorCurrentWin">Gain potentiel : 0 MGA</div>
+          <div class="aviator-scene-footer"><span class="live-dot"></span> TOURS PARTAGÉS EN DIRECT</div>
+          <div class="aviator-scene-player-count" aria-live="polite"><span class="live-dot"></span><b id="aviatorScenePlayerCount">0/0</b> joueurs en jeu</div>
+        </div>
+      </div>
+      <div class="aviator-bet-grid">
+        <article class="aviator-bet-card"><div class="bet-tabs"><button class="active" type="button">Miser</button><label class="auto-toggle"><input type="checkbox" data-auto-bet="one"> Auto mise</label></div><div class="bet-card-horizontal"><div class="bet-controls"><div class="bet-amount-row"><button type="button" data-amount-step="-400">−</button><input id="demoStakeOne" type="number" min="400" max="500000" step="1" value="400" inputmode="numeric"><button type="button" data-amount-step="400">+</button></div>
+          <div class="bet-presets"><button type="button" data-stake-target="demoStakeOne" data-stake="4000">4 000</button><button type="button" data-stake-target="demoStakeOne" data-stake="8000">8 000</button><button type="button" data-stake-target="demoStakeOne" data-stake="16000">16 000</button><button type="button" data-stake-target="demoStakeOne" data-stake="40000">40 000</button></div></div><div class="bet-actions"><button class="aviator-bet-button" type="button" data-demo-bet="one">Miser <b>400 MGA</b></button><button class="aviator-cashout-button" type="button" data-demo-cashout="one" hidden>Cashout <b>0 MGA</b></button></div></div><div class="auto-cashout-setting"><label><input type="checkbox" data-auto-cashout-enabled="one"> Auto-Cashout</label><label>À <input type="number" min="1.01" max="1000" step="0.01" value="2.00" data-auto-cashout="one"> x</label></div></article>
+        <article class="aviator-bet-card"><div class="bet-tabs"><button class="active" type="button">Miser</button><label class="auto-toggle"><input type="checkbox" data-auto-bet="two"> Auto mise</label></div><div class="bet-card-horizontal"><div class="bet-controls"><div class="bet-amount-row"><button type="button" data-amount-step="-400">−</button><input id="demoStakeTwo" type="number" min="400" max="500000" step="1" value="400" inputmode="numeric"><button type="button" data-amount-step="400">+</button></div>
+          <div class="bet-presets"><button type="button" data-stake-target="demoStakeTwo" data-stake="4000">4 000</button><button type="button" data-stake-target="demoStakeTwo" data-stake="8000">8 000</button><button type="button" data-stake-target="demoStakeTwo" data-stake="16000">16 000</button><button type="button" data-stake-target="demoStakeTwo" data-stake="40000">40 000</button></div></div><div class="bet-actions"><button class="aviator-bet-button" type="button" data-demo-bet="two">Miser <b>400 MGA</b></button><button class="aviator-cashout-button" type="button" data-demo-cashout="two" hidden>Cashout <b>0 MGA</b></button></div></div><div class="auto-cashout-setting"><label><input type="checkbox" data-auto-cashout-enabled="two"> Auto-Cashout</label><label>À <input type="number" min="1.01" max="1000" step="0.01" value="2.00" data-auto-cashout="two"> x</label></div></article>
+      </div>
+      <section class="aviator-players aviator-personal-gains" aria-live="polite"><span>VOS GAINS DU TOUR</span><strong id="roundTotalStake">0 MGA</strong></section>
+      <div class="aviator-proof-modal" id="aviatorProofModal" hidden>
+        <button class="aviator-proof-backdrop" type="button" data-aviator-proof-close aria-label="Fermer"></button>
+        <section class="aviator-proof-modal-panel" role="dialog" aria-modal="true" aria-labelledby="aviatorProofTitle">
+          <header class="aviator-proof-modal-header"><div><small>AVIADMG · PROVABLY FAIR</small><h2>Preuve du tour sélectionné</h2><p>Un seul tour à la fois · Vérification cryptographique</p></div><button type="button" data-aviator-proof-close aria-label="Fermer">×</button></header>
+          <section class="aviator-proof-card" aria-labelledby="aviatorProofTitle">
+            <div class="aviator-proof-heading"><div><small>SÉCURITÉ DU JEU</small><h3 id="aviatorProofTitle">Provably Fair</h3><p>Engagement SHA-256 et vérification du résultat du tour.</p></div><span class="aviator-proof-badge">SHA-256</span></div>
+            <div class="aviator-proof-grid"><div><small>SERVER SEED HASH</small><code id="proofServerHash">Chargement…</code></div><div><small>CLIENT SEED</small><code id="proofClientSeed">—</code></div><div><small>NONCE</small><code id="proofNonce">—</code></div><div><small>TOUR</small><code id="proofRoundNo">—</code></div></div>
+            <div class="aviator-proof-actions"><button type="button" id="loadAviaD MGProof">Recharger la preuve</button><button type="button" id="verifyAviaD MGProof" disabled>Vérifier le résultat</button></div>
+            <p id="aviatorProofStatus" class="aviator-proof-status" role="status">Chargement de la preuve…</p>
+            <div id="proofRevealPanel" class="aviator-proof-reveal" hidden><div><small>SERVER SEED RÉVÉLÉ</small><code id="proofServerSeed"></code></div><div><small>RÉSULTAT SERVEUR</small><strong id="proofCrashAt">—</strong></div></div>
+          </section>
+        </section>
+      </div>
+    </section>
+
+
+    <section data-view="jetx" hidden class="section jetx-page">
+      <header class="jetx-header"><button id="jetxBack" aria-label="Retour">⌂</button><div class="jetx-logo">JETAV <span>MG</span><small> MadBet ARENA</small></div><div class="jetx-live"><i></i> EN DIRECT</div></header>
+      <nav class="crash-game-nav" aria-label="Outils du jeu">
+        <button type="button" data-game-tool="stats">▥ <span>Statistiques</span></button>
+        <button type="button" data-game-tool="ranking">♛ <span>Classement</span></button>
+        <button type="button" data-game-tool="settings">⚙ <span>Paramètres</span></button>
+      </nav>
+      <section class="crash-tool-panel" data-crash-tool-panel hidden aria-live="polite">
+        <header><div><small>MadBet ARENA</small><h2 data-crash-tool-title>Statistiques</h2></div><button type="button" data-close-game-tool aria-label="Fermer">×</button></header>
+        <div class="crash-tool-content" data-crash-tool-content></div>
+      </section>
+
+      <div class="jetx-wallet-bar"><span>PORTEFEUILLE MGA</span><strong id="jetxBalance">Solde sécurisé</strong><button type="button" id="jetxWalletRefresh">↻</button></div>
+      <div class="jetx-history-head"><strong>DERNIERS COEFFICIENTS</strong><button type="button" id="jetxOpenHistory">Voir les 30 tours ↗</button></div><div class="jetx-history" id="jetxHistoryStrip" aria-label="Historique des 30 derniers résultats"></div>
+      <div class="jetx-stage" id="jetxStage"><div class="jetx-stage-top"><span>JETAV MG · PARTIE COMMUNE</span><span id="jetxClock">--:--:--</span></div><div class="jetx-flight-scene" aria-hidden="true"><div class="jetx-trail"></div><div class="jetx-orb orb-one"></div><div class="jetx-orb orb-two"></div><div class="jetx-brand">JETAV <span>MG</span></div></div><div class="jetx-multiplier" id="jetxMultiplier">1.00x</div><div id="jetxStatus" class="jetx-status">Connexion…</div><div class="jetx-stage-bottom"><span><i></i> TOUR PARTAGÉ</span><span id="jetxRoundTime">—</span></div></div>
+      <div class="jetx-stats"><span><b id="jetxPlayers">0/0</b> joueurs en jeu</span><span><b id="jetxTotal">0 MGA</b> vos gains du tour</span></div>
+      <div class="jetx-bets">
+        <div class="jetx-bet-card"><div class="jetx-card-head">MISE <label><input type="checkbox" id="jetxAutoBet"> Auto-mise</label></div><div class="jetx-amount"><button data-jetx-step="-100">−</button><input id="jetxStake" type="number" min="1000" max="100000" step="1" value="4000" inputmode="numeric"><button data-jetx-step="100">＋</button></div><div class="jetx-presets"><button data-jetx-preset="4000">4 000</button><button data-jetx-preset="8000">8 000</button><button data-jetx-preset="16000">16 000</button><button data-jetx-preset="40000">40 000</button></div><button id="jetxBet" class="jetx-bet-button">PLACER MA MISE</button><div id="jetxPayoutPreview" class="jetx-payout-preview"><span>GAIN POTENTIEL</span><strong>— MGA</strong><small>Placez une mise pour suivre le montant encaissable.</small></div><div id="jetxBetFeedback" class="jetx-bet-feedback" aria-live="polite">Votre mise sera enregistrée sur votre compte.</div><label class="jetx-auto-cash"><input type="checkbox" id="jetxAutoCash"> Auto-cashout <input id="jetxAutoCashAt" type="number" min="1.01" max="1000" step=".01" value="2.00"> x</label></div>
+      </div>
+      
+      <div class="jetx-history-modal" id="jetxHistoryModal" hidden><button class="jetx-modal-backdrop" type="button" data-jetx-close aria-label="Fermer"></button><section class="jetx-modal-panel" role="dialog" aria-modal="true" aria-labelledby="jetxModalTitle"><header><div><small>MadBet ARENA · PROVABLY FAIR</small><h2 id="jetxModalTitle">Historique JetAv MG</h2><p>Consultez les résultats récents et ouvrez chaque tour séparément pour voir sa preuve.</p><div class="jetx-history-meta"><span>30 DERNIERS TOURS</span><span>•</span><span>PROUVABLEMENT ÉQUITABLE</span></div></div><button type="button" id="jetxCloseHistory" aria-label="Fermer">×</button></header><div class="jetx-history-section-title"><strong>Résultats des tours</strong><small>Appuyez sur un tour pour afficher sa preuve</small></div><div id="jetxFullHistory" class="jetx-modal-history" aria-live="polite"></div><div class="jetx-proof-detail" id="jetxProofDetail"><p>Sélectionnez un coefficient pour afficher sa preuve complète.</p></div></section></div>
+      <p class="jetx-demo-note">JEU MadBet · Les mises et gains sont enregistrés dans votre portefeuille MGA. Chaque tour est commun à tous les joueurs. Consultez les résultats et la preuve cryptographique après chaque tour. Jouez de manière responsable.</p>
+    </section>
+    <section data-view="profile" hidden class="section profile-page profile-premium">
+      <div class="profile-premium-heading"><div><span class="profile-kicker">MadBet · ESPACE PERSONNEL</span><h1>Mon profil</h1><p>Gérez votre compte et votre portefeuille en toute simplicité.</p></div><div class="profile-status-pill"><i></i> Compte actif</div></div>
+      <section class="profile-balance-hero">
+        <div class="profile-balance-top"><div class="profile-balance-label"><span class="profile-coin">◉</span><strong>Solde disponible</strong></div><span class="profile-wallet-tag">PORTEFEUILLE MGA</span></div>
+        <div class="profile-balance-value-box"><strong id="profileBalance" class="profile-balance-value">0 MGA</strong></div>
+        <button type="button" class="balance-visibility" id="toggleProfileBalance" aria-pressed="false">◉ Masquer le solde</button>
+      </section>
+      <section class="profile-card profile-money-card"><div class="profile-section-heading"><div><span class="profile-kicker">OPÉRATIONS</span><h2>Mon portefeuille</h2></div><span class="profile-section-icon">⇄</span></div>
+        <div class="profile-money-actions"><button type="button" class="profile-money-btn" data-profile-tab="deposit"><span>＋</span><span><strong>Déposer</strong><small>Recharger le solde</small></span></button><button type="button" class="profile-money-btn" data-profile-tab="withdraw"><span>↗</span><span><strong>Retirer</strong><small>Recevoir vos fonds</small></span></button></div>
+        <div class="profile-shortcuts"><button type="button" class="profile-row" data-profile-tab="transactions"><span class="profile-row-icon">⇄</span><span>Mes transactions<small>Dépôts et retraits</small></span><b>›</b></button><button type="button" class="profile-row" data-profile-tab="bets"><span class="profile-row-icon">♜</span><span>Historiques<small>Historique réel de vos jeux</small></span><b>›</b></button></div>
+      </section>
+      <section class="profile-card profile-identity-card"><div class="profile-identity"><div class="profile-avatar" id="profileAvatar">♙</div><div class="profile-identity-copy"><span class="profile-kicker">VOTRE COMPTE</span><strong id="profileName">Mon profil</strong><small id="profileEmail">—</small></div><span class="profile-verified-mark" aria-label="Compte connecté">✓</span></div>
+        <div class="profile-menu-list"><button type="button" class="profile-row" data-profile-tab="account"><span class="profile-row-icon">♙</span><span>Informations personnelles<small>Nom, e-mail et identifiant</small></span><b>›</b></button><button type="button" class="profile-row" data-profile-tab="preferences"><span class="profile-row-icon">⚙</span><span>Préférences du compte<small>Affichage et confidentialité</small></span><b>›</b></button><button type="button" class="profile-row" data-profile-tab="promotions"><span class="profile-row-icon">✦</span><span>Cadeaux et promotions<small>Offres MadBet</small></span><b>›</b></button></div>
+      </section>
+      <section class="profile-card profile-admin-card" id="profileAdminCard" hidden><div class="profile-admin-title"><span>♛</span><div><strong>Espace administrateur</strong><small>Gestion de la plateforme</small></div><b class="admin-live-badge">ADMIN</b></div><button type="button" class="profile-row" data-profile-admin="dashboard"><span class="profile-row-icon">▦</span><span>Tableau de bord</span><b>›</b></button><button type="button" class="profile-row" data-profile-admin="users"><span class="profile-row-icon">♙</span><span>Gestion des utilisateurs</span><b>›</b></button><button type="button" class="profile-row" data-profile-admin="audit"><span class="profile-row-icon">☷</span><span>Journal d’administration</span><b>›</b></button></section>
+      <div class="profile-card profile-panel" id="profilePanel"><h2>Historiques</h2><div class="empty-state">Consultez ici l’historique réel de vos jeux.</div></div>
+      <button class="profile-logout" id="profileLogout" type="button"><span>⇥</span> Déconnexion</button>
+      <section class="profile-support"><div class="profile-support-heading"><span class="profile-kicker">BESOIN D’AIDE ?</span><strong>Service client MadBet</strong></div><details open><summary>CONTACTER LE SERVICE CLIENT</summary><a href="mailto:klsbet.mg@gmail.com">✉ <span>klsbet.mg@gmail.com</span></a><a href="tel:+261383955105">☎ <span>Yas : +261 38 39 551 05</span></a><a href="tel:+261379594257">☎ <span>Orange : +261 37 95 942 57</span></a><a href="https://wa.me/261383955105" target="_blank" rel="noopener">☏ <span>Chat en direct</span></a></details><details><summary>AIDE ET MODE D’EMPLOI</summary><p>Pour toute question concernant votre compte ou votre portefeuille, contactez notre service client.</p></details><details><summary>INFORMATIONS GÉNÉRALES</summary><a href="legal/conditions.html">Conditions d’utilisation</a><a href="legal/confidentialite.html">Politique de confidentialité</a></details><div class="profile-responsible">Jeu responsable · Réservé aux personnes majeures</div><div class="profile-copyright profile-brand-footer"><img src="assets/madbet-logo.png" alt="MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.4.10</strong></div></section>
+    </section>
+    <section data-view="admin" hidden class="section admin-page">
+      <div class="admin-heading"><div><p class="eyebrow">CENTRE DE CONTRÔLE SÉCURISÉ</p><h1>Administration</h1><p class="muted">Gestion des comptes, suivi de la plateforme et journal des actions.</p></div><button class="admin-refresh" id="adminRefresh" type="button" aria-label="Actualiser">↻ Actualiser</button></div>
+      <div id="adminFeedback" class="payment-pending" role="status">Chargement des données administrateur…</div>
+      <div class="admin-stats" id="adminStats"></div>
+      <section class="admin-module" id="adminUsersModule"><div class="admin-module-head"><div><p class="eyebrow">UTILISATEURS</p><h2>Gestion des comptes</h2></div><span class="admin-count" id="adminUserCount">0 compte</span></div>
+        <form class="admin-search" id="adminSearchForm"><input id="adminSearch" type="search" placeholder="Rechercher par nom ou e-mail" autocomplete="off"><button type="submit">Rechercher</button></form>
+        <div id="adminUsers" class="admin-users"><p class="empty">Chargement des comptes…</p></div>
+      </section>
+      <section class="admin-module" id="adminCashModule"><div class="admin-module-head"><div><p class="eyebrow">CAISSE</p><h2>Dépôts et retraits en attente</h2></div><button class="admin-refresh" type="button" id="adminCashRefresh">Actualiser</button></div><div id="adminCashRequests" class="admin-cash-requests"><p class="empty">Chargement des demandes…</p></div></section>
+      <section class="admin-module" id="adminAuditModule"><div class="admin-module-head"><div><p class="eyebrow">SÉCURITÉ</p><h2>Journal d’administration</h2></div></div><div id="adminAudit" class="admin-audit"><p class="empty">Chargement du journal…</p></div></section>
+      <section class="admin-module admin-platform-note"><p class="eyebrow">ÉTAT DE LA PLATEFORME</p><h2>Jeux en ligne &amp; casino</h2><p>Les demandes de dépôt et de retrait sont enregistrées dans un portefeuille séparé et nécessitent une vérification manuelle par l’administrateur. Les jeux restent en mode démonstration : le portefeuille réel n’est pas connecté aux mises des jeux.</p></section>
+      <button class="outline-btn full" id="adminBack">Retour au menu</button>
+    </section>
+
+    <section data-view="menu" hidden class="menu-page menu-restored">
+      <div class="menu-promo-wrap" aria-label="Promotions MadBet">
+        <div class="menu-promo-track">
+          <article class="menu-promo-card menu-promo-main"><div><small>BIENVENUE CHEZ MadBet</small><h1>Le divertissement<br>commence ici.</h1><p>Découvrez nos jeux actuellement disponibles.</p><span class="menu-promo-cta">UNIVERS MadBet</span></div><b aria-hidden="true">♛</b></article>
+          <article class="menu-promo-card menu-promo-aviator"><div><small>AVIADMG · ACTIF</small><h2>Prêt pour le prochain vol ?</h2><p>Rejoignez les tours partagés en direct.</p><button type="button" data-open-aviator>Jouer maintenant →</button></div><b aria-hidden="true">✈</b></article>
+          <article class="menu-promo-card menu-promo-jetx"><div><small>JETAV MG · ACTIF</small><h2>À vous de jouer !</h2><p>Retrouvez JetAv MG dans votre espace MadBet.</p><button type="button" data-menu-open-jetx>Jouer à JetAv MG →</button></div><b aria-hidden="true">🚀</b></article>
+        </div>
+      </div>
+      <div class="menu-section-heading"><div><small>À VOUS DE JOUER</small><h2>Jeux actifs</h2></div><span>3 DISPONIBLES</span></div>
+      <div class="menu-active-games">
+        <button type="button" class="menu-active-game menu-active-virtual" data-open-virtual><span class="menu-game-logo virtual-menu-mark">⚽</span><span class="menu-game-copy"><b>Foot Virtuel</b><small>Football virtuel · Calendrier partagé</small></span><em><i></i> NOUVEAU</em><strong>→</strong></button>
+        <button type="button" class="menu-active-game menu-active-jetx" data-menu-open-jetx><span class="menu-game-logo" aria-hidden="true">🚀</span><span class="menu-game-copy"><b>JetAv MG</b><small>Crash game · Tours partagés</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
+        <button type="button" class="menu-active-game menu-active-aviator" data-open-aviator><span class="menu-game-logo">✈</span><span class="menu-game-copy"><b>AviaD MG</b><small>Crash game · En direct</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
+      </div>
+      <div class="menu-responsible-note"><b>18+</b><span>Jouez de manière responsable. Réservé aux personnes majeures.</span></div>
+      <button type="button" class="menu-apk-entry" data-open-apk>
+        <span class="menu-apk-icon">⬇</span><span class="menu-apk-copy"><small>APPLICATION OFFICIELLE</small><b>Télécharger MadBet APK</b><em>Installation Android · Accès direct</em></span><strong>→</strong>
+      </button>
+    </section>
+    <section data-view="apk-download" hidden class="apk-download-page">
+      <header class="apk-download-header"><button type="button" data-back-menu aria-label="Retour au menu">‹</button><span>MadBet <small>APPLICATION</small></span><i>✦</i></header>
+      <div class="apk-download-hero"><div class="apk-download-logo">♛</div><small>VOTRE UNIVERS MadBet</small><h1>L'expérience<br><span>dans votre poche.</span></h1><p>Retrouvez MadBet depuis votre écran d'accueil Android grâce à l'application.</p><div class="apk-download-badges"><span>ANDROID</span><span>APK</span><span>VERSION FOURNIE</span></div></div>
+      <div class="apk-download-card"><div class="apk-file-row"><span>APK</span><div><b>MadBet.apk</b><small>Fichier d'installation Android</small></div><i>✓</i></div><a class="apk-download-button" href="downloads/MadBet.apk" download="MadBet.apk">⬇&nbsp; Télécharger l'application</a><p>Après le téléchargement, ouvrez le fichier APK et suivez les instructions Android. Autorisez l'installation depuis cette source uniquement si vous faites confiance au fichier.</p></div>
+      <button type="button" class="apk-back-link" data-back-menu>Retour au Menu</button>
+    </section>
+    <section data-view="virtual-football" hidden class="section virtual-football-page">
+      <header class="vf-header"><button type="button" data-back-menu aria-label="Retour au menu">‹</button><div><small>MadBet · UNIVERS</small><h1>⚽ Foot Virtuel</h1></div><span class="vf-live-pill"><i></i> EN DIRECT</span></header>
+      <div class="vf-hero"><div><span class="vf-kicker">FOOTBALL</span><h2>Suivez les rencontres<br>et leurs résultats.</h2><p>Rencontres communes à tous les comptes</p></div><b>⚽</b></div>
+      <div class="vf-status"><span><i></i> <span id="vfSyncStatus">Synchronisation…</span></span><strong>Actualisation manuelle</strong></div>
+      <div class="vf-competitions" id="vfCompetitions"><button class="active" data-vf-filter="all">Tous</button></div>
+      <div class="vf-section-title"><div><small>RENCONTRES PROGRAMMÉES</small><h2>Matchs à venir</h2></div><button type="button" id="vfRefresh">↻ Actualiser</button></div>
+      <div class="vf-match-list" id="vfUpcoming"><div class="vf-loading">Chargement…</div></div>
+      <div class="vf-section-title vf-live-title"><div><small>RENCONTRES EN COURS</small><h2>Matchs en direct</h2></div></div>
+      <div class="vf-match-list" id="vfLive"><div class="vf-loading">Chargement…</div></div>
+      <section class="vf-wallet-card" aria-label="Solde MGA du compte"><div><small>SOLDE DE VOTRE COMPTE MadBet</small><strong id="vfWalletBalance">— MGA</strong><span id="vfWalletStatus">Synchronisation du portefeuille…</span></div></section>
+      <section class="vf-coupon" aria-labelledby="vfCouponTitle"><div class="vf-coupon-head"><div><small>VOTRE SÉLECTION</small><h2 id="vfCouponTitle">Coupon</h2></div><span id="vfSelectionCount">0 sélection</span></div>
+        <div id="vfCouponItems" class="vf-coupon-items"><p class="vf-empty-coupon">Choisissez une cote dans un match à venir.</p></div>
+        <div class="vf-coupon-summary"><div><span>Cote combinée</span><b id="vfCombinedOdds">—</b></div><div><span>Nombre de choix</span><b id="vfCouponLegCount">0</b></div></div>
+        <button type="button" id="vfValidateCoupon" class="vf-validate-coupon" disabled>Valider mes choix</button>
+        <div id="vfStakeStage" class="vf-stake-stage" hidden>
+          <div class="vf-stake-stage-head"><button type="button" id="vfBackToCoupon" aria-label="Retour aux choix">‹</button><div><small>ÉTAPE SUIVANTE</small><h3>Choisir le montant</h3></div></div>
+          <div class="vf-stake-balance"><span>Solde du compte</span><b id="vfStakeBalance">— MGA</b></div>
+          <label for="vfStakeAmount">Montant du pari (MGA)</label>
+          <input id="vfStakeAmount" type="number" min="1000" step="500" value="1000" inputmode="numeric">
+          <div class="vf-stake-summary"><div><span>Cote combinée</span><b id="vfStakeOdds">—</b></div><div><span>Gain potentiel estimé</span><b id="vfStakePotential">— MGA</b></div></div>
+          <button type="button" id="vfPlaceBetPreview" class="vf-place-disabled" disabled>Placer le pari</button>
+          <small class="vf-locked-note">Le placement est soumis aux contrôles de session, de solde et de validation sécurisée côté Supabase. Aucun débit ne peut être confirmé par le navigateur seul.</small>
+        </div>
+      </section>
+    </section>
+
+    <section data-view="category" hidden class="section category-detail-page">
+      <button class="category-back" type="button" data-back-menu>← Retour au Menu</button>
+      <div id="categoryDetailContent"></div>
+    </section>
+  </main>
+  <nav class="bottom-nav" id="bottomNav" hidden aria-label="Navigation principale">
+    <button class="active" data-bottom="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9 21v-7h6v7"/></svg><small>Menu</small></button>
+    <button data-bottom="games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 12h4m-2-2v4m7-3h.01m2 2h.01"/></svg><small>Casino</small></button>
+    <button data-bottom="game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15.5 22 8l-7 8-3-2-4 5 1-6-7 2.5Z"/><path d="m10 14 2 4"/></svg><small>AviaD MG</small></button>
+    <button data-bottom="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0M18 4l2-2m0 4 2-2"/></svg><small>Profil</small></button>
+  </nav>
+</div>
+<dialog id="authDialog"><form id="authForm" class="auth-box"><button type="button" class="close" id="authClose" aria-label="Fermer">×</button><a class="brand centered" aria-label="MadBet"><img src="assets/madbet-logo.png" alt="MadBet"></a><h2 id="authTitle">Connexion</h2><p class="muted" id="authSubtitle">Accédez à votre espace.</p><label id="fullNameField" hidden>Nom complet<input id="authFullName" autocomplete="name" placeholder="Votre nom"></label><label id="emailField">Adresse e-mail<input id="authEmail" type="email" autocomplete="email" placeholder="exemple@email.com" required></label><label id="passwordField">Mot de passe<input id="authPassword" type="password" autocomplete="current-password" minlength="10" required></label><label id="otpField" hidden>Code de vérification e-mail<input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code reçu par e-mail"></label><p id="authFeedback" class="auth-feedback" role="alert" aria-live="polite" hidden></p><label id="ageField" hidden class="age-confirm"><input id="ageConfirmed" type="checkbox"> Je confirme avoir 18 ans ou plus.</label><button class="primary-btn full auth-submit" id="authSubmit" type="submit">Se connecter</button><button class="text-link full" id="authSwitch" type="button">Créer un compte</button><small id="authHelp">Inscription avec une adresse e-mail valide.</small></form></dialog>
+  <script>window.KLSBET_API_URL=window.KLSBET_API_URL||`${location.origin}/api`;window.KLSBET_SUPABASE_URL='https://abvxuyygzlsxmmlhmjdk.supabase.co';window.KLSBET_SUPABASE_KEY='sb_publishable_YZ4LE8pQ4Y9mbx5ghiEoWg_AANigRA2';</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=2.4.12"></script><script src="admin-enhancements.js?v=2.0.0"></script>
+</body></html>

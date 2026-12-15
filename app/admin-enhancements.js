@@ -1,0 +1,360 @@
+/* MadBet — Admin complet (additif uniquement). Chargé après app.js. */
+(() => {
+  'use strict';
+  if (window.__KLSBET_ADMIN_COMPLETE__) return;
+  window.__KLSBET_ADMIN_COMPLETE__ = true;
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const money = n => `${Number(n || 0).toLocaleString('fr-FR')} MGA`;
+  const safe = v => String(v ?? '—');
+  const isAdmin = () => typeof canOpenAdmin === 'function' && canOpenAdmin();
+  const rpc = async (name, args = {}) => {
+    if (typeof sb === 'undefined' || !sb?.rpc) throw new Error('Connexion Supabase indisponible.');
+    const { data, error } = await sb.rpc(name, args);
+    if (error) throw error;
+    return data;
+  };
+  const node = (tag, cls, value) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (value !== undefined) n.textContent = String(value);
+    return n;
+  };
+  const csvDownload = (rows, filename) => {
+    const body = rows.map(row => row.map(v => `"${String(v ?? '').replaceAll('"', '""')}"`).join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + body], { type: 'text/csv;charset=utf-8' }));
+    const a = node('a'); a.href = url; a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  let ready = false;
+  let financePage = 1, financeTotal = 0, financeRows = [], financeFilters = {};
+  let usersPage = 1, usersTotal = 0, lastPendingCount = null;
+  let alertTimer = null, refreshTimer = null;
+
+  function addStyles() {
+    if ($('#klsbetAdminCompleteStyles')) return;
+    const style = node('style'); style.id = 'klsbetAdminCompleteStyles';
+    style.textContent = `
+      .admin-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:15px 0 18px;position:sticky;top:4px;z-index:5;background:#0d1711;padding:7px;border:1px solid #294638;border-radius:14px}
+      .admin-tabs button{min-width:0;border:1px solid #315b49;background:#14221b;color:#c5d9ce;border-radius:10px;padding:11px 3px;font-size:11px;font-weight:800}
+      .admin-tabs button.is-active{background:#08764e;color:#fff;border-color:#22b77b}
+      .admin-module[hidden],.admin-extra-panel[hidden]{display:none!important}
+      .admin-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 0}
+      .admin-pager small,.admin-page-number{font-size:11px;color:#b9cabe}
+      .admin-pager button{border:1px solid #315b49;border-radius:9px;background:#17251d;color:#eaf5ee;padding:8px 11px;font-size:11px}
+      .admin-pager button:disabled{opacity:.35}
+      .admin-extra-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+      .admin-extra-stats .admin-stat-card{padding:12px;min-width:0}
+      .admin-extra-stats .admin-stat-card strong{font-size:16px;overflow-wrap:anywhere}
+      .admin-search.admin-finance-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .admin-finance-filters input,.admin-finance-filters select{width:100%;min-width:0;background:#090e0c;color:#fff;border:1px solid #354b40;border-radius:9px;padding:10px;font-size:12px}
+      .admin-extra-note{color:#b7c7bd;font-size:12px;line-height:1.6}
+      .admin-game-grid{display:grid;grid-template-columns:1fr;gap:10px}
+      .admin-game-stat{padding:14px;border:1px solid #315b49;border-radius:12px;background:#111a15}
+      .admin-game-stat h3{margin:0 0 9px;color:#78e1ae}
+      .admin-game-stat-line,.admin-user-detail-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #2a3c32;font-size:12px}
+      .admin-game-stat-line span,.admin-user-detail-line span{color:#a9bdb1}
+      .admin-alert-card{padding:13px;border:1px solid #8a6c31;border-radius:11px;background:#292316;color:#ffe2a0;font-size:13px;margin:8px 0}
+      .admin-user-dialog{border:1px solid #315b49;border-radius:16px;background:#101a14;color:#fff;width:min(94vw,560px);max-height:88vh;overflow:auto}
+      .admin-user-dialog::backdrop{background:#000b}.admin-user-dialog-card{display:grid;gap:9px}
+      .admin-user-dialog-card h2{margin:0}.admin-user-dialog-card p{margin:0;color:#a9bdb1;overflow-wrap:anywhere}
+      .admin-user-detail-line b{max-width:60%;overflow-wrap:anywhere;text-align:right}
+      .admin-detail-list{border-top:1px solid #2a3c32;margin-top:6px;padding-top:8px}
+      .admin-detail-list h3{font-size:13px;color:#78e1ae}
+      .admin-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:7px;height:125px;padding:12px 8px 4px;border:1px solid #294638;border-radius:12px;background:#101a14}
+      .admin-chart-col{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:0}
+      .admin-chart-bar{width:70%;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#36d89a,#08764e)}
+      .admin-chart-col small{font-size:9px;color:#a9bdb1;white-space:nowrap}
+      .admin-chart-title{font-size:12px;color:#b7c7bd;margin:12px 0 6px}
+      @media(min-width:650px){.admin-extra-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-finance-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      @media(max-width:380px){.admin-tabs{gap:3px;padding:5px}.admin-tabs button{font-size:9px;padding:10px 1px}.admin-finance-filters{grid-template-columns:1fr}}
+    `;
+    document.head.append(style);
+  }
+
+  function panel(title, id, eyebrow) {
+    const section = node('section', 'admin-module admin-extra-panel'); section.id = id;
+    const head = node('div', 'admin-module-head');
+    const copy = node('div'); copy.append(node('p', 'eyebrow', eyebrow), node('h2', '', title));
+    head.append(copy); section.append(head); return section;
+  }
+
+  function pager(host, page, total, size, change) {
+    const pages = Math.max(1, Math.ceil(total / size));
+    const nav = node('div', 'admin-pager');
+    nav.append(node('small', '', `${total ? (page - 1) * size + 1 : 0}–${Math.min(page * size, total)} sur ${total}`));
+    const prev = node('button', '', '← Précédent'); prev.type = 'button'; prev.disabled = page <= 1;
+    prev.addEventListener('click', () => change(page - 1));
+    const next = node('button', '', 'Suivant →'); next.type = 'button'; next.disabled = page >= pages;
+    next.addEventListener('click', () => change(page + 1));
+    nav.append(prev, node('span', 'admin-page-number', `${page} / ${pages}`), next); host.append(nav);
+  }
+
+  function clientPagination(box, pageSize = 5) {
+    if (!box || box.dataset.klsbetPager === '1') return;
+    let page = 1, busy = false;
+    const apply = () => {
+      const entries = [...box.children].filter(x => !x.classList.contains('admin-pager'));
+      const pages = Math.max(1, Math.ceil(entries.length / pageSize)); page = Math.min(page, pages);
+      entries.forEach((entry, i) => { entry.hidden = i < (page - 1) * pageSize || i >= page * pageSize; });
+      box.querySelector('.admin-pager')?.remove();
+      pager(box, page, entries.length, pageSize, p => { page = p; apply(); });
+    };
+    const observer = new MutationObserver(records => {
+      if (busy || !records.some(r => [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1 && !n.classList?.contains('admin-pager')))) return;
+      busy = true; requestAnimationFrame(() => { apply(); busy = false; });
+    });
+    observer.observe(box, { childList: true }); box.dataset.klsbetPager = '1'; apply();
+  }
+
+  function setup() {
+    const root = $('[data-view="admin"]');
+    if (!root || root.dataset.klsbetAdminReady === '1') return;
+    root.dataset.klsbetAdminReady = '1';
+    const heading = $('.admin-heading', root); if (!heading) return;
+
+    const tabs = node('nav', 'admin-tabs'); tabs.setAttribute('aria-label', 'Navigation administrateur');
+    [['dashboard','Dashboard'],['users','Utilisateurs'],['finance','Finance'],['games','Jeux'],['security','Sécurité']].forEach(([key,label], i) => {
+      const b = node('button', i === 0 ? 'is-active' : '', label); b.type = 'button'; b.dataset.adminTab = key;
+      b.addEventListener('click', () => selectTab(key)); tabs.append(b);
+    });
+    heading.after(tabs);
+
+    const finance = panel('Historique des transactions', 'adminFinancePanel', 'FINANCE · RAPPORTS');
+    const form = node('form', 'admin-search admin-finance-filters'); form.id = 'adminFinanceFilters';
+    const search = node('input'); search.type = 'search'; search.placeholder = 'Référence, nom, e-mail ou numéro'; search.id = 'adminFinanceSearch';
+    const status = node('select'); status.id = 'adminFinanceStatus';
+    [['','Tous les statuts'],['pending','En attente'],['approved','Validées'],['rejected','Refusées']].forEach(([v,t]) => { const o = node('option','',t); o.value = v; status.append(o); });
+    const kind = node('select'); kind.id = 'adminFinanceKind';
+    [['','Dépôts et retraits'],['deposit','Dépôts'],['withdrawal','Retraits']].forEach(([v,t]) => { const o = node('option','',t); o.value = v; kind.append(o); });
+    const method = node('select'); method.id = 'adminFinanceMethod';
+    [['','Tous opérateurs'],['mvola','MVola'],['orange','Orange Money']].forEach(([v,t]) => { const o = node('option','',t); o.value = v; method.append(o); });
+    const from = node('input'); from.type = 'date'; from.id = 'adminFinanceFrom'; from.setAttribute('aria-label','Date de début');
+    const to = node('input'); to.type = 'date'; to.id = 'adminFinanceTo'; to.setAttribute('aria-label','Date de fin');
+    const submit = node('button','admin-action','Filtrer'); submit.type = 'submit';
+    form.append(search,status,kind,method,from,to,submit); finance.append(form);
+    const summary = node('div','admin-extra-stats'); summary.id = 'adminFinanceSummary'; finance.append(summary);
+    const exportFinanceBtn = node('button','admin-action','Exporter les transactions CSV'); exportFinanceBtn.type = 'button'; exportFinanceBtn.addEventListener('click', exportFinance); finance.append(exportFinanceBtn);
+    const rows = node('div','admin-cash-requests'); rows.id = 'adminFinanceRows'; finance.append(rows);
+    form.addEventListener('submit', e => {
+      e.preventDefault(); financeFilters = { search: search.value.trim() || null, status: status.value || null, kind: kind.value || null, method: method.value || null, from: from.value || null, to: to.value || null };
+      financePage = 1; loadFinance();
+    });
+
+    const games = panel('Statistiques des jeux', 'adminGamesPanel', 'JEUX · DONNÉES ENREGISTRÉES');
+    games.append(node('p','admin-extra-note','Consultation uniquement : les statistiques proviennent des paris réellement enregistrés. Aucun moteur de jeu, résultat, solde ou paramètre de mise n’est modifié.'));
+    const gameStats = node('div','admin-game-grid'); gameStats.id = 'adminGameStats'; games.append(gameStats);
+
+    const security = panel('Centre de sécurité', 'adminSecurityPanel', 'SÉCURITÉ · SURVEILLANCE');
+    const alerts = node('div','admin-alerts'); alerts.id = 'adminAlerts'; security.append(node('h3','','Notifications et alertes'), alerts);
+    security.append(node('p','admin-extra-note','Le journal d’administration existant est conservé ci-dessous. Les alertes signalent les nouvelles demandes de dépôt et de retrait en attente.'));
+    const exportAudit = node('button','admin-action','Exporter le journal visible (CSV)'); exportAudit.type = 'button'; exportAudit.addEventListener('click', () => exportVisible('#adminAudit','klsbet-journal-admin.csv')); security.append(exportAudit);
+
+    const back = $('#adminBack', root); [finance,games,security].forEach(s => root.insertBefore(s, back || null));
+    const userModule = $('#adminUsersModule',root);
+    if (userModule) {
+      const exportUsers = node('button','admin-action','Exporter les utilisateurs CSV'); exportUsers.type = 'button'; exportUsers.addEventListener('click', exportUsersCsv);
+      userModule.querySelector('.admin-module-head')?.append(exportUsers);
+      const pagerHost = node('div'); pagerHost.id = 'adminUsersServerPager'; userModule.append(pagerHost);
+      const formSearch = $('#adminSearchForm',root);
+      if (formSearch) formSearch.addEventListener('submit', e => { e.preventDefault(); e.stopImmediatePropagation(); usersPage = 1; loadUsersPage(); }, true);
+      const usersBox = $('#adminUsers',root);
+      if (usersBox) usersBox.addEventListener('click', async e => { const b = e.target.closest('[data-admin-detail]'); if (b) await showUserDetail(b.dataset.adminDetail); });
+    }
+    [$('#adminStats',root),userModule,$('#adminCashModule',root),$('#adminAuditModule',root)].forEach(x => { if (x) x.dataset.adminExisting = '1'; });
+
+    selectTab('dashboard');
+    clientPagination($('#adminCashRequests',root),5); clientPagination($('#adminAudit',root),5);
+    loadFinanceSummary(); loadFinance(); loadGames(); checkAlerts();
+    if (!refreshTimer) refreshTimer = setInterval(() => {
+      if (!isAdmin() || root.hidden || !root.isConnected || document.hidden) return;
+      loadFinanceSummary(); loadFinance(); checkAlerts();
+    }, 45000);
+    if (!alertTimer) alertTimer = setInterval(() => { if (isAdmin() && !document.hidden) checkAlerts(); }, 30000);
+  }
+
+  function selectTab(key) {
+    const root = $('[data-view="admin"]'); if (!root) return;
+    root.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.adminTab === key));
+    const groups = {
+      dashboard: ['#adminFeedback','#adminStats','#adminPlatformNote'],
+      users: ['#adminUsersModule'],
+      finance: ['#adminCashModule','#adminFinancePanel'],
+      games: ['#adminGamesPanel'],
+      security: ['#adminSecurityPanel','#adminAuditModule']
+    };
+    ['#adminFeedback','#adminStats','#adminPlatformNote','#adminUsersModule','#adminCashModule','#adminAuditModule','#adminFinancePanel','#adminGamesPanel','#adminSecurityPanel'].forEach(sel => {
+      const item = $(sel,root); if (item) item.hidden = !(groups[key] || []).includes(sel);
+    });
+    const note = $('.admin-platform-note',root); if (note) note.hidden = key !== 'dashboard';
+    if (key === 'users') loadUsersPage();
+    if (key === 'finance') { loadFinance(); loadFinanceSummary(); }
+    if (key === 'games') loadGames();
+    if (key === 'security') checkAlerts();
+  }
+
+  function decorateUserCards(users) {
+    const box = $('#adminUsers'); if (!box) return;
+    [...box.querySelectorAll('.admin-user-card')].forEach((card, i) => {
+      const user = users[i]; if (!user) return;
+      card.dataset.userId = user.user_id;
+      if (!card.querySelector('[data-admin-detail]')) {
+        const b = node('button','admin-action','Voir la fiche détaillée'); b.type = 'button'; b.dataset.adminDetail = user.user_id; card.append(b);
+      }
+    });
+  }
+
+  async function loadUsersPage() {
+    if (!isAdmin()) return;
+    const box = $('#adminUsers'); if (!box) return;
+    box.replaceChildren(node('p','empty','Chargement des comptes…'));
+    try {
+      const d = await rpc('klsbet_admin_users_page', { p_page: usersPage, p_page_size: 5, p_search: ($('#adminSearch')?.value || '').trim() || null });
+      usersTotal = Number(d.totalCount || 0);
+      if (typeof window.renderAdminUsers === 'function') window.renderAdminUsers(d.users || []);
+      decorateUserCards(d.users || []);
+      const host = $('#adminUsersServerPager'); if (host) { host.replaceChildren(); pager(host,usersPage,usersTotal,5,p => { usersPage = p; loadUsersPage(); }); }
+    } catch (e) {
+      box.replaceChildren(node('p','empty',`Pagination utilisateurs indisponible : ${e.message}. Vérifiez la migration SQL Admin.`));
+    }
+  }
+
+  function dateArg(value, end = false) {
+    if (!value) return null;
+    const d = new Date(`${value}T00:00:00`); if (end) d.setDate(d.getDate() + 1);
+    return d.toISOString();
+  }
+  function financeArgs(page, size) {
+    return { p_page: page, p_page_size: size, p_search: financeFilters.search || null, p_status: financeFilters.status || null,
+      p_kind: financeFilters.kind || null, p_method: financeFilters.method || null, p_from: dateArg(financeFilters.from), p_to: dateArg(financeFilters.to,true) };
+  }
+  async function loadFinanceSummary() {
+    if (!isAdmin()) return;
+    const box = $('#adminFinanceSummary'); if (!box) return;
+    try {
+      const d = await rpc('klsbet_admin_finance_summary'); box.replaceChildren();
+      [['Dépôts validés',money(d.depositTotal)],['Retraits validés',money(d.withdrawalTotal)],['En attente',d.pendingCount],['Validées',d.approvedCount],['Refusées',d.rejectedCount],['Transactions aujourd’hui',d.todayCount],['Volume validé aujourd’hui',money(d.todayAmount)],['Volume validé cette semaine',money(d.weekApprovedAmount)],['Volume validé ce mois',money(d.monthApprovedAmount)]].forEach(([label,value]) => {
+        const card = node('article','admin-stat-card'); card.append(node('small','',label),node('strong','',value)); box.append(card);
+      });
+      const chartTitle = node('p','admin-chart-title','Activité des 7 derniers jours · transactions'); box.append(chartTitle);
+      const chart = node('div','admin-chart'); chart.setAttribute('role','img'); chart.setAttribute('aria-label','Nombre de transactions par jour sur les sept derniers jours');
+      const trend = Array.isArray(d.dailyTrend) ? d.dailyTrend : []; const max = Math.max(1,...trend.map(x => Number(x.count || 0)));
+      trend.forEach(x => { const col = node('div','admin-chart-col'); const bar = node('div','admin-chart-bar'); bar.style.height = `${Math.max(3,Number(x.count || 0)/max*88)}px`; bar.title = `${x.count} transaction(s)`; col.append(bar,node('small','',x.label)); chart.append(col); });
+      if (!trend.length) chart.append(node('small','','Aucune donnée')); box.append(chart);
+    } catch (e) { box.replaceChildren(node('p','empty',`Rapport financier indisponible : ${e.message}`)); }
+  }
+
+  async function loadFinance() {
+    if (!isAdmin()) return;
+    const box = $('#adminFinanceRows'); if (!box) return;
+    box.replaceChildren(node('p','empty','Chargement des transactions…'));
+    try {
+      const d = await rpc('klsbet_admin_finance_report',financeArgs(financePage,5)); financeTotal = Number(d.total || 0); financeRows = d.items || []; box.replaceChildren();
+      if (!financeRows.length) box.append(node('p','empty','Aucune transaction trouvée.'));
+      financeRows.forEach(tx => {
+        const row = node('article','admin-cash-card');
+        row.append(node('strong','',`${tx.kind === 'deposit' ? 'DÉPÔT' : 'RETRAIT'} · ${tx.method === 'mvola' ? 'MVola' : 'Orange Money'} · ${money(tx.amount)}`));
+        row.append(node('small','',`${tx.full_name || 'Utilisateur'} · ${tx.email || '—'}`));
+        row.append(node('small','',`Réf. ${tx.reference} · ${new Date(tx.created_at).toLocaleString('fr-FR')}`));
+        row.append(node('small','',`Statut : ${tx.status === 'approved' ? 'Validée' : tx.status === 'rejected' ? 'Refusée' : 'En attente'} · ${tx.phone || '—'}`));
+        if (tx.admin_note) row.append(node('small','',`Note Admin : ${tx.admin_note}`)); box.append(row);
+      });
+      pager(box,financePage,financeTotal,5,p => { financePage = p; loadFinance(); });
+    } catch (e) { box.replaceChildren(node('p','empty',`Historique indisponible : ${e.message}. Exécutez la migration SQL Admin.`)); }
+  }
+
+  async function exportFinance() {
+    if (!isAdmin()) return;
+    try {
+      const all = []; let page = 1, total = 0;
+      do { const d = await rpc('klsbet_admin_finance_report',financeArgs(page,50)); total = Number(d.total || 0); all.push(...(d.items || [])); page++; } while (all.length < total && page <= 200);
+      csvDownload([['Référence','Type','Opérateur','Montant MGA','Statut','Nom','Email','Téléphone','Créée le','Décidée le','Note Admin'],...all.map(t => [t.reference,t.kind,t.method,t.amount,t.status,t.full_name,t.email,t.phone,t.created_at,t.decided_at,t.admin_note])],'klsbet-transactions.csv');
+    } catch (e) { window.alert(`Export impossible : ${e.message}`); }
+  }
+
+  async function exportUsersCsv() {
+    if (!isAdmin()) return;
+    try {
+      const all = []; let page = 1, total = 0;
+      do { const d = await rpc('klsbet_admin_users_page',{p_page:page,p_page_size:50,p_search:($('#adminSearch')?.value || '').trim() || null}); total = Number(d.totalCount || 0); all.push(...(d.users || [])); page++; } while (all.length < total && page <= 200);
+      csvDownload([['ID','Nom','Email','Rôle','Statut','Solde démo MGA','Inscription'],...all.map(u => [u.user_id,u.full_name,u.email,u.role,u.is_suspended?'Suspendu':'Actif',u.balance,u.created_at])],'klsbet-utilisateurs.csv');
+    } catch (e) { window.alert(`Export impossible : ${e.message}`); }
+  }
+
+  async function loadGames() {
+    if (!isAdmin()) return;
+    const box = $('#adminGameStats'); if (!box) return;
+    box.replaceChildren(node('p','empty','Chargement des statistiques…'));
+    try {
+      const d = await rpc('klsbet_admin_game_report'); box.replaceChildren();
+      [['Aviator GM',d.aviator],['JetX',d.jetx],['Paris démo historiques',d.demo]].forEach(([title,x]) => {
+        const card = node('article','admin-game-stat'); card.append(node('h3','',title));
+        [['Paris enregistrés',x?.bets],['Mises cumulées',money(x?.stake)],['Gains versés',money(x?.payout)],['Paris gagnants',x?.wins],['Paris perdants',x?.losses]].forEach(([label,value]) => {
+          const line = node('div','admin-game-stat-line'); line.append(node('span','',label),node('b','',safe(value ?? 0))); card.append(line);
+        }); box.append(card);
+      });
+    } catch (e) { box.replaceChildren(node('p','empty',`Statistiques indisponibles : ${e.message}.`)); }
+  }
+
+  async function checkAlerts() {
+    if (!isAdmin()) return;
+    const box = $('#adminAlerts'); if (!box) return;
+    try {
+      const data = await rpc('klsbet_admin_cash_requests'); const count = Array.isArray(data) ? data.length : 0;
+      box.replaceChildren(node('article',count ? 'admin-alert-card' : 'admin-extra-note',count ? `${count} demande(s) de dépôt/retrait en attente de vérification.` : 'Aucune demande de caisse en attente.'));
+      if (lastPendingCount !== null && count > lastPendingCount && typeof window.showNotice === 'function') window.showNotice(`${count-lastPendingCount} nouvelle(s) demande(s) de caisse à vérifier.`,'info');
+      lastPendingCount = count;
+    } catch (e) { box.replaceChildren(node('p','empty',`Alertes indisponibles : ${e.message}`)); }
+  }
+
+  async function showUserDetail(id) {
+    if (!isAdmin()) return;
+    try {
+      const d = await rpc('klsbet_admin_user_detail',{p_user_id:id});
+      const dialog = node('dialog','admin-user-dialog'); const card = node('div','admin-user-dialog-card');
+      card.append(node('h2','',d.full_name || d.email || 'Utilisateur'),node('p','',d.email || ''));
+      [['Identifiant',d.user_id],['Rôle',d.role],['Statut',d.is_suspended ? 'Suspendu' : 'Actif'],['Inscription',d.created_at ? new Date(d.created_at).toLocaleString('fr-FR') : '—'],['Dernière connexion',d.last_sign_in_at ? new Date(d.last_sign_in_at).toLocaleString('fr-FR') : 'Inconnue'],['Solde démo',money(d.demo_balance)],['Solde portefeuille',money(d.cash_balance)],['Nombre de transactions',d.cash_transactions],['Dépôts validés',money(d.cash_deposits)],['Retraits validés',money(d.cash_withdrawals)]].forEach(([label,value]) => {
+        const line = node('div','admin-user-detail-line'); line.append(node('span','',label),node('b','',safe(value))); card.append(line);
+      });
+      const txs = node('div','admin-detail-list'); txs.append(node('h3','','5 dernières transactions'));
+      (d.recent_transactions || []).forEach(tx => txs.append(node('p','',`${tx.kind === 'deposit' ? 'Dépôt' : 'Retrait'} · ${money(tx.amount)} · ${tx.status} · ${new Date(tx.created_at).toLocaleString('fr-FR')}`)));
+      if (!(d.recent_transactions || []).length) txs.append(node('p','','Aucune transaction.')); card.append(txs);
+      const bets = node('div','admin-detail-list'); bets.append(node('h3','','5 derniers paris JetX / Aviator GM'));
+      (d.recent_bets || []).forEach(bet => bets.append(node('p','',`${bet.game} · Mise ${money(bet.stake)} · Gain ${money(bet.payout)} · ${bet.status} · ${new Date(bet.created_at).toLocaleString('fr-FR')}`)));
+      if (!(d.recent_bets || []).length) bets.append(node('p','','Aucun pari récent.')); card.append(bets);
+      const close = node('button','admin-action','Fermer'); close.type = 'button'; close.addEventListener('click',() => dialog.close()); card.append(close);
+      dialog.append(card); document.body.append(dialog); dialog.addEventListener('close',() => dialog.remove()); dialog.showModal();
+    } catch (e) { window.alert(`Fiche utilisateur indisponible : ${e.message}`); }
+  }
+
+  function exportVisible(selector, filename) {
+    const box = $(selector); if (!box) return;
+    const rows = [['Événement','Détails'],...[...box.children].filter(n => !n.hidden && !n.classList.contains('admin-pager')).map(n => [n.querySelector('strong')?.textContent || n.textContent,n.innerText])];
+    csvDownload(rows,filename);
+  }
+
+  function boot() {
+    if (ready) return;
+    const root = $('[data-view="admin"]'); if (!root) return;
+    addStyles(); setup(); ready = true;
+    // Réapplique la pagination serveur après chaque actualisation de l'aperçu d'origine.
+    if (typeof window.loadAdminOverview === 'function' && !window.__KLSBET_ADMIN_OVERVIEW_WRAPPED__) {
+      const original = window.loadAdminOverview;
+      window.loadAdminOverview = async (...args) => {
+        const result = await original(...args);
+        if (isAdmin()) { setup(); loadUsersPage(); loadFinanceSummary(); loadFinance(); loadGames(); checkAlerts(); }
+        return result;
+      };
+      window.__KLSBET_ADMIN_OVERVIEW_WRAPPED__ = true;
+    }
+    if (typeof window.renderAdminUsers === 'function' && !window.__KLSBET_ADMIN_RENDER_WRAPPED__) {
+      const originalRender = window.renderAdminUsers;
+      window.renderAdminUsers = users => { originalRender(users); decorateUserCards(users || []); };
+      window.__KLSBET_ADMIN_RENDER_WRAPPED__ = true;
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true}); else boot();
+  setTimeout(boot,0); setTimeout(boot,200);
+})();
