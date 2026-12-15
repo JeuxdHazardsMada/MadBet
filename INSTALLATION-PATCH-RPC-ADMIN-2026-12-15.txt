@@ -1,0 +1,28 @@
+PATCH KLSBET / MADBET — RPC ADMIN
+
+Fichier à ajouter :
+supabase/migrations/20261215_klsbet_admin_rpc_repair.sql
+
+Installation :
+1. Ouvrir Supabase Dashboard > SQL Editor.
+2. Ouvrir le fichier SQL fourni et copier tout son contenu dans une nouvelle requête.
+3. Exécuter une seule fois.
+4. Vérifier qu'aucune erreur SQL n'est retournée.
+5. Recharger l'application et tester l'espace Admin.
+
+Ce patch crée les RPC Admin appelées par le frontend :
+- klsbet_my_admin_access
+- klsbet_admin_users(p_search)
+- klsbet_admin_overview
+- klsbet_admin_audit_log
+- klsbet_admin_update_user(p_user_id, p_role, p_suspended)
+
+Important : le patch suppose que les tables public.profiles et public.demo_wallets existent,
+avec les colonnes utilisées par le frontend (profiles.user_id/role/full_name/is_suspended,
+demo_wallets.user_id/balance). Il ajoute une table d'audit dédiée.
+
+Les RPC de jeu MINOS, KENO et l'historique Aviator ne sont PAS inclus : le ZIP ne contient
+aucune migration SQL définissant ces fonctions ni le schéma complet de leurs tables. Les
+créer sans connaître les tables et règles de jeu réellement utilisées risika ny solde sy
+historique. Ilaina ny valin'ilay fichier supabase/SCHEMA-CHECK-GAMES.sql sy ny schema
+des tables de jeu avant de préparer ces migrations.
