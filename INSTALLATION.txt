@@ -1,18 +1,24 @@
-KLSBET — TRUE UI + SPACE + AUTH PATCH
+KLSBET — Correctif RPC Admin complémentaires
 
-Fichiers à remplacer à leurs emplacements d'origine :
-- app.js
-- styles.css
+Fichier : 20261215_klsbet_admin_enhancements_rpc.sql
 
-Ce patch conserve les styles premium présents dans le projet source et ajoute uniquement
-un correctif de mise en page pour empêcher main de s'étirer et de pousser le footer vers le bas.
-Il conserve la navigation fixe et réduit les hauteurs minimales artificielles des vues,
-notamment les pages de jeux et de validation.
+1. Ouvrir Supabase > SQL Editor.
+2. Faire une sauvegarde du projet/base avant migration.
+3. Exécuter le fichier SQL en entier.
+4. Vérifier que les 5 RPC suivantes existent :
+   - klsbet_admin_users_page
+   - klsbet_admin_finance_summary
+   - klsbet_admin_finance_report
+   - klsbet_admin_user_detail
+   - klsbet_admin_game_report
 
-Authentification :
-- Après création du compte, retour au formulaire Connexion avec l'e-mail prérempli.
-- Si Supabase exige une confirmation e-mail, le joueur doit la confirmer avant connexion.
-- Après connexion réussie ou restauration d'une session valide, ouverture directe du Menu.
+Le script est additif. Il n'altère pas les tables, les soldes, les demandes de caisse,
+les profils, ni les RPC Admin déjà existantes.
 
-Aucun fichier SQL, aucune table, aucun solde, aucune mise, ni logique de jeu n'est modifié.
-Déployer ensuite le site et tester avec un compte de test.
+IMPORTANT : klsbet_admin_game_report renvoie volontairement une erreur explicite
+jusqu'à ce que les tables de paris réels Aviator GM et JetX soient identifiées.
+Les statistiques ne sont pas inventées. Les données de demo_bets ne sont pas
+présentées comme des paris réels.
+
+Les signatures et colonnes utilisées sont basées sur les résultats de schéma
+transmis. Exécuter d'abord en environnement de test si possible.
