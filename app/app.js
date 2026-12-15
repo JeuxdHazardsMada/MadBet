@@ -287,8 +287,8 @@ async function loadDemoBets() {
   try {
     const db=await getAccountDb(); if(!db)throw new Error('Connexion requise.');
     const calls=await Promise.all([
-      db.rpc('klsbet_aviator_my_bets',{p_limit:100}),
-      db.rpc('klsbet_jetx_my_bets',{p_limit:100}),
+      api('/aviator/bets?limit=100').then(data=>({data,error:null})),
+      api('/jetx/my-bets?limit=100').then(data=>({data,error:null})),
       db.rpc('klsbet_virtual_my_bets_with_results',{p_limit:100})
     ]);
     for(const result of calls)if(result.error)throw result.error;
@@ -1192,10 +1192,9 @@ const aviatorCashGame = (() => {
     if(!sb||!currentUser?.id)return;
     loadAviatorHistory();
     if(!round?.round_id)return;
-    const {data,error}=await sb.rpc('klsbet_aviator_public_history',{p_round_id:round.round_id});
-    if(error){console.warn('Historique public Aviator:',error.message);return;}
+    const data=await api(`/aviator/round/${encodeURIComponent(round.round_id)}/activity`);
     publicActivity=data||publicActivity;
-    const {data:stats}=await sb.rpc('klsbet_aviator_round_stats',{p_round_id:round.round_id});
+    const stats=await api(`/aviator/round/${encodeURIComponent(round.round_id)}/stats`);
     if(stats){publicActivity.participants=Number(stats.participants||0);publicActivity.active_participants=Number(stats.active_participants||0);publicActivity.total_stake=Number(stats.total_stake||0);publicActivity.total_payout=Number(stats.total_payout||0);}
     renderActivity();
   }
@@ -1221,7 +1220,7 @@ const aviatorCashGame = (() => {
     const list=el('aviatorHistoryStrip');if(!list||!sb)return;
     if(!list.dataset.rendered)list.innerHTML='<p class="aviator-history-empty">Chargement des tours clôturés…</p>';
     try{
-      const {data,error}=await sb.rpc('klsbet_aviator_list_proofs',{p_limit:30});if(error)throw error;
+      const data=await api('/aviator/proofs?limit=30');
       const rows=Array.isArray(data)?data:[];
       const signature=rows.map(x=>`${x.round_id}:${x.crash_at}:${x.round_no}`).join('|');
       if(signature!==aviatorHistorySignature){aviatorHistorySignature=signature;aviatorHistoryRows=rows;renderAviatorHistory();}
@@ -1266,7 +1265,7 @@ const aviatorCashGame = (() => {
     if(!targetRoundId){proofStatus('Choisissez un tour ou attendez un tour actif.','error');return;}
     const load=el('loadAviatorProof'),verify=el('verifyAviatorProof');if(load)load.disabled=true;
     try{
-      const {data,error}=await sb.rpc('klsbet_aviator_get_proof',{p_round_id:targetRoundId});if(error)throw error;
+      const data=await api(`/aviator/proof/${encodeURIComponent(targetRoundId)}`);
       if(!data?.available){cachedProof=null;proofStatus(data?.message||'Preuve indisponible pour ce tour.','error');return;}
       cachedProof=data;
       if(el('proofServerHash'))el('proofServerHash').textContent=data.server_seed_hash||'—';
@@ -1285,8 +1284,7 @@ const aviatorCashGame = (() => {
     const button=el('loadProofHistory'),select=el('proofHistorySelect');
     if(button)button.disabled=true;
     try{
-      const {data,error}=await sb.rpc('klsbet_aviator_list_proofs',{p_limit:50});
-      if(error)throw error;
+      const data=await api('/aviator/proofs?limit=50');
       if(!select)return;
       const rows=Array.isArray(data)?data:[];
       select.innerHTML='<option value="">Choisir un tour clôturé</option>'+rows.map(x=>`<option value="${escapeHtml(x.round_id)}">Tour #${escapeHtml(x.round_no)} · ${x.status==='crashed'&&x.crash_at!=null?Number(x.crash_at).toFixed(2)+'x':'En cours'} · ${escapeHtml(String(x.server_seed_hash||'').slice(0,12))}…</option>`).join('');
@@ -1304,7 +1302,7 @@ const aviatorCashGame = (() => {
   });
   async function refreshState(){
     if(busy||!currentUser?.id||!sb)return;busy=true;
-    try{const {data,error}=await sb.rpc('klsbet_aviator_state');if(error)throw error;applyState(data);const now=Date.now();const roundChanged=lastActivityRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
+    try{const data=await api('/aviator/state');applyState(data);const now=Date.now();const roundChanged=lastActivityRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
     catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
     finally{busy=false;}
   }
@@ -1324,8 +1322,7 @@ const aviatorCashGame = (() => {
     if(!Number.isSafeInteger(stake)||stake<400||stake>500000){showNotice('Mise invalide : 400 à 500 000 MGA.','error');return;}
     placingBets[key]=true;updateCards();
     try{
-      const {data,error}=await sb.rpc('klsbet_aviator_place_bet',{p_slot:key,p_stake:stake});
-      if(error)throw error;
+      const data=await api('/aviator/bet',{method:'POST',body:JSON.stringify({slot:key,stake})});
       cashBalance=Number(data.balance);
       showNotice(data.queued?`Mise ${key==='one'?'1':'2'} enregistrée pour le prochain tour : ${fmt(stake)} MGA.`:`Mise ${key==='one'?'1':'2'} de ${fmt(stake)} MGA enregistrée.`,'success');
       await refreshState();
@@ -1335,7 +1332,7 @@ const aviatorCashGame = (() => {
   async function cashout(key){
     const bet=bets[key];if(phase!=='FLYING'||!bet||bet.status!=='active')return;
     try{
-      const {data,error}=await sb.rpc('klsbet_aviator_cashout',{p_bet_id:bet.id});if(error)throw error;
+      const data=await api('/aviator/cashout',{method:'POST',body:JSON.stringify({betId:bet.id})});
       cashBalance=Number(data.balance);bet.status='cashed_out';bet.payout=Number(data.payout||0);bet.cashout_multiplier=Number(data.multiplier||0);
       updateWallet();updateCards();showNotice(data.payout_capped?`Plafond de gains de 25 000 000 MGA atteint pour ce tour. Versement : ${fmt(data.payout)} MGA.`:`Cashout réussi : ${fmt(data.payout)} MGA à ${Number(data.multiplier).toFixed(2)}x.`,'success');
       // Rafraîchissement immédiat : le cashout enregistré par Supabase apparaît aussitôt dans Toutes les mises.
@@ -1622,18 +1619,13 @@ async function jetxRequest(path, options={}){
  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
  if(sessionError) throw new Error(`Session Supabase : ${sessionError.message}`);
  if(!sessionData?.session) throw new Error('Connectez-vous pour jouer.');
- let rpc, args={};
- if(path==='live') rpc='klsbet_jetx_live';
- else if(path==='activity') rpc='klsbet_jetx_activity';
- else if(path==='my-bet') rpc='klsbet_jetx_my_active_bet';
- else if(path.startsWith('bets')){rpc='klsbet_jetx_bets';const filter=new URLSearchParams(path.split('?')[1]||'').get('filter')||'all';args={p_filter:['all','previous','top'].includes(filter)?filter:'all'};}
- else if(path==='bet'){rpc='klsbet_jetx_place_bet';const body=options.body?JSON.parse(options.body):{};args={p_stake:Number(body.stake)};}
- else if(path==='cashout'){rpc='klsbet_jetx_cashout';const body=options.body?JSON.parse(options.body):{};args={p_bet_id:String(body.betId||''),p_target:body.target==null?null:Number(body.target)};}
- else throw new Error('Action JetX inconnue.');
- const {data,error}=await sb.rpc(rpc,args);
- if(error) throw new Error(`JetX / ${rpc} : ${error.message}`);
- if(path.startsWith('bets')) return {bets:data||[]};
- return data;
+ if(path==='live') return api('/jetx/live');
+ if(path==='activity') return api('/jetx/activity');
+ if(path==='my-bet') return api('/jetx/my-bet');
+ if(path.startsWith('bets')) return api(`/jetx/bets?${path.split('?')[1]||'filter=all'}`);
+ if(path==='bet') return api('/jetx/bet',options);
+ if(path==='cashout') return api('/jetx/cashout',options);
+ throw new Error('Action JetX inconnue.');
 }
 async function startJetX(){
  if(jetxTimer){KLSBET_AUDIO.play('jetx',jetxSnapshot?.status||'WAITING');return;}
