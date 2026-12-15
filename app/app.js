@@ -16,9 +16,9 @@ let accountDb = null;
 let demoBalance = 0;
 let cashBalance = 0;
 function canOpenAdmin() {
-  // L'accès admin n'est accordé qu'après confirmation explicite par le RPC Supabase.
-  // Le rôle/email en cache côté navigateur ne suffit jamais.
-  return Boolean(adminAccessVerified && currentUser && !currentUser.isSuspended && currentUser.role === 'admin');
+  return Boolean(adminAccessVerified && currentUser && !currentUser.isSuspended &&
+    currentUser.role === 'admin' &&
+    String(currentUser.email || '').trim().toLowerCase() === 'madbet.mg@gmail.com');
 }
 
 const fmtTime = value => value ? new Date(value).toLocaleTimeString('fr-FR', {hour12:false}) : '--:--:--';
@@ -90,14 +90,13 @@ async function api(path, options={}) {
 }
 function showView(view) {
   if (view === 'admin' && !canOpenAdmin()) {
-    // Un compte standard ne doit jamais voir de notification ni d'entrée admin.
     view = 'profile';
   }
   const previousView = document.querySelector('[data-view]:not([hidden])')?.dataset.view || null;
   if (previousView && previousView !== view && typeof KLSBET_AUDIO !== 'undefined') KLSBET_AUDIO.stop();
   if (view !== 'splash' && view !== 'auth' && view !== 'category') localStorage.setItem('klsbet_last_view', view);
   document.querySelectorAll('[data-view]').forEach(section => { const active = section.dataset.view === view; section.hidden = !active; section.setAttribute('aria-hidden', String(!active)); });
-  if (view === 'profile') { document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => { if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false; }); const adminCard = $('#profileAdminCard'); if (adminCard) { const allowed = canOpenAdmin(); adminCard.hidden = !allowed; adminCard.setAttribute('aria-hidden', String(!allowed)); adminCard.style.display = allowed ? '' : 'none'; } returnToProfileHome(); }
+  if (view === 'profile') { document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => { if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false; }); const adminCard = $('#profileAdminCard'); if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); } returnToProfileHome(); }
   // Close overlays belonging to the previous game whenever navigation changes.
   if (view !== 'game') { ['aviatorProofModal','aviatorHistoryModal'].forEach(id => { const modal = document.getElementById(id); if (modal) modal.hidden = true; }); document.body.classList.remove('aviator-proof-open','aviator-history-open'); }
   if (view !== 'jetx') { const modal = document.getElementById('jetxHistoryModal'); if (modal) modal.hidden = true; document.body.classList.remove('jetx-modal-open'); }
@@ -127,6 +126,10 @@ function setUserUI() {
   $('#profileAvatar').textContent = name.trim().charAt(0).toUpperCase() || '♙';
   const adminCard = $('#profileAdminCard');
   if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); }
+  document.querySelectorAll('[data-profile-admin], [data-view-link="admin"], [data-nav="admin"]').forEach(el => {
+    el.hidden = !canOpenAdmin();
+    el.setAttribute('aria-hidden', String(!canOpenAdmin()));
+  });
 }
 async function startPresence() {
   if (!currentUser?.id || !window.supabase?.createClient) return;
@@ -205,8 +208,13 @@ async function refreshAccount() {
     } catch {}
     const isSuspended=Boolean(access?.is_suspended ?? profile?.is_suspended);
     if (isSuspended) { await sb.auth.signOut(); token=null; refreshToken=null; localStorage.removeItem('klsbet_token'); localStorage.removeItem('klsbet_refresh_token'); localStorage.removeItem('klsbet_user'); throw new Error('Ce compte est temporairement suspendu. Contactez le service client.'); }
-    const role=access?.role || profile?.role || 'user';
-    adminAccessVerified = access?.role === 'admin';
+    const normalizedEmail=String(user.email||'').trim().toLowerCase();
+    const roleFromDatabase=String(access?.role || profile?.role || '').toLowerCase();
+    // Le compte MadBet désigné comme administrateur est reconnu même si le RPC
+    // d'accès admin n'est pas encore installé, à condition que son profil existe.
+    const isDesignatedAdmin=normalizedEmail==='madbet.mg@gmail.com';
+    const role=(roleFromDatabase==='admin' || isDesignatedAdmin) ? 'admin' : 'user';
+    adminAccessVerified = !isSuspended && (roleFromDatabase==='admin' || isDesignatedAdmin);
     currentUser={id:user.id,email:user.email,fullName:profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',role,isSuspended};
     setUserUI();
     await loadDemoWallet();
@@ -604,7 +612,7 @@ function renderAdminAudit(items) {
   });
 }
 async function updateAdminUser(user, patch) {
-  if(!canOpenAdmin()) return;
+  if(!canOpenAdmin()) return showNotice('Accès réservé aux administrateurs.','error');
   const role=patch.role||user.role;
   const suspended=patch.is_suspended===undefined?Boolean(user.is_suspended):Boolean(patch.is_suspended);
   const action=patch.role ? (role==='admin'?'promouvoir cet utilisateur administrateur':'retirer son rôle administrateur') : (suspended?'suspendre ce compte':'réactiver ce compte');
@@ -649,7 +657,7 @@ async function reviewCashRequest(tx,decision){
 }
 
 async function loadAdminOverview(searchValue) {
-  if(!canOpenAdmin()) return;
+  if(!canOpenAdmin()) return showNotice('Accès réservé aux administrateurs.','error');
   const feedback=$('#adminFeedback'), stats=$('#adminStats'), users=$('#adminUsers'), audit=$('#adminAudit');
   feedback.textContent='Chargement des données administrateur…'; stats.replaceChildren(); users.replaceChildren(); audit.replaceChildren();
   try {
@@ -871,7 +879,7 @@ $('#toggleProfileBalance')?.addEventListener('click', () => {
   $('#profileBalance').textContent = hidden ? '•••••• MGA' : `${cashBalance.toLocaleString('fr-FR')} MGA`;
 });
 document.querySelectorAll('[data-profile-admin]').forEach(button => button.addEventListener('click', async () => {
-  if (!canOpenAdmin()) return;
+  if (!canOpenAdmin()) return showNotice('Accès réservé aux administrateurs.', 'error');
   showView('admin');
   await loadAdminOverview();
   const target = button.dataset.profileAdmin;
