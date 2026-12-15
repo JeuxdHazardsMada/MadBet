@@ -1,9 +1,15 @@
-MadBet — correction du comportement Aviator
+KLSBET — correctif UI premium (additif)
 
-Fichier modifié : app.js
+Fichier à remplacer : styles.css
 
-Correction : suppression de l'ancien gestionnaire de clic qui lançait une partie instantanée aléatoire parallèle au tour Aviator. Les boutons de mise utilisent désormais uniquement le cycle de tour déjà présent (attente -> vol -> crash -> tour suivant). Le clic sur une mise ne relance donc pas un tour parallèle et ne réinitialise pas le multiplicateur en cours.
+Contenu :
+- Typographie stable des coefficients AviaD / JetAv.
+- Finition visuelle premium des scènes de jeu.
+- Logos MinoS / KenoD mieux dimensionnés.
+- Corrections de débordement/chevauchement sur petits écrans.
+- Transitions légères et prise en compte de prefers-reduced-motion.
 
-Important : cette correction ne connecte PAS les mises au portefeuille des dépôts approuvés. Le moteur Aviator présent dans le projet est encore une simulation côté navigateur avec crédits locaux et seeds générées côté client. Il ne faut pas utiliser le solde de dépôt réel avec ce moteur. Pour une intégration monétaire réelle, le règlement du tour et les soldes doivent être gérés côté serveur avec des contrôles transactionnels et un moteur de jeu adapté.
-
-Installation : remplacer le fichier app.js du projet par celui-ci. Conserver une sauvegarde de l'ancien fichier.
+Important : ce correctif ne prétend pas activer les moteurs automatiques MinoS/KenoD.
+Les tours partagés, le calendrier serveur, la reprise des parties et l'automatisation
+nécessitent une migration SQL/RPC et un processus serveur planifié, qui ne sont pas
+inclus dans ce correctif UI. Aucun historique fictif n'est ajouté.

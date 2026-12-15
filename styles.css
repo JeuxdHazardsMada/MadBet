@@ -2116,3 +2116,53 @@ body:has([data-view="auth"]:not([hidden])) #bottomNav{display:none!important;vis
     max-width: 100%;
   }
 }
+
+/* KLSBET premium game polish — additive, isolated to AviaD / JetAv / MinoS / KenoD. */
+.aviator-page .aviator-scene,
+.jetx-page .jetx-stage{
+  isolation:isolate;
+  border:1px solid rgba(232,190,87,.34)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08),inset 0 0 42px rgba(255,198,74,.045)!important;
+}
+.aviator-page .aviator-multiplier,
+.jetx-page .jetx-multiplier{
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1;
+  letter-spacing:-.045em;
+  text-wrap:nowrap;
+  transform:translateZ(0);
+  will-change:contents;
+}
+.aviator-page .aviator-scene:after,
+.jetx-page .jetx-stage:after{
+  content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.055);
+  border-radius:inherit;pointer-events:none;z-index:0;
+}
+.keno-page,.minos-page{overflow-x:clip;}
+.keno-header,.minos-header{min-width:0;gap:10px;}
+.keno-header>div,.minos-header>div{min-width:0;flex:1;}
+.keno-header h1,.minos-header h1{display:flex;align-items:center;min-width:0;max-width:100%;margin:0;line-height:1.1;}
+.keno-header .game-logo-title img,.minos-header .game-logo-title img{
+  display:block;width:auto;max-width:min(48vw,190px);height:clamp(27px,7vw,38px);object-fit:contain;object-position:left center;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.32));
+}
+.keno-summary,.minos-panel,.keno-result,.keno-history,.minos-result{
+  min-width:0;box-shadow:0 12px 30px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035);
+}
+.keno-summary>* ,.minos-panel>*{min-width:0;}
+.keno-page :is(p,small,b,strong,span,code),
+.minos-page :is(p,small,b,strong,span,code){overflow-wrap:anywhere;word-break:normal;}
+.keno-history article,.minos-history article{min-width:0;overflow:hidden;}
+.keno-history article button,.minos-history article button{max-width:100%;white-space:normal;}
+.keno-grid button,.minos-cell{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;}
+.keno-grid button:active,.minos-cell:not(:disabled):active{transform:scale(.96);}
+@media(max-width:380px){
+  .keno-header>strong,.minos-header>strong{font-size:10px;white-space:nowrap;}
+  .keno-header .game-logo-title img,.minos-header .game-logo-title img{max-width:42vw;height:27px;}
+  .keno-summary{padding:10px;gap:8px;}
+  .keno-grid{grid-template-columns:repeat(8,minmax(0,1fr));}
+  .minos-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(prefers-reduced-motion:reduce){
+  .keno-grid button,.minos-cell{transition:none!important;}
+}
