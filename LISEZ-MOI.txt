@@ -1,0 +1,17 @@
+MADBET — PATCH 2.4.15
+
+Ce ZIP contient uniquement les fichiers modifiés.
+
+Installation :
+1. Décompressez le ZIP.
+2. Remplacez les fichiers correspondants dans le dépôt MadBet en conservant exactement les chemins :
+   - index.html
+   - app.js
+   - styles.css
+   - package.json
+   - app/index.html
+   - app/app.js
+   - app/styles.css
+3. Committez les modifications sur la branche main, puis laissez Cloudflare Pages/Workers effectuer le déploiement habituel.
+
+Changements : version 2.4.15, validation stricte de l'administrateur (email désigné ET rôle admin confirmé en base), ajustements responsive du profil.

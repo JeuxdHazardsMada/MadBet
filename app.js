@@ -210,11 +210,12 @@ async function refreshAccount() {
     if (isSuspended) { await sb.auth.signOut(); token=null; refreshToken=null; localStorage.removeItem('klsbet_token'); localStorage.removeItem('klsbet_refresh_token'); localStorage.removeItem('klsbet_user'); throw new Error('Ce compte est temporairement suspendu. Contactez le service client.'); }
     const normalizedEmail=String(user.email||'').trim().toLowerCase();
     const roleFromDatabase=String(access?.role || profile?.role || '').toLowerCase();
-    // Le compte MadBet désigné comme administrateur est reconnu même si le RPC
-    // d'accès admin n'est pas encore installé, à condition que son profil existe.
-    const isDesignatedAdmin=normalizedEmail==='madbet.mg@gmail.com';
-    const role=(roleFromDatabase==='admin' || isDesignatedAdmin) ? 'admin' : 'user';
-    adminAccessVerified = !isSuspended && (roleFromDatabase==='admin' || isDesignatedAdmin);
+    // L'accès administrateur exige le rôle admin confirmé en base
+    // ET l'adresse du compte administrateur MadBet désigné.
+    const isDesignatedAdmin = normalizedEmail === 'madbet.mg@gmail.com';
+    const hasAdminRole = roleFromDatabase === 'admin';
+    const role = (hasAdminRole && isDesignatedAdmin) ? 'admin' : 'user';
+    adminAccessVerified = !isSuspended && hasAdminRole && isDesignatedAdmin;
     currentUser={id:user.id,email:user.email,fullName:profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',role,isSuspended};
     setUserUI();
     await loadDemoWallet();
