@@ -1,0 +1,33 @@
+KLSBET — FOOT VIRTUEL : MARCHÉS ET COUPON DE PRÉVISUALISATION
+
+FICHIERS MODIFIÉS
+- index.html
+- app.js
+- styles.css
+- src/routes/virtual.js
+
+AJOUTS
+- Marchés par match : résultat 1X2, double chance, total de buts 2,5 et les deux équipes marquent.
+- Cotes indicatives stables pour chaque rencontre partagée.
+- Sélection d'une issue par match dans un coupon.
+- Suppression d'une sélection et remplacement de la sélection d'un même match.
+- Saisie de mise indicative bornée à 1 000–10 000 MGA.
+- Calcul local de la cote combinée et du gain potentiel estimé.
+- API authentifiée GET /api/virtual/markets.
+
+INSTALLATION
+1. Faire une copie de sauvegarde du projet.
+2. Remplacer les quatre fichiers ci-dessus par ceux de l'archive.
+3. Redémarrer le serveur Node.js et redéployer le frontend.
+4. Se connecter, ouvrir Menu > Foot Virtuel et tester les marchés/coupon.
+5. Vérifier que deux comptes voient les mêmes matchs et les mêmes cotes.
+
+LIMITES DE CETTE ÉTAPE
+- Le coupon est une prévisualisation uniquement : aucun pari n'est enregistré.
+- POST /api/virtual/bet reste verrouillé (HTTP 423).
+- Aucun débit ou crédit n'est effectué sur le solde MGA.
+- Les cotes sont indicatives et appartiennent à la simulation KLSBET ; elles ne sont pas des cotes d'un opérateur sportif réel.
+- Les résultats restent simulés et doivent être clairement identifiés comme tels.
+- Les logos sont des abréviations temporaires, pas des logos officiels licenciés.
+
+Avant toute activation de mises réelles : vérifier la licence applicable, publier les règles complètes, faire auditer le portefeuille/ledger, et implémenter le règlement côté serveur avec transactions atomiques, idempotence et journal immuable. Ne pas effectuer de débit depuis le navigateur.

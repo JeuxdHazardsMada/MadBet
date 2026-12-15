@@ -1,0 +1,31 @@
+KLSBET 2.4.12 — ADMIN PROFILE VISIBILITY + SUPABASE CONFIG
+
+FICHIERS MODIFIÉS
+- app.js
+- app/app.js
+- index.html
+- app/index.html
+- .env.example
+- package.json
+
+CHANGEMENTS
+1. La carte « Espace administrateur » reste masquée par défaut dans le profil.
+2. Elle ne s'affiche qu'après confirmation du rôle admin par le RPC Supabase
+   klsbet_my_admin_access. Le rôle ou l'e-mail stocké dans le navigateur ne donne
+   plus à lui seul accès à l'interface admin.
+3. En cas d'erreur réseau ou de vérification, l'accès admin est refusé (fail closed).
+4. Les pages admin restent protégées par le contrôle canOpenAdmin côté client;
+   les politiques/RPC Supabase doivent également protéger chaque action côté serveur.
+5. Configuration client remplacée par l'URL et la clé publishable fournies.
+6. Version/cache applicatif mis à jour en 2.4.12.
+
+CONFIGURATION HÉBERGEMENT
+Configurer également les variables serveur dans l'environnement de déploiement:
+SUPABASE_URL=https://abvxuyygzlsxmmlhmjdk.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_YZ4LE8pQ4Y9mbx5ghiEoWg_AANigRA2
+
+IMPORTANT
+La clé publishable est destinée au client, mais ne remplace jamais les règles RLS.
+Ne jamais mettre une clé service_role dans le navigateur.
+Le RPC klsbet_my_admin_access doit renvoyer role='admin' uniquement pour le compte
+administrateur autorisé. Vérifier les permissions côté Supabase avant production.

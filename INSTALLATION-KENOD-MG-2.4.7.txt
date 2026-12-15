@@ -1,0 +1,13 @@
+KENOD MG — VERSION 2.4.7
+
+1) Déployer les fichiers frontend du correctif en conservant leur chemin relatif.
+2) Dans Supabase > SQL Editor, exécuter le fichier :
+   supabase/migrations/20261215_klsbet_kenod_mg.sql
+3) Vérifier que l'extension pgcrypto est disponible (la migration tente de l'installer dans le schéma extensions).
+4) Le jeu débite et crédite public.cash_wallets via la fonction SECURITY DEFINER klsbet_keno_play. Ne pas donner de droits directs sur les tables de tirage.
+5) La table public.klsbet_keno_payouts contient les multiplicateurs initiaux et peut être ajustée dans Supabase. Les lignes sont créées uniquement si elles n'existent pas.
+6) Les historiques sont personnels et limités à 5 lignes par page.
+
+IMPORTANT : le serveur effectue le tirage; le navigateur ne calcule jamais le résultat. Le bouton AUTO PICK utilise Web Crypto uniquement pour sélectionner les numéros du joueur, pas pour déterminer le tirage.
+
+Le hash SHA-256 et le seed serveur sont conservés avec le résultat. Le seed est révélé après le tirage. Pour une vérification cryptographique indépendante complète, recalculer le flux HMAC-SHA256 et le Fisher-Yates avec l'algorithme/version indiqués dans l'enregistrement.

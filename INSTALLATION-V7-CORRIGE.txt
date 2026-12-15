@@ -1,0 +1,33 @@
+KLSBET FOOT VIRTUEL V7 — CORRECTION SQL
+
+Correction apportée :
+- Ligne Japon : array(...) invalide remplacé par ARRAY[...]::text[].
+- Ligne États-Unis : même correction (deuxième occurrence du même défaut).
+
+Installation :
+1. Faire une sauvegarde Supabase.
+2. Vérifier que les migrations V1, V4, V5 et V6 ainsi que les tables/fonctions requises sont déjà installées.
+3. Dans Supabase SQL Editor, ouvrir le fichier SQL corrigé et exécuter son contenu complet.
+4. Vérifier les résultats avec les requêtes ci-dessous.
+
+Contrôles :
+select match_status, count(*)
+from public.klsbet_virtual_match_results
+group by match_status order by match_status;
+
+select * from public.klsbet_virtual_v7_engine_state;
+
+select jobid, jobname, schedule, active
+from cron.job
+where jobname = 'klsbet-virtual-engine-v7';
+
+select j.jobname, r.status, r.start_time, r.return_message
+from cron.job j join cron.job_run_details r using(jobid)
+where j.jobname = 'klsbet-virtual-engine-v7'
+order by r.start_time desc limit 10;
+
+Important :
+- Cette correction répare les deux erreurs de syntaxe visibles dans le fichier V7.
+- Le SQL n'a pas été exécuté sur votre projet Supabase ; le succès réel doit être confirmé dans SQL Editor.
+- Le moteur génère des rencontres virtuelles simulées, pas des résultats sportifs officiels.
+- Ne pas activer le règlement sur de l'argent réel sans audit et tests appropriés.

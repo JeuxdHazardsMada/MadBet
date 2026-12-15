@@ -1,0 +1,17 @@
+KLSBET — CORRECTIF ERREUR JETX r.id AMBIGUOUS
+
+Cause:
+La fonction SQL public.klsbet_jetx_live() utilisait le nom `r` pour son
+enregistrement PL/pgSQL, puis référençait `r.id` dans une requête SQL.
+PostgreSQL pouvait interpréter cette référence comme ambiguë.
+
+Installation:
+1. Ouvrir le projet Supabase correspondant à KLSBET.
+2. Aller dans SQL Editor > New query.
+3. Ouvrir le fichier:
+   supabase/migrations/20261213_fix_jetx_live_ambiguous_round_reference.sql
+4. Copier tout son contenu dans SQL Editor puis cliquer sur Run.
+5. Recharger la page KLSBET et ouvrir JetX.
+
+Ce correctif remplace uniquement la fonction klsbet_jetx_live().
+Il ne modifie ni les soldes, ni les mises, ni les historiques existants.

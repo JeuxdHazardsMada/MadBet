@@ -1,0 +1,10 @@
+KLSBET 2.4.9 — PATCH CIBLE
+- Titre global et métadonnées simplifiés en « KLSBET ».
+- Identités visuelles KenoD MG et MinoS MG ajoutées sous forme de logos SVG.
+- Écrans KenoD MG et MinoS MG : panneaux premium et historiques retravaillés.
+- Univers Crash renommé « BET MG » avec aperçu animé des jeux (animation d'interface, pas un flux vidéo réel).
+- Version affichée et paramètres de cache CSS/JS mis à jour.
+IMPORTANT
+- Le panneau Keno indique explicitement que le flux officiel partagé dépend d'une connexion serveur dédiée. Ce patch ne transforme pas le tirage individuel actuel en tirage collectif.
+- Les aperçus animés ne sont pas des vidéos en direct.
+- Les parties MinoS restent individuelles et conservent leurs résultats privés et leur vérification.

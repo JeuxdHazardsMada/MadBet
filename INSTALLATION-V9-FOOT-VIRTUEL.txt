@@ -1,0 +1,62 @@
+KLSBET FOOT VIRTUEL — V9
+
+FICHIERS AJOUTÉS
+- supabase/migrations/20261213_klsbet_virtual_v9_engine.sql
+
+INSTALLATION
+1. Faites une sauvegarde Supabase avant toute migration.
+2. Ouvrez Supabase > SQL Editor.
+3. Exécutez intégralement 20261213_klsbet_virtual_v9_engine.sql.
+4. Vérifiez les contrôles SQL ci-dessous.
+5. L'application utilise déjà les abonnements Realtime sur les tables des matchs et événements ; aucun changement frontend n'est requis pour cette migration.
+
+AMÉLIORATIONS V9
+- Un seul moteur planifié : le job V7/V8 connu est remplacé par klsbet-virtual-engine-v9.
+- Les nouveaux matchs portent l'identifiant klsbet-v9-*.
+- Les anciens matchs V7/V8 et leurs historiques sont conservés ; ils ne sont pas supprimés.
+- Buts, cartons jaunes et rouges sont générés de façon déterministe et idempotente.
+- La probabilité déterministe d'au moins un carton rouge est augmentée à 1/3 par match (elle n'est pas garantie sur chaque match).
+- Le score est calculé à partir des événements de but réellement enregistrés.
+- Les événements sont révélés selon la minute de jeu et ne sont pas dupliqués lors d'un nouveau tick.
+- Vues en lecture seule : klsbet_virtual_v9_match_statistics et klsbet_virtual_v9_top_scorers.
+- Le calendrier continue de créer quatre rencontres par minute.
+- Les événements et résultats continuent d'être publiés par les tables déjà abonnées en Realtime.
+
+PROTECTION ABSOLUE
+Cette migration ne modifie pas les tables cash_wallets, les soldes, le ledger,
+les tickets, les règles de règlement ou les fonctions de règlement.
+Elle ne supprime aucun match, événement ni historique.
+Le moteur conserve le point d'entrée existant klsbet_virtual_v7_engine_tick
+pour compatibilité, mais une seule tâche Cron V9 l'appelle.
+
+CONTRÔLES SQL (lecture seule)
+-- Vérifier le job unique :
+select jobid, jobname, schedule, active
+from cron.job
+where jobname like 'klsbet-virtual-engine-%';
+
+-- Vérifier l'état du moteur :
+select * from public.klsbet_virtual_v7_engine_state;
+
+-- Répartition des matchs :
+select match_status, count(*)
+from public.klsbet_virtual_match_results
+group by match_status;
+
+-- Répartition des événements :
+select event_type, count(*)
+from public.klsbet_virtual_match_events
+group by event_type
+order by event_type;
+
+-- Statistiques et buteurs :
+select * from public.klsbet_virtual_v9_match_statistics
+order by result_updated_at desc limit 20;
+
+select * from public.klsbet_virtual_v9_top_scorers
+order by goals desc limit 50;
+
+NOTE
+Les matchs sont simulés par KLSBET et ne sont pas des résultats sportifs officiels.
+Les anciens identifiants klsbet-v7 et klsbet-v8 restent visibles dans l'historique ;
+seuls les nouveaux matchs sont générés sous V9.

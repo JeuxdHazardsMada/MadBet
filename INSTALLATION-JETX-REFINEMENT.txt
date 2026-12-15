@@ -1,0 +1,13 @@
+KLSBET JETX — PATCH D'AFFICHAGE
+
+Fichiers à remplacer dans le projet :
+- app.js
+- index.html
+- styles.css
+
+Ce patch améliore l'affichage progressif du coefficient en interpolant localement entre les réponses du serveur, sans changer le résultat/crashAt calculé côté serveur.
+Il isole l'affichage de la preuve du tour sélectionné (retour vers la liste via le bouton prévu) et ajoute un aperçu du montant encaissable pendant une mise active : mise × coefficient affiché, arrondi à l'entier inférieur.
+
+Important : le montant affiché est une estimation instantanée du cashout. Le paiement réel et le montant final restent calculés et validés par la fonction Supabase de cashout. Ne modifiez pas les seeds, les résultats clôturés ni les soldes existants.
+
+Après remplacement, redéployez le frontend (Cloudflare Pages/Workers selon votre installation), puis testez avec un compte de test et une mise faible. Ce patch frontend ne remplace pas les fonctions SQL déjà installées.

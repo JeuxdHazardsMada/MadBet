@@ -1,0 +1,24 @@
+KLSBET — PATCH 6 : VÉRIFICATION D’INTÉGRITÉ PROVABLY FAIR
+
+CONTENU
+- verify_provably_fair_integrity.sql : trois requêtes de contrôle en lecture seule.
+
+PRÉREQUIS
+- PATCH 1 (table privée des preuves et RPC de preuve) installé.
+- PATCH 5 recommandé pour empêcher les modifications ordinaires des résultats et preuves.
+- L’utilisateur exécutant les requêtes doit avoir les droits SQL nécessaires dans Supabase.
+
+INSTALLATION / UTILISATION
+1. Décompresser l’archive.
+2. Ouvrir Supabase > SQL Editor.
+3. Ouvrir verify_provably_fair_integrity.sql.
+4. Exécuter chaque bloc SELECT séparément.
+5. QUERY 1 : zéro ligne signifie qu’aucune incohérence n’a été détectée parmi les preuves présentes et les tours terminés.
+6. QUERY 2 : les tours antérieurs à l’installation de PATCH 1 peuvent apparaître sans preuve. Vérifier les dates avec votre date réelle d’installation.
+7. QUERY 3 : zéro ligne signifie qu’aucun doublon de numéro de tour ni champ obligatoire manquant n’a été détecté.
+
+SÉCURITÉ
+- Ce patch est strictement en lecture seule : aucune table, fonction, mise, portefeuille, dépôt, retrait ou cashout n’est modifié.
+- Il recalcule le SHA-256 du Server Seed et le HMAC-SHA256 avec le même format client_seed:nonce que PATCH 1, puis compare le coefficient calculé au crash_at enregistré.
+- Ce contrôle SQL n’est pas un audit indépendant certifié et ne prouve pas que le code serveur ou l’administrateur n’a jamais été compromis. Il vérifie la cohérence cryptographique des données actuellement stockées.
+- Exécuter avec les droits d’administration Supabase et ne jamais publier le Server Seed d’un tour encore actif.

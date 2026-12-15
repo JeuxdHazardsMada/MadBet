@@ -1,0 +1,32 @@
+KLSBET FOOT VIRTUEL — V1 : FONDATION DES MATCHS PARTAGÉS
+
+CONTENU
+- supabase/migrations/20261213_klsbet_virtual_v1_shared_matches.sql
+
+OBJECTIF DE CETTE V1
+- Préparer le stockage partagé des matchs et de leurs événements dans Supabase.
+- Distinguer les matchs programmés, en direct et terminés.
+- Ajouter les données de compétition, les marchés, la minute et les événements (buts/cartons).
+- Fournir la fonction de lecture klsbet_virtual_v1_get_matches().
+
+INSTALLATION
+1. Faire une sauvegarde du projet Supabase.
+2. Ouvrir Supabase > SQL Editor.
+3. Ouvrir le fichier SQL fourni et copier tout son contenu.
+4. Exécuter le SQL.
+5. Vérifier que les tables klsbet_virtual_match_results et klsbet_virtual_match_events existent.
+6. Vérifier que la fonction klsbet_virtual_v1_get_matches existe.
+
+IMPORTANT
+- Cette V1 est une migration de fondation uniquement.
+- Elle ne génère pas encore le calendrier automatique.
+- Elle ne place aucun pari et ne débite/crédite aucun solde MGA.
+- Elle ne modifie pas l'interface.
+- Les écritures de matchs/événements doivent être faites par un backend de confiance utilisant service_role. Ne jamais mettre service_role dans le navigateur.
+- La fonction de lecture nécessite une session utilisateur Supabase authentifiée.
+- Cette migration suppose que la migration existante 20261213_klsbet_virtual_shared_results_readonly.sql a déjà été appliquée.
+
+TEST DE LECTURE (après connexion utilisateur dans l'application)
+select * from public.klsbet_virtual_v1_get_matches('all', 100);
+
+Ne passez pas à V2 avant d'avoir appliqué cette migration et confirmé qu'elle s'exécute sans erreur.

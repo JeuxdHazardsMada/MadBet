@@ -1,0 +1,20 @@
+KLSBET — ROOT UI FIX (FICHIERS MODIFIÉS UNIQUEMENT)
+
+IMPORTANT: Cette correction cible les fichiers servis par le site à la racine du projet.
+Les précédents fichiers app/index.html et app/styles.css ne correspondaient pas à la page réellement servie par mg.klsbet.workers.dev, d'où l'absence de changement visible.
+
+Fichiers à remplacer à la racine du dépôt KLSBET-main:
+- index.html
+- app.js
+- styles.css
+
+Ne pas placer ces fichiers dans le dossier /app.
+Ne pas supprimer les autres fichiers.
+
+Correctifs:
+- Masquage fiable du bandeau supérieur/logo uniquement sur la vue Administration.
+- Réduction des marges et espaces superflus de l'administration.
+- Ajustement mobile des statistiques, onglets, textes et cartes.
+- Cache-busting CSS/JS pour forcer le navigateur à charger les nouveaux fichiers.
+
+Aucune modification des moteurs de jeu, des mises, cashouts, portefeuilles, transactions ou du schéma Supabase.

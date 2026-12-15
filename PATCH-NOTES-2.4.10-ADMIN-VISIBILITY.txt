@@ -1,0 +1,7 @@
+KLSBET 2.4.10 — VISIBILITÉ DE L’ESPACE ADMIN
+
+- Le bloc « Espace administrateur » reste masqué pour les comptes utilisateur.
+- Le bloc est affiché uniquement lorsque le rôle admin est confirmé par le profil chargé.
+- L’ouverture directe de la vue admin est bloquée côté interface pour les comptes non administrateurs.
+- Les contrôles d’autorisation Supabase/RPC existants restent nécessaires et ne sont pas remplacés par ce masquage.
+- Aucun autre écran, jeu, solde ou historique n’a été modifié.

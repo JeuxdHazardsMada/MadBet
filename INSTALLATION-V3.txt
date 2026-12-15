@@ -1,0 +1,36 @@
+KLSBET FOOT VIRTUEL — VERSION 3
+
+TANJONA
+- Manampy dingana roa amin'ny coupon: misafidy cotes aloha, avy eo manamarina (Valider mes choix), dia misokatra ny dingana fisafidianana ny vola.
+- Mampiseho ny cote combinée, isan'ny safidy, solde vakina avy amin'ny cash_wallets ary gain potentiel estimé.
+- Alohan'ny hidirana amin'ny dingana vola dia averina alaina avy amin'ny Supabase ny matchs, ary hamarinina fa mbola scheduled ny match sy mbola mitovy ny cote.
+- Azo esorina ny safidy ao amin'ny coupon ary azo miverina amin'ny dingana voalohany.
+- Tsy manova ny endrika ankapoben'ny KLSBET.
+
+FETRA MAHA-ZAVA-DEHIBE
+Ity V3 ity dia manomana sy manamarina ny coupon ary mampiseho ny dingana fisafidianana vola. TSY mbola mametraka pari, TSY manala vola, ary TSY mandoa gain. Ny bokotra placement dia voasakana an-tsitrapo mandra-pahavitan'ny V4: RPC SQL transaction azo antoka mifanaraka amin'ny tena schema cash_wallets sy ny rafitra pari efa ao amin'ny tetikasa. Aza atao live-money betting amin'ity V3 ity.
+
+RAKITRA
+- app/app.js: JavaScript feno miaraka amin'ny coupon V3.
+- app/index.html: HTML feno miaraka amin'ny dingana coupon sy stake.
+- app/styles.css: CSS feno ho an'ny dingana roa.
+- supabase/migrations/20261213_klsbet_virtual_v1_shared_matches.sql: migration V1 takian'ny V2/V3.
+
+FAMETRAHANA
+1. Manaova backup ny repository sy ny base Supabase.
+2. Soloy ao amin'ny toerana tena ampiasain'ny deployment ny app.js, index.html ary styles.css. Raha ao amin'ny root ny rakitra ao amin'ny repo, apetraho ao amin'ny root fa aza mamorona dossier app fanampiny.
+3. Raha mbola tsy napetraka ny migration V1 dia alefaso indray mandeha ao Supabase SQL Editor ilay migration. Raha efa napetraka soa aman-tsara dia aza averina.
+4. Commit/push ao GitHub ary andraso ny deployment.
+5. Sokafy amin'ny kaonty authenticated ny Menu > Foot Virtuel.
+
+FITSAPANA V3
+- Safidio cote amin'ny match scheduled: tokony hiseho ao amin'ny coupon.
+- Tsindrio Valider mes choix: tokony alaina vaovao ny match list; raha efa lasa live na niova ny cote dia lavina ny coupon.
+- Raha mbola manan-kery ny safidy dia miseho ny dingana fisafidianana vola.
+- Ovay ny vola: miova ny gain potentiel estimé.
+- Tsindrio miverina: afaka manitsy ny safidy.
+- Ny bokotra placement dia tokony hijanona disabled; tsy tokony hisy debit amin'ny solde amin'ity version ity.
+
+FANAMARIHANA
+- Ny solde aseho dia famakiana fotsiny avy amin'ny cash_wallets.balance.
+- Ny fanamarinana ao amin'ny navigateur dia fanamarinana UX ihany, tsy fiarovana ampy hanaovana transaction MGA. Ny V4 dia tsy maintsy manao ny fanamarinana farany sy ny debit ao anaty transaction SQL côté serveur.

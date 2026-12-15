@@ -1,0 +1,25 @@
+KLSBET FOOT VIRTUEL — CORRECTIF V8
+
+FICHIERS MODIFIÉS
+- app/app.js : remet automatiquement le filtre de compétition sur « Tous » à chaque ouverture du Foot Virtuel.
+- app/index.html : incrémente la version cache de app.js pour forcer le chargement du correctif.
+- supabase/migrations/20261213_klsbet_virtual_v8_live_engine.sql : moteur V8 (calendrier, scores et événements live).
+
+INSTALLATION
+1. Faites une sauvegarde de votre projet Supabase.
+2. Dans Supabase > SQL Editor, exécutez intégralement le fichier SQL V8.
+3. Remplacez les fichiers app/app.js et app/index.html par ceux de ce correctif, puis déployez le dossier app comme d'habitude.
+4. Attendez un cycle Cron (maximum environ une minute), puis ouvrez Foot Virtuel et actualisez.
+
+CE QUE CORRIGE V8
+- Génère quatre nouveaux matchs virtuels par minute afin de maintenir une liste de rencontres à venir.
+- Fait progresser le score pendant le direct au lieu d'attendre uniquement la fin du match.
+- Génère des buts, cartons jaunes et cartons rouges de façon déterministe et commune à tous les utilisateurs.
+- Ajoute les événements une seule fois grâce à une clé unique, même si le Cron réessaie le même tick.
+- Réinitialise le filtre de compétition sur « Tous » à l'ouverture, pour éviter de rester sur une catégorie sans match à venir.
+
+PROTECTION DES DONNÉES
+- La migration ne supprime aucun match, événement, ticket ou historique existant.
+- Elle ne modifie directement ni cash_wallets, ni les soldes, ni le ledger.
+- Le moteur conserve l'appel au règlement V5 déjà en place ; celui-ci peut traiter les tickets éligibles comme avant.
+- Les matchs et événements sont simulés par KLSBET : ce ne sont pas des résultats sportifs officiels.

@@ -1,0 +1,14 @@
+KLSBET 1.4.5 — fichiers modifiés
+
+- Thème sombre cohérent appliqué à toutes les vues, avec couleurs de texte renforcées.
+- Ajustement léger de la typographie.
+- Correction d'un sélecteur absent dans l'affichage du vol Aviator (courbe).
+- Suppression d'un écouteur JavaScript attaché à un bouton inexistant, qui interrompait l'initialisation.
+- Rendu du footer plus robuste et toujours visible hors masquage explicite.
+- Version et cache-busting harmonisés en 1.4.5.
+- Retrait du fichier .env du paquet ; ajout de .env.example et .gitignore.
+
+IMPORTANT SÉCURITÉ :
+Le .env présent dans l'archive source ne doit pas être remis dans GitHub.
+S'il a déjà été publié dans un dépôt, supprimez-le de l'historique accessible et faites tourner/remplacer les secrets privés côté fournisseur.
+Copiez .env.example vers .env sur votre serveur puis renseignez les vraies valeurs dans l'environnement sécurisé.

@@ -1,0 +1,28 @@
+KLSBET FOOT VIRTUEL — PATCH V11 CORRECTIF
+
+Base: KLSBET-main (2).zip
+
+FICHIERS À REMPLACER
+- app/app.js
+- app/index.html
+- app/styles.css
+
+MIGRATION SUPABASE
+- Exécuter une seule fois supabase/migrations/20261214_klsbet_virtual_v11_correctif.sql dans Supabase > SQL Editor.
+
+CORRECTIONS
+- 15 compétitions (plus de 10) et clubs supplémentaires.
+- Sélecteur de compétition; les matchs à venir suivent le choix.
+- Les matchs en direct restent visibles quel que soit le filtre choisi.
+- Correction RPC: les matchs terminés anciens ne peuvent plus masquer les matchs programmés dans la limite de 200 lignes.
+- Calendrier généré chaque minute, 4 matchs futurs par tick; contrôle des clubs déjà engagés au même coup d'envoi, même entre compétitions.
+- Le moteur V9 reste le moteur de match; durée cible 120 secondes et émission de la 90e minute avant clôture.
+- Wallet, tickets, dépôts/retraits, ledger et logique de settlement non modifiés.
+
+IMPORTANT
+Après la migration, déployer les trois fichiers app sur l'hébergement utilisé (Vercel/Cloudflare selon le déploiement). Un simple remplacement dans le ZIP local ne modifie pas le site déjà en ligne.
+
+TESTS SQL DE CONTRÔLE
+select competition_id, count(*) from public.klsbet_virtual_v7_team_pool where active group by competition_id order by competition_id;
+select match_status, count(*) from public.klsbet_virtual_match_results group by match_status;
+select match_id, competition, home_team, away_team, match_status, scheduled_at from public.klsbet_virtual_match_results where match_status in ('scheduled','live') order by scheduled_at;

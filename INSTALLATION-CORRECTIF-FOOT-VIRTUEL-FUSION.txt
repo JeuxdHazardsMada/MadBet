@@ -1,0 +1,49 @@
+KLSBET — CORRECTIF FUSION FOOT VIRTUEL
+
+CAUSE CORRIGÉE
+Le site principal charge /app.js et /styles.css depuis index.html (racine).
+Les correctifs précédents avaient été placés dans le dossier /app, qui n'est
+pas le point d'entrée du site principal. Les deux chemins sont maintenant
+synchronisés pour éviter les versions divergentes.
+
+FICHIERS MIS À JOUR
+- index.html
+- app.js
+- styles.css
+- app/index.html
+- app/app.js
+- app/styles.css
+
+CORRECTIONS
+- Le score des matchs live est toujours visible, y compris 0–0.
+- Horloge locale Madagascar (HH:MM:SS), mise à jour chaque seconde.
+- Chronomètre live calculé depuis started_at lorsqu'il existe.
+- Affichage des événements disponibles : buts et cartons.
+- Résumé des événements réels retournés par Supabase.
+- Pagination séparée : 3 matchs par page pour les matchs live et à venir.
+- Boutons Précédent / Suivant.
+- Actualisation des données toutes les 10 secondes + écoute Realtime.
+- Le bouton « Placer le pari » n'est plus bloqué statiquement dans le HTML.
+  Il reste désactivé tant que le coupon, la session/solde et le montant ne
+  satisfont pas les contrôles du client, puis appelle le RPC sécurisé V4.
+- Cache-busting des fichiers JS/CSS pour éviter de garder l'ancienne version.
+
+INSTALLATION
+1. Remplacer les fichiers ci-dessus dans le dépôt GitHub.
+2. Commit et push sur la branche réellement déployée (ex. main).
+3. Vérifier que le déploiement Cloudflare Pages/Workers est terminé.
+4. Sur Android, fermer l'ancien onglet, puis ouvrir le site et faire un
+   rechargement forcé / vider les données du site si l'ancien cache persiste.
+5. Tester d'abord avec un compte de test et une mise minimale.
+
+IMPORTANT
+- Le débit MGA reste exécuté exclusivement par le RPC PostgreSQL
+  klsbet_virtual_v4_place_bet ; le navigateur ne modifie jamais le solde lui-même.
+- Le endpoint HTTP /api/virtual/bet demeure verrouillé dans cette version.
+  L'interface appelle directement le RPC V4 déjà présent dans les migrations.
+- Le score et les événements affichés proviennent des données Supabase.
+  Aucune possession, aucun tir ni statistique non fournie par la base n'est inventé.
+- Le chronomètre seconde par seconde est calculé à partir de started_at. Si ce
+  champ est absent, le compteur affiche --:-- au lieu d'inventer une durée.
+- Le correctif ne prouve pas que le moteur de matchs ou le règlement est actif.
+  Vérifier les exécutions du cron V7 et les règlements V5 avant tout usage réel.

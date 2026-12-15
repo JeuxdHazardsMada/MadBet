@@ -1,0 +1,13 @@
+KLSBET — CORRECTIF JETX V2 (r.id ambiguous)
+
+Pourquoi le premier correctif n'a pas suffi :
+La fonction klsbet_jetx_live() appelle klsbet_jetx_ensure_round(). Le premier patch remplaçait seulement klsbet_jetx_live(), alors que klsbet_jetx_ensure_round() contenait encore des références r.id ambiguës (variable PL/pgSQL et alias SQL portant le même nom).
+
+Installation :
+1. Ouvrir le bon projet Supabase utilisé par mg.klsbet.workers.dev.
+2. Aller dans SQL Editor > New query.
+3. Copier tout le contenu du fichier supabase/migrations/20261213_fix_jetx_live_ambiguous_round_reference_v2.sql.
+4. Cliquer sur Run et vérifier que Supabase affiche Success.
+5. Recharger le site, se déconnecter/reconnecter si nécessaire, puis ouvrir JetX.
+
+Ce patch remplace les deux fonctions JetX ensure_round() et live(). Il ne modifie pas directement les soldes, mises ou historiques existants. Faire une sauvegarde avant exécution.

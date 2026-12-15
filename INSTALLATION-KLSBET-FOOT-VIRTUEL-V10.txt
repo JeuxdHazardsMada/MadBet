@@ -1,0 +1,9 @@
+KLSBET FOOT VIRTUEL V10 — INSTALLATION
+
+1. Faites une sauvegarde de la base Supabase.
+2. Dans Supabase > SQL Editor, exécutez : supabase/migrations/20261213_klsbet_virtual_v10_competitions_calendar.sql
+3. Vérifiez que le cron existant klsbet-virtual-engine-v9 reste actif (un seul moteur). Il continue d’appeler public.klsbet_virtual_v7_engine_tick().
+4. Déployez les deux fichiers front-end : app/app.js et app/index.html.
+5. Rechargez l’application et vérifiez les matchs à venir, le filtre de compétition et la zone des matchs en direct.
+
+Cette migration conserve la fonction de règlement existante klsbet_virtual_v5_settle_finished_tickets(200). Elle ne modifie ni les wallets, ni les soldes, ni les tickets, ni les dépôts/retraits, ni l’historique financier. Les rencontres sont des matchs virtuels générés par KLSBET, pas des calendriers officiels.

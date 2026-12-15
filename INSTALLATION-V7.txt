@@ -1,0 +1,68 @@
+KLSBET FOOT VIRTUEL — INSTALLATION V7
+
+IMPORTANT
+Cette livraison est un patch cumulatif V7, pas une copie intégrale de tout le dépôt KLSBET.
+Elle conserve l’interface V6 et ajoute le moteur de rencontres. Elle n’a pas été exécutée sur votre projet Supabase :
+faites d’abord une sauvegarde et installez-la dans un projet de test.
+
+1) PRÉREQUIS DU PROJET KLSBET
+Les migrations de base du projet doivent déjà être installées, notamment :
+- profiles (avec is_suspended) ;
+- cash_wallets (balance bigint, updated_at) ;
+- les fonctions d’authentification et les politiques KLSBET existantes.
+
+2) ORDRE DES MIGRATIONS FOOT VIRTUEL
+Si les migrations précédentes ne sont pas encore installées, exécuter dans cet ordre :
+A. 20261213_klsbet_virtual_my_bets_readonly.sql
+B. 20261213_klsbet_virtual_shared_results_readonly.sql
+C. 20261213_klsbet_virtual_v1_shared_matches.sql
+D. 20261213_klsbet_virtual_v4_place_bet.sql
+E. 20261213_klsbet_virtual_v5_settlement.sql
+F. 20261213_klsbet_virtual_v6_realtime_cron.sql
+G. 20261213_klsbet_virtual_v7_autonomous_engine.sql
+
+Si V1, V4, V5 et V6 ont déjà été appliquées avec succès, NE LES RELANCEZ PAS :
+exécutez uniquement le fichier V7. Les deux migrations readonly sont à exécuter seulement
+si elles ne figurent pas déjà dans l’historique des migrations.
+
+3) FICHIERS FRONTEND
+- Remplacer app.js à la racine du dépôt par celui du ZIP.
+- Remplacer index.html à la racine du dépôt par celui du ZIP.
+- Ne pas remplacer styles.css : aucun changement CSS n’est nécessaire dans cette version.
+- Commit / Push sur GitHub puis attendre le déploiement Cloudflare.
+
+4) CONTRÔLES SQL APRÈS INSTALLATION
+select match_status, count(*)
+from public.klsbet_virtual_match_results
+group by match_status order by match_status;
+
+select * from public.klsbet_virtual_v7_engine_state;
+
+select jobname, schedule, active
+from cron.job
+where jobname = 'klsbet-virtual-engine-v7';
+
+select j.jobname, r.status, r.start_time, r.return_message
+from cron.job j join cron.job_run_details r using(jobid)
+where j.jobname = 'klsbet-virtual-engine-v7'
+order by r.start_time desc limit 10;
+
+5) ESSAIS OBLIGATOIRES EN ENVIRONNEMENT DE TEST
+- Vérifier que des matchs scheduled et live apparaissent.
+- Attendre au moins 3 minutes et vérifier que des matchs passent à finished avec score et événements.
+- Vérifier que les matchs UCL utilisent des clubs et la Coupe du Monde des sélections nationales.
+- Tester un ticket avec un solde de test, vérifier un seul débit, puis le règlement won/lost/void.
+- Vérifier qu’un retry du même request_id ne débite pas deux fois.
+- Vérifier qu’un match live ou finished refuse tout nouveau pari.
+
+SÉCURITÉ ET LIMITES
+- Le moteur utilise Supabase Postgres + pg_cron ; aucune API sportive externe n’est appelée.
+- Le moteur est planifié chaque minute. Les matchs démarrent selon leur horaire et se terminent après deux minutes.
+- Les scores et buteurs sont générés de façon déterministe à partir de l’identifiant du match,
+  de sorte que tous les comptes voient les mêmes données.
+- Les noms d’équipes et les affiches sont des données virtuelles KLSBET ; ce ne sont pas
+  des rencontres officielles ni des résultats réels. Les pools de joueurs fournis sont indicatifs
+  et ne garantissent pas les effectifs officiels actuels.
+- La V4/V5 touche au cash_wallets MGA. Ne pas activer pour de l’argent réel avant audit indépendant,
+  vérification de la réglementation applicable et tests de débit/crédit sur environnement de staging.
+- Ne jamais exposer la clé service_role dans app.js, index.html ou GitHub.

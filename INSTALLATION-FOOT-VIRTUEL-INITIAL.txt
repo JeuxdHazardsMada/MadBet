@@ -1,0 +1,31 @@
+KLSBET — FOOT VIRTUEL (première intégration centralisée)
+
+FICHIERS À AJOUTER / REMPLACER
+- index.html (remplacer)
+- app.js (remplacer)
+- styles.css (remplacer)
+- src/server.js (remplacer)
+- src/routes/virtual.js (ajouter)
+
+FONCTIONNALITÉS DE CETTE ÉTAPE
+- Entrée Foot Virtuel ajoutée dans le Menu uniquement.
+- Page Foot Virtuel séparée, responsive et premium.
+- API authentifiée GET /api/virtual/competitions, /live et /history.
+- Matchs et numéro de cycle calculés côté serveur avec une horloge epoch commune : tous les comptes voient le même calendrier et les mêmes scores au même instant.
+- Nouveau cycle global toutes les 2 minutes.
+
+LIMITES IMPORTANTES
+- Cette première étape est un moteur de MATCHS SIMULÉS, pas un fournisseur sportif réel.
+- Les badges d'équipes sont des abréviations visuelles, pas les logos officiels. Il faut une source/licence de logos avant de publier des écussons officiels.
+- Les endpoints de mise MGA ne sont PAS activés. POST /api/virtual/bet renvoie 423 volontairement : l'archive ne permet pas de confirmer la licence de jeu, les règles de règlement ni l'intégrité du grand livre de portefeuille de production. Ne pas brancher un débit cash_wallets avant audit et validation réglementaire.
+- Aucun débit/crédit n'est effectué par cette étape; le solde existant reste intact.
+
+INSTALLATION
+1. Sauvegarder le projet.
+2. Remplacer les quatre fichiers indiqués et ajouter src/routes/virtual.js.
+3. Déployer le backend Node.js et le frontend.
+4. Vérifier GET /api/health puis ouvrir Menu > Foot Virtuel avec un compte connecté.
+5. Vérifier avec deux comptes/appareils : le numéro de cycle, les équipes et les scores doivent être identiques au même instant.
+
+IMPORTANT SÉCURITÉ
+Le ZIP source fourni contenait un fichier .env. Ne jamais publier ce fichier dans le dépôt ou dans un ZIP de distribution. Si ses secrets ont été exposés à des tiers, les renouveler côté fournisseur.

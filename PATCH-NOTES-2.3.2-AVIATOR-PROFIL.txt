@@ -1,0 +1,17 @@
+KLSBET 2.3.2 — PATCH PARTIEL
+
+Fichiers inclus : app.js, styles.css, index.html, package.json, src/routes/aviator.js et migration SQL.
+
+Modifications sûres :
+- Animation avion Aviator agrandie et améliorée.
+- Historique Mes paris paginé par 5 entrées, avec Suivant / Précédent.
+- Historique limité aux paris réels du compte connecté via RPC Supabase sécurisée.
+- Suppression de la génération de faux joueurs / faux paris dans l’API live.
+- Version affichée et package mises à 2.3.2.
+
+Déploiement :
+1. Remplacer les fichiers du ZIP dans le projet.
+2. Exécuter supabase/migrations/20261216_klsbet_aviator_my_bets.sql dans Supabase SQL Editor.
+3. Déployer le backend et le frontend.
+
+Note : les deux emplacements de mise (one et two) existent déjà dans la migration Aviator précédente et peuvent être utilisés séparément. La logique de règlement des mises reste celle du serveur.

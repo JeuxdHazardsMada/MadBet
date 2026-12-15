@@ -1,0 +1,26 @@
+KLSBET — PATCH 5 : VERROUILLAGE DES PREUVES ET DU RÉSULTAT
+
+OBJECTIF
+- Empêcher la modification du crash_at et du numéro d'un tour après sa création.
+- Empêcher la modification d'une preuve Provably Fair déjà enregistrée.
+- Préserver les mises à jour normales de status et crashed_at.
+
+PRÉREQUIS
+- PATCH 1 : migration provably fair installée.
+- PATCH 2 et PATCH 4 : interface et historique déjà installés.
+- Faire une sauvegarde avant toute migration.
+
+INSTALLATION
+1. Décompresser l'archive.
+2. Dans Supabase > SQL Editor, ouvrir :
+   supabase/migrations/20261221_klsbet_aviator_proof_immutability.sql
+3. Exécuter une seule fois et vérifier le message Success.
+4. Exécuter séparément les deux requêtes POST-INSTALL CHECKS placées à la fin du SQL.
+5. La première requête doit retourner 2 lignes ; la deuxième 0 ligne.
+
+IMPORTANT
+- Migration SQL uniquement : aucun fichier frontend à remplacer.
+- Aucun changement aux portefeuilles, dépôts, retraits, mises ou Auto Cashout.
+- Les mises à jour de status et crashed_at restent autorisées.
+- Cette protection ne remplace pas un audit indépendant ni les tests sur une base de staging.
+- Ne pas tester en modifiant un vrai tour : les opérations de modification doivent être refusées.

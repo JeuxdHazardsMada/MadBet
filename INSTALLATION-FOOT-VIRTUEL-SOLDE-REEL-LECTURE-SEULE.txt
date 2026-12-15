@@ -1,0 +1,20 @@
+KLSBET — FOOT VIRTUEL / SUPPRESSION DES CRÉDITS FICTIFS
+
+Fichiers concernés :
+- app.js : remplace le moteur local de démonstration par une lecture du portefeuille cash_wallets du compte connecté.
+- styles.css : ajoute l'interface responsive du solde MGA.
+
+Installation :
+1. Sauvegarder le projet actuel.
+2. Remplacer app.js et styles.css par les versions de ce patch.
+3. Déployer puis actualiser le site.
+
+Comportement :
+- Supprime l'utilisation du solde fictif local de 50 000 points dans Foot Virtuel.
+- Ne crée aucun portefeuille secondaire.
+- Lit cash_wallets.balance avec l'identifiant du compte Supabase connecté.
+- Le solde affiché est individuel à chaque compte.
+- Aucun pari, débit ou paiement n'est exécuté par ce patch. Les mises restent désactivées jusqu'à ce qu'un service serveur autorisé, audité et sécurisé soit effectivement configuré.
+- Les autres fonctionnalités et les tables existantes ne sont pas modifiées.
+
+Aucune migration SQL n'est nécessaire pour cette lecture du portefeuille.

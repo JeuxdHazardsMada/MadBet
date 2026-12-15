@@ -1,0 +1,36 @@
+KLSBET — PATCH 7 : PROVABLY FAIR PROOF RETENTION
+
+OBJECTIF
+Renforcer la conservation du registre des preuves Provably Fair en bloquant
+les DELETE via trigger et en retirant les privilèges DELETE/TRUNCATE des rôles
+API habituels (anon, authenticated, service_role).
+
+FICHIER
+supabase/migrations/20261222_klsbet_aviator_proof_retention.sql
+
+INSTALLATION
+1. Faites une sauvegarde de la base de test.
+2. Ouvrez Supabase > SQL Editor.
+3. Ouvrez le fichier SQL ci-dessus et exécutez-le en une seule fois.
+4. Vérifiez les trois contrôles à la fin :
+   - contrôle 1 : une ligne pour le trigger klsbet_aviator_proof_no_delete ;
+   - contrôle 2 : aucune ligne de privilège DELETE/TRUNCATE ;
+   - contrôle 3 : toutes les colonnes *_can_delete et *_can_truncate à false.
+5. Testez d'abord dans un environnement de test avant toute mise en production.
+
+IMPACT
+- N'altère pas les résultats, les seeds, le RNG ou les preuves existantes.
+- Ne modifie pas les portefeuilles, dépôts/retraits, mises ou Auto Cashout.
+- Les suppressions de rounds qui déclenchent une suppression en cascade de leur
+  preuve seront également bloquées par le trigger de la table des preuves.
+
+LIMITES IMPORTANTES
+Cette protection bloque les rôles API ordinaires et les opérations soumises aux
+triggers. Un propriétaire de table, superuser ou administrateur suffisamment
+privilégié peut désactiver les triggers ou modifier la base. Pour une preuve
+fortement résistante à l'altération par l'opérateur, il faut aussi publier
+périodiquement les hashes dans un journal externe indépendant et horodaté.
+
+Dépend de PATCH 1 (table private.klsbet_aviator_round_proofs). PATCH 5 est
+recommandé, mais ce script crée son propre trigger DELETE et peut être exécuté
+sans lui si la table de preuves existe.

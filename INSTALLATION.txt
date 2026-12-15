@@ -1,0 +1,18 @@
+KLSBET — TRUE UI + SPACE + AUTH PATCH
+
+Fichiers à remplacer à leurs emplacements d'origine :
+- app.js
+- styles.css
+
+Ce patch conserve les styles premium présents dans le projet source et ajoute uniquement
+un correctif de mise en page pour empêcher main de s'étirer et de pousser le footer vers le bas.
+Il conserve la navigation fixe et réduit les hauteurs minimales artificielles des vues,
+notamment les pages de jeux et de validation.
+
+Authentification :
+- Après création du compte, retour au formulaire Connexion avec l'e-mail prérempli.
+- Si Supabase exige une confirmation e-mail, le joueur doit la confirmer avant connexion.
+- Après connexion réussie ou restauration d'une session valide, ouverture directe du Menu.
+
+Aucun fichier SQL, aucune table, aucun solde, aucune mise, ni logique de jeu n'est modifié.
+Déployer ensuite le site et tester avec un compte de test.

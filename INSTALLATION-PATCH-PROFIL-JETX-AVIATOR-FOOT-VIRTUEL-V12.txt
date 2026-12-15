@@ -1,0 +1,18 @@
+KLSBET — PATCH PROFIL / JETX / AVIATOR GM / FOOT VIRTUEL
+
+Fichiers frontend à remplacer :
+- app/app.js
+- app/styles.css
+
+Migration Supabase à exécuter une seule fois dans SQL Editor :
+- supabase/migrations/20261214_klsbet_profile_games_sounds_events_v12.sql
+
+Inclus :
+- Mes Paris agrège les paris personnels Aviator GM, JetX et Foot Virtuel ; 5 lignes par page.
+- Suppression des faux historiques « Autres Jeux » en attente.
+- JetX : historique personnel sécurisé par auth.uid(); tour partagé existant conservé ; interpolation visuelle monotone entre snapshots pour éviter les retours en arrière.
+- Aviator GM et JetX : sons synthétiques distincts (pré-départ, vol, fin), activés après interaction utilisateur.
+- Foot Virtuel : synchronisation des événements à partir de la minute calculée côté serveur, affichage paginé par 5 événements. Les joueurs buteurs sont ceux du pool réel déjà défini par les équipes.
+- Aucun changement apporté aux règles de mise, wallet, cashout, settlement, dépôts/retraits ou historique financier.
+
+Après migration : remplacer les deux fichiers frontend et redéployer le site. Les sons peuvent nécessiter un premier toucher/clic dans le jeu selon les règles du navigateur.

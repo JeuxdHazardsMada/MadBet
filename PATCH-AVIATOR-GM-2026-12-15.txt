@@ -1,0 +1,28 @@
+PATCH PARTIELLE — AVIATOR GM
+
+Fichiers inclus :
+- index.html : limites visibles, quatre montants rapides et interrupteur Auto-Cashout.
+- app.js : validation côté interface, Auto-Cashout activable/désactivable et statistiques actualisées.
+- styles.css : présentation de la ligne Auto-Cashout.
+- supabase/migrations/20261215_klsbet_aviator_limits_stats.sql : limites côté serveur, statistiques communes et moteur de tours autonome.
+
+INSTALLATION
+1. Remplacez index.html, app.js et styles.css par les versions de ce patch.
+2. Dans Supabase > SQL Editor, exécutez intégralement la migration SQL incluse.
+3. Vérifiez dans Supabase que l'extension pg_cron est activée et que le job
+   klsbet-aviator-autonomous-tick apparaît dans cron.job. La migration tente de
+   l'activer et de planifier un tick chaque seconde. Si votre projet n'autorise
+   pas pg_cron, activez l'extension puis planifiez public.klsbet_aviator_tick().
+4. Déployez le site et vérifiez avec deux comptes distincts que le numéro de tour,
+   le coefficient et les listes publiques sont identiques.
+
+COMPORTEMENT / LIMITES
+- Les mises Aviator sont maintenant limitées à 400–500 000 MGA aussi côté SQL.
+- Les raccourcis sont 4 000, 8 000, 16 000 et 40 000 MGA.
+- Toutes les listes s'appuient sur les mêmes tours et mises enregistrés en base.
+- Auto-Cashout côté navigateur : il s'exécute lorsque la page reste ouverte et
+  connectée. Ce patch ne garantit pas un cashout automatique si le navigateur
+  est fermé ou perd sa connexion. Un cashout garanti hors ligne exige un moteur
+  serveur dédié et une politique de règlement testée.
+- Les tours autonomes nécessitent pg_cron actif. Contrôlez le job et les journaux
+  Supabase après exécution de la migration.

@@ -1,0 +1,22 @@
+KLSBET — PATCH PROFIL / RETRAIT / AVIATOR GM
+
+Fichiers à remplacer à la racine du projet :
+- app.js
+- styles.css
+
+Migration Supabase à exécuter une seule fois dans Supabase > SQL Editor :
+- supabase/migrations/20261212_klsbet_withdrawal_limits_and_admin_role.sql
+
+Modifications :
+- L'Espace administrateur reste visible uniquement sur le compte administrateur principal (klsbet.mg@gmail.com).
+- Reconnaissance du rôle admin renforcée dans l'application et dans la fonction SQL.
+- Retrait : minimum 10 000 Ar, maximum 100 000 Ar, contrôlé dans l'interface et côté serveur.
+- Après placement d'une mise, le bouton reste affiché avec « En attente du tour » pendant la phase d'attente ; il est désactivé et ne permet pas d'annuler la mise.
+- Le bouton Cashout apparaît lorsque le tour commence et que le pari est actif.
+- Animation de l'avion agrandie et améliorée avec un effet lumineux premium.
+
+Important :
+- Ne remplacez pas tout le projet avec ce patch ; copiez uniquement ces fichiers.
+- Faites une sauvegarde avant remplacement.
+- Exécutez la migration SQL avant de tester les retraits.
+- Le contrôle d'accès administrateur reste réservé au compte admin ; ne donnez pas ce rôle aux comptes joueurs.

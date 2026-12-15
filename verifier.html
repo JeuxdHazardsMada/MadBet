@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MadBet — Vérificateur Provably Fair</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#09110d;color:#e8f5ec}*{box-sizing:border-box}body{margin:0;padding:24px;max-width:900px;margin-inline:auto}.card{background:#111e17;border:1px solid #294333;border-radius:16px;padding:22px;margin:16px 0}h1{color:#9dff70;font-size:clamp(24px,5vw,36px)}p{color:#bdd0c2;line-height:1.5}textarea{width:100%;min-height:220px;background:#07100b;color:#e8f5ec;border:1px solid #42634d;border-radius:10px;padding:12px;font:13px ui-monospace,monospace}button{background:#9dff70;color:#07100b;border:0;border-radius:10px;padding:12px 18px;font-weight:800;margin-top:12px;cursor:pointer}.result{padding:14px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}.ok{background:#123d25;border:1px solid #3bb66b}.bad{background:#481b1b;border:1px solid #d85b5b}.muted{font-size:13px;color:#9fb4a4}code{color:#c5ff9f}
+</style></head>
+<body>
+<h1>MadBet · Provably Fair</h1>
+<p>Vérificateur hors ligne corrigé : la clé HMAC est interprétée comme les 32 octets hexadécimaux du Server Seed, conformément au calcul PostgreSQL.  Collez le JSON retourné par <code>klsbet_aviator_get_proof(p_round_id)</code>. Le tour doit être clôturé et le Server Seed révélé.</p>
+<section class="card">
+<label for="proof"><strong>Preuve JSON</strong></label>
+<textarea id="proof" spellcheck="false" placeholder='{"available":true,"revealed":true,"server_seed":"...","server_seed_hash":"...","client_seed":"MadBet-AVIATOR-GM-PUBLIC-V1","nonce":123,"crash_at":2.45}'></textarea>
+<button id="verify">Vérifier la preuve</button>
+<div id="result" class="result" aria-live="polite" style="margin-top:14px">En attente d’une preuve.</div>
+</section>
+<section class="card"><strong>Ce que l’outil contrôle</strong><p>1. SHA-256 du Server Seed comparé au hash publié.<br>2. HMAC-SHA256 avec le Client Seed et le Nonce.<br>3. Recalcul du bucket et du Crash Point selon la distribution version v2-65-25-9-0.9-0.1.</p><p class="muted">L’outil ne contacte aucun serveur et n’envoie aucune donnée. Il ne prouve pas à lui seul l’équité de l’ensemble du système ni l’absence de manipulation avant la création du tour.</p></section>
+<script>
+const enc=new TextEncoder();
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+async function sha256(s){return hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));}
+function hexBytes(s){if(typeof s!=='string'||! /^[0-9a-f]{64}$/i.test(s))throw Error('Server Seed invalide : 64 caractères hexadécimaux attendus.');return Uint8Array.from(s.match(/.{2}/g),b=>parseInt(b,16));}
+async function hmacSha256(keyHex,msg){const key=await crypto.subtle.importKey('raw',hexBytes(keyHex),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(await crypto.subtle.sign('HMAC',key,enc.encode(msg)));}
+function expectedCrash(mac){
+ const roll=BigInt('0x'+mac.slice(0,14));
+ const bucket=Number(roll%1000000n);
+ const q=roll/1000000n;
+ let offset, cents, band;
+ if(bucket<650000){offset=Number(q%99n);cents=101+offset;band='65% · 1.01x–1.99x';}
+ else if(bucket<900000){offset=Number(q%300n);cents=200+offset;band='25% · 2.00x–4.99x';}
+ else if(bucket<990000){offset=Number(q%500n);cents=500+offset;band='9% · 5.00x–9.99x';}
+ else if(bucket<999000){offset=Number(q%4000n);cents=1000+offset;band='0.9% · 10.00x–49.99x';}
+ else{offset=Number(q%95001n);cents=5000+offset;band='0.1% · 50.00x–1000.00x';}
+ return {crash:Number((cents/100).toFixed(2)),bucket,band,mac};
+}
+document.getElementById('verify').addEventListener('click',async()=>{
+ const out=document.getElementById('result');out.className='result';
+ try{
+  const p=JSON.parse(document.getElementById('proof').value);
+  if(!p.available)throw Error('La preuve est indisponible pour ce tour.');
+  if(!p.revealed||!p.server_seed)throw Error('Le Server Seed n’est pas encore révélé. Attendez la clôture du tour.');
+  for(const k of ['server_seed_hash','client_seed','nonce','crash_at'])if(p[k]===undefined||p[k]===null)throw Error('Champ manquant : '+k);
+  if(!/^[0-9a-f]{64}$/i.test(String(p.server_seed)))throw Error('Server Seed invalide : format hexadécimal 32 octets attendu.');
+  if(!Number.isSafeInteger(Number(p.nonce))||Number(p.nonce)<0)throw Error('Nonce invalide.');
+  if(!Number.isFinite(Number(p.crash_at)))throw Error('Crash Point invalide.');
+  const hash=await sha256(String(p.server_seed));
+  const hashOK=hash.toLowerCase()===String(p.server_seed_hash).toLowerCase();
+  const mac=await hmacSha256(String(p.server_seed),String(p.client_seed)+':'+String(p.nonce));
+  const calc=expectedCrash(mac);
+  const crashOK=Math.abs(Number(p.crash_at)-calc.crash)<0.000001;
+  const ok=hashOK&&crashOK;
+  out.className='result '+(ok?'ok':'bad');
+  out.textContent=(ok?'PREUVE VALIDE':'ÉCHEC DE VÉRIFICATION')+'\n\nSHA-256 : '+(hashOK?'OK':'ÉCHEC')+'\nHash calculé : '+hash+'\nHash publié : '+p.server_seed_hash+'\n\nHMAC-SHA256 : calculé\nBucket : '+calc.bucket+' / 1 000 000\nClasse : '+calc.band+'\nCrash Point recalculé : '+calc.crash.toFixed(2)+'x\nCrash Point enregistré : '+Number(p.crash_at).toFixed(2)+'x\n\n'+(crashOK?'Crash Point cohérent.':'Crash Point NON cohérent.');
+ }catch(e){out.className='result bad';out.textContent='Impossible de vérifier : '+e.message;}
+});
+</script>
+</body></html>

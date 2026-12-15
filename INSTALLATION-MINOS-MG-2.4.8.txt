@@ -1,0 +1,8 @@
+KLSBET MINOS MG — Version 2.4.8
+
+1. Exécuter supabase/migrations/20261215_klsbet_minos_mg.sql dans Supabase SQL Editor.
+2. Remplacer les fichiers du correctif dans leurs chemins correspondants.
+3. Déployer le site.
+4. Tester d’abord avec un compte de test et une petite mise; ne pas utiliser d’argent réel avant audit indépendant des RPC, du wallet et du calcul de paiement.
+
+Le jeu utilise cash_wallets.balance et les RPC klsbet_minos_* côté serveur. Les positions des mines ne sont jamais envoyées au navigateur pendant une partie active.

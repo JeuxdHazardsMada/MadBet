@@ -1,0 +1,23 @@
+KLSBET — RESTAURATION PREMIUM + CORRECTIF ESPACES (3.2.1)
+
+FICHIERS MODIFIÉS UNIQUEMENT
+- index.html
+- styles.css
+- app/index.html
+- app/styles.css
+
+À FAIRE
+1. Copier les fichiers en conservant exactement les dossiers du ZIP.
+2. Remplacer les fichiers correspondants dans le projet KLSBET.
+3. Redéployer le site.
+4. Sur Android Chrome, effectuer un rechargement forcé ou vider les données en cache du site si l'ancien CSS reste affiché.
+
+CORRECTIONS
+- Restauration de la couche graphique Premium Neon Green/Gold depuis le patch premium précédent, sans remplacer les fichiers JavaScript ni les logiques de jeu.
+- Masquage de la barre supérieure avec logo uniquement lorsque la vue Administration est affichée.
+- Réduction des espaces verticaux excessifs et correction des espacements du contenu, des statistiques et du pied de page.
+- Ajustements responsive pour petits écrans et alignement/retour à la ligne des textes et cartes.
+- Version CSS augmentée à 3.2.1 pour éviter le cache de l'ancienne feuille de style.
+
+PROTECTION
+Aucun fichier JavaScript, aucune logique Supabase, authentification, portefeuille, dépôt/retrait, mise, cashout, moteur Aviator/JetX ou schéma de base de données n'a été modifié dans ce correctif.

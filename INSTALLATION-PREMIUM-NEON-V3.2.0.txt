@@ -1,0 +1,19 @@
+KLSBET — PATCH INTERFACE PREMIUM NEON V3.2.0
+
+Modifications visuelles uniquement :
+- Direction artistique noir profond + vert néon + or.
+- Authentification : panneau sombre bordé néon et champs améliorés.
+- Menu : bannière premium, cartes de jeux en grille et bloc APK doré.
+- Casino : cartes de jeux et lobby redessinés.
+- Aviator affiché sous le nom AVIALL MG, sans changer son identifiant interne.
+- JetX : palette bleu électrique et or.
+- Profil : cartes et actions portefeuille premium.
+- Navigation basse harmonisée.
+
+Aucune table, API, fonction serveur, règle de jeu, session, mise, solde ou transaction n'a été modifiée.
+Les fichiers HTML et CSS existants sont conservés et les styles sont ajoutés en surcharge.
+
+SÉCURITÉ :
+Les fichiers .env et .dev.vars contenant des paramètres sensibles ont été exclus de cette archive.
+Utilisez .env.example comme modèle et remettez vos propres secrets localement dans .env / .dev.vars.
+Ne publiez jamais ces fichiers contenant des clés.

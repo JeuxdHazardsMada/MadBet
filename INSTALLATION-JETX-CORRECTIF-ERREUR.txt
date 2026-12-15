@@ -1,0 +1,20 @@
+KLSBET — CORRECTIF JETX (uniquement les fichiers JetX/API concernés)
+
+CONTENU DU PATCH
+- app.js : JetX appelle les fonctions Supabase directement avec la session authentifiée; l'erreur réelle est affichée si une fonction SQL manque. Rafraîchissement allégé, compteur en ligne depuis Presence, traitement explicite du pari perdu au cashout.
+- src/server.js et src/routes/jetx.js : route API Express /api/jetx disponible si le backend Node est utilisé.
+- supabase/migrations/20261213_klsbet_jetx_live_fix.sql : rounds partagés, probabilités cibles 60/28/9/3, historique 30 tours, mises MGA et cashout atomiques. Les rounds sont espacés pour permettre même un résultat jusqu'à 100x; les mises des tours précédents sont réglées comme perdues.
+
+INSTALLATION
+1. Faites une copie de sauvegarde du projet.
+2. Remplacez app.js par celui du ZIP.
+3. Ajoutez src/routes/jetx.js. Dans src/server.js, vérifiez que la route /api/jetx est montée (le fichier fourni l'ajoute).
+4. Ouvrez Supabase > SQL Editor et exécutez intégralement le fichier SQL du ZIP. Il est idempotent pour les tables/fonctions qu'il crée ou remplace.
+5. Redéployez le site statique et, si vous utilisez le serveur Express, redéployez aussi l'API Node.
+6. Reconnectez-vous puis ouvrez JetX. Testez d'abord avec un compte de test et une petite mise.
+
+IMPORTANT
+- Le frontend utilise désormais les RPC Supabase authentifiées directement; il n'a donc pas besoin que /api/jetx soit routé par le Worker Cloudflare.
+- Le SQL modifie uniquement les tables/fonctions klsbet_jetx_* et le portefeuille cash_wallets lors des mises/cashouts. Il ne modifie pas Aviator.
+- Les taux 60/28/9/3 sont des probabilités cibles à long terme, pas une garantie sur chaque série de tours.
+- Ce ZIP ne peut pas être déployé à votre place. Après installation, l'état et les transactions doivent être testés dans Supabase avant toute utilisation en argent réel.

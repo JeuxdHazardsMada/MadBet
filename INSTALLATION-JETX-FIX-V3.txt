@@ -1,0 +1,13 @@
+KLSBET — JETX FIX V3
+
+Antony: Ny fonction PL/pgSQL dia mampiasa SET search_path = ''. Noho izany, tsy hita ireo fonctions pgcrypto raha antsoina tsy misy schema. Ity V3 ity dia mametraka pgcrypto ao amin'ny schema extensions ary miantso extensions.gen_random_bytes sy extensions.digest. Tafiditra ao koa ny fanamboarana r.id tao amin'ny V2.
+
+FAMETRAHANA
+1. Sokafy Supabase > SQL Editor.
+2. Mamoròna New Query.
+3. Sokafy ny fichier supabase/migrations/20261213_fix_jetx_live_v3_pgcrypto_schema.sql.
+4. Adikao manontolo ny ao anatiny ary apetaho ao amin'ny SQL Editor.
+5. Tsindrio RUN ary jereo raha miseho Success.
+6. Avereno sokafana ny pejy JetX.
+
+Fanamarihana: aza mampandeha ny V1 na V2 indray; ity V3 ity no ampiasaina. Raha tsy mahazo Success ny SQL Editor dia alefaso ny hafatra erreur manontolo.

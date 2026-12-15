@@ -1,0 +1,6 @@
+--- a/styles.css
++++ b/styles.css
+@@ -1,3 +1,9 @@
++/* Foot Virtuel — score partagé affiché dans Mes Paris */
++.profile-bet-match-result{display:block;margin-top:5px;color:var(--muted,#8b93a7);font-size:.78rem;line-height:1.45}
++

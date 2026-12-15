@@ -1,0 +1,14 @@
+KLSBET – CORRECTIF KLSBET_AUDIO
+
+Erreur corrigée : Cannot access 'KLSBET_AUDIO' before initialization.
+
+Cause : showView() peut être appelée avant la déclaration de KLSBET_AUDIO.
+La déclaration const provoquait une erreur JavaScript (Temporal Dead Zone).
+
+Installation :
+1. Remplacer KLSBET-main/app.js par app.js du patch.
+2. Remplacer KLSBET-main/app/app.js par app/app.js du patch si ce fichier est utilisé par une autre version/build.
+3. Redéployer le projet.
+4. Sur le téléphone, actualiser la page en vidant le cache du site si l'ancien message reste affiché.
+
+Aucun changement n'a été apporté aux comptes, soldes, mises, résultats, Supabase ou logique des jeux.

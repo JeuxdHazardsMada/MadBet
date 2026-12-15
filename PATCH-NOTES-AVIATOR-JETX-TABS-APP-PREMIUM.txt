@@ -1,0 +1,40 @@
+KLSBET — PATCH FONCTIONNALITÉS CRASH GAMES & FINITIONS PREMIUM
+
+FICHIERS FOURNIS (uniquement les fichiers modifiés)
+- index.html
+- app/index.html
+- app.js
+- app/app.js
+- styles.css
+- app/styles.css
+
+INSTALLATION
+1. Faire une copie de sauvegarde du projet actuel.
+2. Remplacer chaque fichier par celui du même chemin dans ce patch.
+3. Redéployer l'application.
+
+FONCTIONNALITÉS AJOUTÉES
+- Aviator GM et JetX : navigation Statistiques / Classement / Paramètres.
+- Suppression de l'onglet de jeu redondant dans la barre supérieure : seuls Statistiques,
+  Classement et Paramètres restent affichés.
+- Statistiques calculées à partir des coefficients réellement chargés dans les historiques
+  récents (nombre de tours, maximum, moyenne).
+- Classement des meilleurs coefficients récents pour les deux jeux.
+- JetX : affichage complémentaire du Top 5 des mises du tour via la RPC déjà existante
+  klsbet_jetx_bets (filter=top), sans nouvelle écriture.
+- Paramètres persistants sur l'appareil : sons, réduction des animations et confirmation
+  avant de quitter le jeu.
+- Finitions visuelles premium pour Auth, Menu, Profil, Foot Virtuel et pages de jeu.
+
+PROTECTION DES DONNÉES
+- Aucun SQL, migration, table, donnée Supabase, portefeuille, solde, mise, cashout,
+  résultat ou API serveur n'a été modifié.
+- Les statistiques de crash games sont en lecture seule.
+- Le classement Aviator GM est un classement de coefficients de tours, pas un classement
+  de joueurs. Aucun nom ou gain de joueur n'est inventé.
+- Les préférences d'interface sont conservées localement dans le navigateur.
+
+VALIDATION EFFECTUÉE
+- node --check app.js : OK
+- node --check app/app.js : OK
+- Vérification de présence des trois onglets et de leur panneau dans les deux pages HTML : OK

@@ -1,0 +1,16 @@
+KLSBET — CORRECTIF MENU UNIQUEMENT
+
+Remplacer uniquement ces 3 fichiers à la racine du projet :
+- index.html
+- app.js
+- styles.css
+
+Modifications :
+- Le contenu du menu reste masqué sur Auth, Casino, Aviator GM et Profil.
+- La publicité du menu défile automatiquement en boucle, comme une vidéo.
+- Les jeux actifs sont affichés côte à côte dans des cartes rectangulaires ;
+  le rail défile automatiquement et reste utilisable par balayage tactile.
+- La section « Informations KLSBET » est retirée du menu.
+
+Aucune autre fonctionnalité ni fichier n’est modifié.
+Après remplacement, redéployer le site puis actualiser l’application.

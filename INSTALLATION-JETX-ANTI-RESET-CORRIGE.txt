@@ -1,0 +1,17 @@
+KLSBET — CORRECTIF JETX : TOURS PARTAGÉS SANS RETOUR EN ARRIÈRE
+
+1. Exécuter une seule fois dans Supabase SQL Editor :
+   supabase/migrations/20261224_klsbet_jetx_monotonic_rounds_fix.sql
+
+2. Déployer le frontend mis à jour :
+   app/app.js
+
+Correctifs :
+- Le serveur conserve une séquence round_no strictement croissante basée sur le dernier tour enregistré.
+- Le tour actif reste unique et partagé entre tous les comptes.
+- Les réponses réseau arrivées dans le désordre sont ignorées côté navigateur.
+- Un ancien snapshot ne peut plus remplacer un tour plus récent ni faire revenir un tour FLYING/CRASHED vers WAITING.
+- Les anciennes lignes de tours et les paris existants sont conservés.
+
+Aucune modification des règles de mise, wallet, cashout, payout, settlement ou historique financier.
+Les trois fonctions serveur utilisent la même courbe de multiplicateur (0,06/s).

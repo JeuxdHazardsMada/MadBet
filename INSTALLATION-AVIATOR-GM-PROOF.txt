@@ -1,0 +1,33 @@
+KLSBET — PATCH AVIATOR GM : HISTORIQUE ET PREUVE INDIVIDUELLE
+
+Ity patch ity dia natao avy amin'ilay KLSBET-main.zip nalefanao farany.
+AVIATOR GM ihany no novaina. Tsy nokitihana ny JetX, Menu, Auth, Profil,
+Admin, solde, mises, cashout, Supabase wallet na ny moteur de jeu.
+
+FICHIERS
+- index.html
+- app.js
+- styles.css
+- supabase/migrations/20261223_klsbet_aviator_history_round_id.sql
+
+INSTALLATION
+1. Manaova sauvegarde an'ireo fichier efatra mifanaraka amin'ireo ao amin'ny projet.
+2. Soloy ao amin'ny projet ny index.html, app.js ary styles.css amin'ireo ao amin'ny patch.
+3. Ao amin'ny Supabase > SQL Editor, alefaso indray mandeha ny migration:
+   supabase/migrations/20261223_klsbet_aviator_history_round_id.sql
+4. Déployer ny site ary sokafy amin'ny HTTPS.
+5. Ao amin'ny Aviator GM > Historique des 30 derniers tours, tsindrio coefficient iray.
+   Hisokatra ny fenêtre misy ny preuve an'ilay tour nofidina ihany.
+6. Rehefa vita ilay tour dia aseho ny Server Seed; tsindrio
+   « Vérifier le résultat » hanamarinana SHA-256, HMAC-SHA256 ary coefficient.
+7. Tsindrio « Fermer » na Escape mba hiverina amin'ilay interface teo aloha.
+
+FANAMARIHANA PROVABLY FAIR
+- Ny migration vaovao dia manampy ny round_id ao amin'ny historique public mba
+  hifandraisana amin'ilay preuve marina.
+- Ny Server Seed dia tsy avoaka raha tsy rehefa status = crashed.
+- Ny vérification eo amin'ny navigateur dia manamarina ny SHA-256 an'ny Server Seed,
+  mamerina kajy ny HMAC-SHA256 sy ny coefficient, ary mampitaha azy amin'ny vokatra.
+- Ny tour talohan'ny fametrahana ny Provably Fair migration dia mety tsy hanana preuve.
+- Tsy afaka manamarina ny Supabase-nao mivantana aho eto; mila alefa ilay migration
+  ary andramana ao amin'ny projet-nao.

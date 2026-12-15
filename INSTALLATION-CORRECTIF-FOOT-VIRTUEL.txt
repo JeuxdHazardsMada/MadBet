@@ -1,0 +1,49 @@
+KLSBET — CORRECTIF DE CONFIGURATION FOOT VIRTUEL
+
+1) Remplacer le fichier index.html à la racine du projet par celui du patch.
+   Le navigateur utilise maintenant l'adresse Worker et n'embarque plus la clé privée.
+   L'adresse par défaut est : https://klsbet-virtual-api.klsbet.workers.dev
+   Si Cloudflare affiche une autre URL workers.dev pour votre Worker, remplacez cette
+   URL dans index.html (ou définissez window.KLSBET_VIRTUAL_API_URL avant app.js).
+
+2) SUPPRIMER les anciens fichiers qui contiennent l'ancienne clé exposée :
+   - .env.virtual
+   - cloudflare/virtual-worker/.dev.vars
+   - KLSBET_VIRTUAL_API_KEY (secret serveur Cloudflare, jamais dans le dépôt)
+   Ne réutilisez surtout pas l'ancienne clé : elle doit être considérée compromise.
+
+3) Depuis le dossier cloudflare/virtual-worker, créer une nouvelle clé et l'enregistrer
+   comme secret Cloudflare (ne jamais la mettre dans index.html, app.js, un fichier
+   .env livré, ou dans le dépôt Git) :
+
+   NEW_KEY="klsbet_v1_$(openssl rand -hex 32)"
+   printf '%s' "$NEW_KEY" | npx wrangler secret put KLSBET_VIRTUAL_API_KEY
+   unset NEW_KEY
+
+4) Configurer les variables non secrètes du Worker dans Cloudflare/Wrangler :
+   SUPABASE_URL = URL de votre projet Supabase
+   SUPABASE_PUBLISHABLE_KEY = clé publishable de votre projet Supabase
+   FRONTEND_ORIGIN = https://mg.klsbet.workers.dev
+
+   Pour tester localement : copier .dev.vars.example en .dev.vars et renseigner les
+   valeurs locales. .dev.vars est désormais ignoré par Git.
+
+5) Redéployer le Worker :
+   npx wrangler deploy
+
+6) Vérifier dans un navigateur :
+   https://VOTRE-URL-WORKER/api/virtual/status
+   doit retourner status="ok". Puis se connecter à KLSBET et ouvrir Foot Virtuel
+   pour vérifier les rencontres et la lecture du solde.
+
+LIMITES CONSERVÉES
+- Les matchs et cotes sont générés/simulés par le moteur KLSBET, pas des matchs réels.
+- Le solde Supabase est affiché en lecture seule.
+- Les mises en argent réel, débits, crédits et règlements restent désactivés.
+  Ce correctif ne les active pas.
+- Aucun fichier JetX, Aviator GM, Auth, Menu, Profil ou logique Supabase n'est modifié.
+
+IMPORTANT
+Le remplacement de la clé dans les fichiers ne révoque pas l'ancienne clé à distance.
+L'enregistrement de la nouvelle valeur avec `wrangler secret put` remplace le secret
+actif du Worker. Ne partagez pas la nouvelle clé.

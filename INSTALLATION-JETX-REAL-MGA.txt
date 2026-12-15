@@ -1,0 +1,44 @@
+KLSBET — PATCH JETX MGA RÉEL
+============================
+
+Contenu du patch (uniquement les fichiers JetX nécessaires) :
+- index.html, app.js : interface JetX et appels API authentifiés
+- src/server.js, src/routes/jetx.js : API JetX
+- supabase/migrations/20261223_klsbet_jetx_real_money.sql : tours, mises, wallet et cashout atomiques
+
+INSTALLATION
+1. Faire une sauvegarde du projet et de Supabase.
+2. Copier les fichiers du ZIP dans le projet en conservant les chemins. Le fichier
+   src/server.js fourni ajoute la route /api/jetx ; ne remplacez pas vos autres
+   fichiers backend si vous avez ajouté des routes personnalisées depuis la version
+   du projet fournie. Dans ce cas, ajoutez seulement l'import jetxRoutes et
+   app.use('/api/jetx', jetxRoutes).
+3. Dans Supabase > SQL Editor, exécuter une fois la migration
+   supabase/migrations/20261223_klsbet_jetx_real_money.sql.
+4. Vérifier que les migrations de base KLSBET (profiles, cash_wallets et
+   is_suspended) sont déjà installées.
+5. Déployer/redémarrer le backend puis tester d'abord avec un compte de test et
+   une petite mise. Le navigateur doit avoir une session authentifiée.
+
+FONCTIONNEMENT
+- Le jeu utilise cash_wallets.balance en MGA. Le débit de mise, l'enregistrement
+  du pari, le cashout et le crédit du gain sont exécutés dans des fonctions SQL
+  transactionnelles côté Supabase ; le client ne peut pas modifier le solde.
+- Tous les comptes utilisent le même numéro de tour global.
+- Les graines sont aléatoires, leur SHA-256 est publié avant le tour puis la
+  graine est révélée après le crash. Le résultat est reproductible à partir de
+  la graine et de la fonction klsbet_jetx_crash_from_seed.
+- Les probabilités de bandes sont 60/28/9/3 par tour, pas une garantie sur un
+  échantillon limité. Aucun mécanisme ne garantit les gains d'un joueur.
+- L'auto-cashout est déclenché par le navigateur authentifié : garder l'application
+  ouverte et connectée pendant le tour. La décision de paiement reste validée
+  côté serveur au moment de la requête.
+- La liste des joueurs utilise un identifiant pseudonymisé, pas leur nom complet.
+
+IMPORTANT
+Ce patch n'intègre aucun prestataire externe de dépôt/retrait mobile money : il
+utilise le solde MGA déjà enregistré dans cash_wallets. Vérifier les obligations
+locales de licence, conformité et protection des joueurs avant toute exploitation
+avec de l'argent réel. Le patch n'a pas été exécuté contre votre instance Supabase
+ni déployé sur votre domaine ; une vérification en environnement de test est
+obligatoire avant activation en production.

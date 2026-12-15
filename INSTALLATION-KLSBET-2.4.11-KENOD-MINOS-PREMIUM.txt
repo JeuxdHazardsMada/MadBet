@@ -1,0 +1,20 @@
+KLSBET 2.4.11 — KENOD MG & MINOS MG PREMIUM DATA
+
+FICHIERS
+- app.js et app/app.js : tableaux de bord, statistiques personnelles, historique détaillé, export CSV.
+- index.html et app/index.html : cartes de statistiques et vues détaillées.
+- styles.css : styles premium responsive.
+- supabase/migrations/20261215_klsbet_kenod_minos_analytics.sql : RPC sécurisées et historiques étendus.
+
+INSTALLATION
+1. Faire une sauvegarde de la base et du projet.
+2. Exécuter la migration SQL dans Supabase SQL Editor.
+3. Remplacer uniquement les fichiers listés, en conservant leurs chemins.
+4. Déployer le frontend puis tester avec un compte de test et de petites mises.
+
+IMPORTANT
+- Les statistiques sont personnelles et calculées à partir des parties réellement enregistrées du compte connecté.
+- La migration ne change pas les règles de tirage, le RNG, les mises, les multiplicateurs ou les paiements.
+- Le Keno actuel effectue un tirage par appel RPC et par mise : cette livraison ne le transforme PAS en tirage public commun/automatique.
+- Le moteur autonome de tirage commun exige une cadence de tour et un ordonnanceur Supabase (pg_cron/Edge Function) définis et testés séparément.
+- Ne pas utiliser en production avec argent réel avant validation des RPC, calculs de paiement, sécurité et conformité locale.

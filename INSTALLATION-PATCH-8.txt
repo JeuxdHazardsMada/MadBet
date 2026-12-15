@@ -1,0 +1,27 @@
+KLSBET — PATCH 8 : VÉRIFICATEUR PROVABLY FAIR HORS LIGNE
+
+CONTENU
+- verifier.html : outil autonome, sans dépendance et sans connexion réseau.
+
+UTILISATION
+1. Décompresser le ZIP sur un ordinateur ou un téléphone.
+2. Ouvrir verifier.html dans un navigateur moderne (Chrome, Edge, Firefox ou Safari).
+3. Dans l’application KLSBET connectée, sélectionner un tour clôturé.
+4. Récupérer le JSON complet retourné par la RPC Supabase :
+   select public.klsbet_aviator_get_proof('UUID_DU_TOUR');
+   (à exécuter avec une session authentifiée ; la fonction exige auth.uid()).
+5. Copier le JSON de réponse dans le vérificateur, puis cliquer « Vérifier la preuve ».
+
+RÉSULTAT ATTENDU
+- PREUVE VALIDE : le hash SHA-256 et le Crash Point recalculé correspondent.
+- ÉCHEC : au moins un champ ne correspond pas ou la preuve est incomplète.
+
+IMPORTANT
+- Cet outil vérifie exactement la formule du patch initial :
+  HMAC-SHA256(key=server_seed, message=client_seed + ':' + nonce),
+  puis les 14 premiers caractères hexadécimaux pour le bucket et les offsets.
+- Il ne modifie aucune donnée et ne touche ni portefeuille, ni dépôt/retrait,
+  ni mises, ni Auto Cashout, ni moteur de jeu.
+- Il ne corrige pas les problèmes éventuels des anciennes migrations et ne
+  constitue pas une certification indépendante du jeu.
+- N'utilisez pas une preuve de tour en cours : le Server Seed doit être révélé.

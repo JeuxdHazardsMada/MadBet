@@ -1,0 +1,9 @@
+{
+  "name": "madbet",
+  "version": "2.4.12",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "version:bump": "node scripts/bump-version.js"
+  }
+}

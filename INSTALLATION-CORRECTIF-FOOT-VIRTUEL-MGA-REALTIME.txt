@@ -1,0 +1,25 @@
+KLSBET — CORRECTIF FOOT VIRTUEL
+
+Fichiers à remplacer dans le dépôt :
+- app/app.js
+- app/index.html
+- app/styles.css
+
+Ce correctif :
+1. Active le bouton « Placer le pari » côté interface et appelle directement la fonction Supabase klsbet_virtual_v4_place_bet.
+2. Transmet une référence UUID idempotente : une répétition de la même requête ne doit pas débiter deux fois.
+3. Laisse le contrôle du solde, la vérification des matchs/cotes, le débit atomique, le ticket et le ledger à PostgreSQL (RPC V4). Le navigateur ne fait jamais le débit lui-même.
+4. Affiche trois matchs par page dans les listes « À venir » et « En direct », avec pagination indépendante.
+5. Affiche l'heure locale de début pour les matchs programmés et une horloge actualisée chaque seconde pour les matchs en direct.
+6. Rafraîchit les données périodiquement et écoute les changements Supabase Realtime.
+7. Affiche les événements disponibles (buts et cartons) ainsi que leur résumé. Les statistiques avancées (possession, tirs, tirs cadrés, corners, fautes, etc.) ne sont pas fournies par le schéma actuel de la fonction V1 ; elles ne sont donc pas inventées.
+
+INSTALLATION
+- Remplacer uniquement les trois fichiers indiqués.
+- Commit/push sur la branche déployée.
+- Vérifier que les migrations Supabase V1, V4, V5, V6 et V7 sont bien installées.
+- Le RPC V4 doit être accordé au rôle authenticated et la session Supabase doit être valide.
+- Tester d'abord avec un compte de test et une petite mise. Vérifier le ticket, le ledger et le nouveau solde dans Supabase.
+
+IMPORTANT
+Ce correctif ne contourne pas les permissions serveur. Si le RPC renvoie une erreur, l'interface affichera le message Supabase et aucun débit client ne sera tenté. N'activez les paris en argent réel qu'après validation réglementaire et tests comptables complets.

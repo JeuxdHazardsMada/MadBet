@@ -1,0 +1,10 @@
+CORRECTIF KENOD MG + MINOS MG — INTEGER OUT OF RANGE
+
+1. Ouvrir Supabase Dashboard > SQL Editor.
+2. Exécuter le contenu de 20261215_klsbet_kenod_mg.sql.
+3. Exécuter ensuite le contenu de 20261215_klsbet_minos_mg.sql.
+4. Vérifier les deux jeux avec une petite mise de test uniquement après confirmation des fonctions.
+
+Cause corrigée : le calcul des 4 premiers octets HMAC-SHA256 était effectué en entier PostgreSQL 32 bits. La valeur peut dépasser 2 147 483 647. Le calcul intermédiaire est maintenant explicitement en BIGINT, puis réduit à l'intervalle valide avant conversion en INTEGER.
+
+Ces scripts recréent les fonctions RPC et conservent les tables/historiques existants. Aucune donnée de jeu n'est supprimée.

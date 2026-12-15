@@ -1,0 +1,24 @@
+KLSBET — PATCH MENU / JEUX ACTIFS / PROMOTIONS
+
+Contenu du patch :
+- index.html
+- app.js
+- styles.css
+- assets/jetx-menu-logo.svg
+
+Installation :
+1. Faites une copie de sauvegarde des fichiers actuels.
+2. Remplacez index.html, app.js et styles.css par ceux du patch, à la racine du projet.
+3. Copiez assets/jetx-menu-logo.svg dans le dossier assets/ de votre projet.
+4. Publiez / redeployez le site Cloudflare Pages ou Workers comme d'habitude.
+5. Sur le téléphone, actualisez la page. Si l'ancien menu reste en cache, fermez puis rouvrez le navigateur.
+
+Modifications :
+- Le Menu affiche uniquement les jeux activés dans le code actuel : JetX et Aviator GM.
+- Chaque jeu a une carte rectangulaire en grille 2 colonnes, avec logo et badge ACTIF.
+- Toucher une carte ouvre directement le jeu correspondant.
+- Un bandeau promotionnel défilant présente KLSBET, les jeux et les contacts d'assistance.
+- La recherche filtre les cartes de jeux et les éléments promotionnels.
+- La section Informations KLSBET affiche les coordonnées de support et les liens légaux déjà présents dans le projet.
+
+Note : aucun nom de propriétaire légal n'était défini dans les fichiers consultés. Le patch n'en invente pas ; il affiche les contacts KLSBET déjà enregistrés dans le projet. Les autres jeux restent en attente et ne sont pas annoncés comme actifs.

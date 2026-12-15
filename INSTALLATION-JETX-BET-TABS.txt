@@ -1,0 +1,13 @@
+KLSBET JETX — PATCH DES LISTES DE MISES
+
+Comportement :
+- Tous les mises : uniquement les mises encore actives du tour en cours.
+- Précédent : toutes les mises du dernier tour terminé ; la liste change quand un nouveau tour se termine.
+- Haut : top 5 des mises les plus élevées du tour en cours, classées de la plus grande à la plus petite.
+
+Installation :
+1. Remplacer app.js, index.html et styles.css par ceux de ce dossier.
+2. Dans Supabase > SQL Editor, exécuter 20261213_klsbet_jetx_bet_tabs.sql.
+3. Redéployer le frontend et recharger le site.
+
+Le SQL remplace uniquement la fonction de lecture klsbet_jetx_bets(text). Il ne modifie aucun solde, aucune mise, aucun résultat ni aucune preuve cryptographique.

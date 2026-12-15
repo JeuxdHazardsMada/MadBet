@@ -1,0 +1,12 @@
+KLSBET 2.3.1 — PATCH CIBLÉ
+
+Fichiers modifiés :
+- app.js : suppression du gestionnaire dupliqué qui ouvrait les jeux indisponibles dans un faux mode démo ; statut unique des 17 jeux ; seul Aviator GM reste ouvrable ; historique Mes paris par jeu avec gains/pertes Aviator.
+- index.html : libellés de disponibilité et version 2.3.1.
+- styles.css : états visuels Actif/En attente et présentation de l'historique.
+- package.json : version 2.3.1.
+- supabase/migrations/20261212_klsbet_aviator_profile_history.sql : RPC sécurisée pour l'historique propre à l'utilisateur.
+
+Installation : remplacer les fichiers modifiés, puis exécuter la migration SQL dans Supabase SQL Editor et redéployer.
+
+Limite fonctionnelle : les 16 jeux non-Aviator sont volontairement désactivés. Leur historique ne peut apparaître qu'après intégration et activation réelle de chaque jeu. Cette migration ne crée pas de faux paris ni de faux gains.

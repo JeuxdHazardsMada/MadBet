@@ -1,0 +1,18 @@
+KLSBET — UI PREMIUM PATCH
+
+Fichiers à remplacer à leurs emplacements correspondants :
+- index.html
+- app/index.html
+- styles.css
+- app/styles.css
+- app.js
+- app/app.js
+
+Modifications :
+1. Suppression de la barre supérieure KLSBET entourée en rouge (dans toutes les vues de l'application).
+2. Refonte visuelle premium de l'espace Profil, avec contraste et lisibilité renforcés.
+3. Amélioration de la hiérarchie, des cartes et des espacements du Menu.
+4. Notifications transformées en petits messages flottants non bloquants, avec durée d'affichage réduite.
+
+Aucune modification des tables, données, comptes, mises, soldes, API ou logique métier.
+Remplacer uniquement les six fichiers listés. Ne pas extraire ce patch par-dessus tout le projet si vous souhaitez conserver les autres fichiers inchangés.

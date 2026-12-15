@@ -1,0 +1,9 @@
+KLSBET — PATCH INTERFACE PREMIUM GLOBAL
+
+Fichiers modifiés uniquement :
+- KLSBET-main/styles.css
+- KLSBET-main/app/styles.css
+
+Installation : remplacez les deux fichiers CSS correspondants dans votre projet, puis redéployez.
+
+Modifications visuelles uniquement : harmonisation premium globale, Aviator GM vert néon, JetX or/ambre, réduction des grands espaces vides et densification des pages. Aucun fichier JavaScript, API, Supabase, authentification, portefeuille, mise ou cashout n’a été modifié.

@@ -1,0 +1,23 @@
+KLSBET — PATCH 2 : INTERFACE PROVABLY FAIR
+
+FICHIERS MODIFIÉS
+- index.html : panneau Provably Fair dans l'historique Aviator.
+- app.js : récupération de la preuve via klsbet_aviator_get_proof et vérification locale SHA-256/HMAC-SHA256.
+- styles.css : styles du panneau de preuve.
+
+PRÉREQUIS
+La migration backend 20261219_klsbet_aviator_provably_fair.sql doit déjà avoir été appliquée avec succès dans Supabase. Ce patch d'interface ne remplace pas cette migration.
+
+INSTALLATION
+1. Sauvegarder les trois fichiers existants.
+2. Remplacer index.html, app.js et styles.css par ceux du dossier KLSBET-main/ de cette archive.
+3. Déployer le site puis ouvrir Aviator GM en HTTPS.
+4. Dans Historique des 30 derniers tours, utiliser « Afficher la preuve ».
+5. Après clôture du tour, recharger la preuve puis appuyer sur « Vérifier le résultat ».
+
+LIMITES IMPORTANTES
+- La preuve est affichée pour le tour courant de l'interface. Les anciens tours ne sont pas encore sélectionnables individuellement dans cette version.
+- La vérification locale confirme le hash du Server Seed et recalcule le HMAC et le coefficient selon l'algorithme de la migration.
+- Les tours créés avant la migration n'ont pas de preuve et seront signalés comme indisponibles.
+- Le patch ne modifie volontairement ni portefeuille, ni dépôt/retrait, ni placement des mises, ni cashout/auto-cashout.
+- Tester d'abord sur un environnement de test. L'archive n'a pas été exécutée contre votre instance Supabase réelle ; vérifier les logs et le fonctionnement avant toute utilisation avec argent réel.

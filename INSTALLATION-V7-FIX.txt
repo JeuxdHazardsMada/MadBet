@@ -1,0 +1,11 @@
+KLSBET V7 - CORRECTION 2BP01
+
+Cette version:
+- supprime la creation/reconfiguration de l'extension pg_cron depuis V7;
+- ne modifie aucun privilege du schema cron;
+- conserve le remplacement du job V7 existant puis sa programmation;
+- corrige les deux tableaux de joueurs Japon et Etats-Unis en ARRAY[...]::text[].
+
+Prerequis: V1, V4, V5 et V6 deja installes; pg_cron doit deja etre actif (V6).
+Executer le SQL complet dans Supabase SQL Editor avec le role postgres.
+Ne pas relancer V1-V6.

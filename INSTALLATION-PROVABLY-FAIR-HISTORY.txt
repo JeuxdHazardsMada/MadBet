@@ -1,0 +1,19 @@
+KLSBET — PATCH 4 : HISTORIQUE DES PREUVES
+
+CONTENU
+- Migration SQL : supabase/migrations/20261220_klsbet_aviator_proof_history.sql
+- index.html, app.js, styles.css : sélecteur des tours historiques dans le panneau Provably Fair.
+
+PRÉREQUIS
+PATCH 1, PATCH 2 et PATCH 3 déjà installés.
+
+INSTALLATION
+1. Sauvegarder les trois fichiers frontend actuels.
+2. Remplacer index.html, app.js et styles.css par ceux de cette archive.
+3. Exécuter la nouvelle migration SQL dans Supabase SQL Editor.
+4. Déployer le frontend puis ouvrir Aviator GM en HTTPS.
+5. Dans Provably Fair, cliquer Actualiser, sélectionner un tour, puis Afficher la preuve.
+6. Après clôture du tour, cliquer Vérifier le résultat.
+
+SÉCURITÉ / LIMITES
+La nouvelle RPC ne renvoie que les identifiants de tours, numéros, statuts, coefficients clôturés et hashes. Elle ne révèle jamais le server seed. Le seed reste soumis à la RPC existante klsbet_aviator_get_proof et n'est révélé qu'après status=crashed. Les tours antérieurs à la migration initiale n'ont pas de preuve. Testez d'abord en environnement de test. Ce patch n'altère pas portefeuille, dépôts/retraits, mises ou Auto Cashout.

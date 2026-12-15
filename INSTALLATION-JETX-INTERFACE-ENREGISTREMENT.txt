@@ -1,0 +1,43 @@
+KLSBET — PATCH JETX INTERFACE + MISES ENREGISTRÉES
+==================================================
+
+Ce patch ne contient que les fichiers nécessaires au JetX :
+- index.html, app.js, styles.css : interface JetX KLSBET dédiée et responsive
+- src/server.js, src/routes/jetx.js : API JetX authentifiée
+- supabase/migrations/20261223_klsbet_jetx_real_money.sql : tables, tours partagés,
+  portefeuille MGA, enregistrement des mises et paiements atomiques, reprise d'une
+  mise active après actualisation/ reconnexion.
+
+INSTALLATION
+1. Faire une sauvegarde du projet et de la base Supabase.
+2. Décompresser ce ZIP à la racine du projet KLSBET en conservant les chemins.
+   Accepter le remplacement des fichiers inclus. Les autres fichiers ne sont pas
+   présents dans ce patch et ne doivent pas être remplacés.
+3. Dans Supabase > SQL Editor, exécuter la migration SQL fournie une seule fois.
+   Si la migration précédente a déjà été exécutée, cette version utilise CREATE OR
+   REPLACE pour ajouter la fonction de récupération de mise active.
+4. Vérifier que les tables/profils existants correspondent aux prérequis de la
+   migration : profiles(user_id,is_suspended), cash_wallets(user_id,balance,updated_at).
+5. Redémarrer/déployer l'API et le frontend.
+6. Tester d'abord sur un compte de test et avec une petite mise.
+
+FONCTIONNEMENT
+- Interface JetX KLSBET indépendante de l'interface Aviator.
+- Mises de 1 000 à 100 000 MGA, montant libre et boutons rapides.
+- Débit du portefeuille et création du pari dans une transaction SQL.
+- Cashout et crédit du gain dans une transaction SQL.
+- Les mises sont conservées en base et la mise active est restaurée après actualisation.
+- Les listes Toutes les mises / Précédent / Haut proviennent de la base.
+- Les tours sont partagés et les résultats vérifiables via le hash/graines.
+
+LIMITES À CONNAÎTRE
+- Ce patch utilise le solde interne cash_wallets ; il ne se connecte pas à un
+  opérateur externe MVola, Orange Money ou Airtel Money.
+- Le moteur est un jeu JetX autonome KLSBET, pas une intégration certifiée au flux
+  propriétaire SmartSoft/JetX.
+- L'auto-cashout côté navigateur nécessite que la page reste ouverte et connectée.
+- La distribution 60/28/9/3 correspond à des probabilités théoriques par tour,
+  pas à une garantie statistique sur une courte période.
+- Le code n'a pas été déployé ni exécuté contre votre base Supabase depuis ici.
+  Valider les migrations, permissions, sauvegardes, règles locales et tests de
+  paiement avant toute utilisation avec de l'argent réel.

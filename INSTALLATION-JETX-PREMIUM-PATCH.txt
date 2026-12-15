@@ -1,0 +1,24 @@
+KLSBET JETX — PATCH PREMIUM + TOURS CONTINUS
+
+FICHIERS FRONTEND À REMPLACER :
+- app.js
+- index.html
+- styles.css
+
+SQL À EXÉCUTER APRÈS LE FIX V3 :
+- supabase/migrations/20261213_jetx_continuous_rounds_and_bet_timing.sql
+
+MODIFICATIONS :
+- Correction du statut SQL minuscule (waiting/flying/crashed) côté JavaScript : c'était la raison pour laquelle le bouton de mise restait désactivé alors que l'interface attendait WAITING en majuscules.
+- Lobby de 5 secondes avant chaque départ et création automatique du tour suivant après la fin du précédent.
+- Courbe du coefficient, heure de crash et cashout harmonisées sur le même taux de croissance.
+- Historique premium séparé dans une fenêtre modale indépendante, refermable, avec 30 tours, coefficient, numéro du tour, date/heure, server seed et hash SHA-256.
+- Vérification SHA-256 du seed révélé directement depuis la fenêtre historique.
+- Remplacement de l'emoji avion par une marque JETX animée avec traînée et particules.
+
+INSTALLATION :
+1. Déployer les trois fichiers frontend listés ci-dessus dans le projet.
+2. Dans Supabase > SQL Editor, exécuter le fichier SQL de ce patch après le FIX V3.
+3. Recharger le site (vider le cache du navigateur si nécessaire), se reconnecter et tester avec une petite mise.
+
+Le patch ne modifie pas les soldes existants ni les anciennes lignes de mises. Le moteur continue d'utiliser les tables et fonctions JetX existantes.

@@ -1,0 +1,31 @@
+KLSBET — PROVABLY FAIR (PATCH BACKEND)
+
+Cette archive contient le projet KLSBET complet avec la migration Provably Fair intégrée.
+
+FICHIER AJOUTÉ
+supabase/migrations/20261219_klsbet_aviator_provably_fair.sql
+
+INSTALLATION
+1. Décompresser cette archive.
+2. Pousser le projet complet sur GitHub (ou ajouter uniquement le nouveau fichier de migration si le dépôt contient déjà la même version du projet).
+3. Dans Supabase > SQL Editor, ouvrir et exécuter le fichier SQL ci-dessus.
+4. Vérifier que l'exécution se termine par Success.
+5. Tester sur un environnement de test avant toute mise en production.
+
+CE QUE FAIT CE PATCH
+- Génère un server seed cryptographique par nouveau tour.
+- Calcule et conserve son SHA-256 commitment dans un schéma privé.
+- Calcule le crash point de façon déterministe avec HMAC-SHA256.
+- Fournit la RPC klsbet_aviator_get_proof(uuid).
+- Révèle le server seed uniquement après que le tour soit marqué crashed.
+- Distribution annoncée : 65% (1.01x–1.99x), 25% (2.00x–4.99x),
+  9% (5.00x–9.99x), 0.9% (10.00x–49.99x), 0.1% (50.00x–1000.00x).
+
+LIMITES IMPORTANTES
+- Il s'agit d'une intégration backend. L'interface n'affiche pas encore le hash,
+  le client seed, le nonce ni l'écran de vérification.
+- La migration ne change pas le portefeuille, les mises ou Auto Cashout.
+- Les anciens tours n'ont pas de preuve et retournent available=false.
+- Cette version n'a pas été exécutée contre votre instance Supabase : validez
+  d'abord sur une base de test. N'utilisez pas avec de l'argent réel avant
+  audit indépendant du RNG, des règles de distribution et des paiements.

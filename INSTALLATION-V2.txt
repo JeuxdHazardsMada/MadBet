@@ -1,0 +1,44 @@
+KLSBET FOOT VIRTUEL — VERSION 2
+
+TANJONA
+- Mampisaraka ny Matchs à venir sy Matchs en direct.
+- Ny cotes sy ny safidy dia aseho amin'ny match mbola tsy nanomboka ihany.
+- Ny match mandeha dia mampiseho score, minitra ary événements voatahiry (ohatra: but sy mpampiditra).
+- Mamaky ny match iombonana amin'ny Supabase RPC klsbet_virtual_v1_get_matches.
+- Tsy manova ny solde ary tsy mametraka pari MGA ity V2 ity.
+
+RAKITRA
+- app/app.js      : JavaScript feno nohavaozina.
+- app/index.html  : HTML feno nohavaozina.
+- app/styles.css  : CSS feno nohavaozina.
+- supabase/migrations/20261213_klsbet_virtual_v1_shared_matches.sql : migration takian'ny V2 (ampidiro raha mbola tsy nampidirinao tamin'ny V1).
+
+FAMETRAHANA
+1. Manaova backup ny repository sy ny Supabase.
+2. Apetraho amin'ny toerana mifanaraka amin'ny projet ny app/app.js, app/index.html ary app/styles.css.
+   Fanamarihana: raha ao amin'ny root ny app.js/index.html/styles.css ao amin'ny repo-nao, esory fotsiny ny dossier app/ rehefa mandika; apetraho ao amin'ny root ireo rakitra telo.
+3. Raha mbola TSY nampandeha ny migration V1 ianao, sokafy Supabase > SQL Editor, dia alefaso ny SQL ao amin'ny supabase/migrations/20261213_klsbet_virtual_v1_shared_matches.sql.
+   Aza averina alefa raha efa vita soa aman-tsara.
+4. Hamarino fa efa misy public.klsbet_virtual_match_results sy public.klsbet_virtual_match_events ary function public.klsbet_virtual_v1_get_matches(text, integer).
+5. Ataovy commit/push ao GitHub, dia andraso ny deployment.
+6. Midira amin'ny kaonty KLSBET ary sokafy Menu > Foot Virtuel.
+
+FEPETRA TEKNIKA
+- Mila Supabase browser client efa voa-configure ao amin'ny window.supabase, window.KLSBET_SUPABASE_URL ary window.KLSBET_SUPABASE_KEY.
+- Mila session Supabase authenticated.
+- Mila efa misy ny V1 rows ao amin'ny klsbet_virtual_match_results. Tsy mamorona fandaharam-potoana na lalao ho azy ity V2 ity.
+- market_data dia tokony ho JSON array na object misy markets: [{id,name,selections:[{id,label,odds}]}].
+- events dia alaina avy amin'ny klsbet_virtual_match_events amin'ny V1 RPC.
+
+FETRA / TSY MBOLA AO AMIN'NY V2
+- Tsy misy generator mandeha ho azy na scheduler; mila backend trusted mameno sy manavao ny match rows.
+- Tsy misy placement de pari, debit MGA na règlement des gains. Ny coupon dia aperçu fotsiny.
+- Ny solde dia aseho ho read-only.
+- Tsy tokony hampiseho ireo événements ho valin'ny lalao tena izy: Foot Virtuel izy ireo.
+
+FITSAPANA
+- Raha tsy misy row ao amin'ny V1 table dia hiseho ny hoe tsy misy match.
+- Raha misy status scheduled dia ao amin'ny Matchs à venir no hiseho miaraka amin'ny cotes.
+- Raha status live dia ao amin'ny Matchs en direct no hiseho; tsy misy cotes azo tsindriana.
+- Raha status finished dia tsy hiseho ao amin'ireo fizarana roa ireo (V2 ity dia mifantoka amin'ny ho avy sy mandeha).
+- Raha tsy mandeha ny RPC, jereo fa nampidirina ny V1 SQL ary authenticated ny session Supabase.
