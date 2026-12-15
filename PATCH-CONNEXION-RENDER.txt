@@ -1,0 +1,16 @@
+KLSBET — Correctif connexion API Render
+
+URL API configurée : https://madbet-1.onrender.com/api
+
+Fichiers modifiés :
+- app.js
+- app/app.js
+- index.html
+- app/index.html
+
+Déploiement Cloudflare : remplacez ces fichiers dans le dépôt GitHub utilisé par le Worker, puis déclenchez un nouveau déploiement.
+
+Render > Environment : vérifiez FRONTEND_ORIGIN=https://mg.madbet.workers.dev (domaine exact du Worker).
+Après toute modification de FRONTEND_ORIGIN, redéployez le service Render.
+
+Le correctif ne modifie pas les fonctions Auth, dépôt/retrait, les tables Supabase ni les routes serveur. Il configure uniquement l’URL de l’API utilisée par le frontend.
