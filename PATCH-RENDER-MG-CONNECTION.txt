@@ -1,0 +1,41 @@
+KLSBET / MadBet — Correctif de connexion Render + Cloudflare
+
+Domaine frontend confirmé : https://mg.madbet.workers.dev
+Backend Render : https://madbet-1.onrender.com
+API utilisée : https://madbet-1.onrender.com/api
+
+Fichiers inclus (uniquement ceux à remplacer) :
+- app.js
+- app/app.js
+- index.html
+- app/index.html
+- src/server.js
+
+Ce correctif :
+1. Force le frontend à appeler le backend Render au lieu de `${location.origin}/api`.
+2. Ajoute le domaine Cloudflare mg.madbet.workers.dev à la liste CORS autorisée du serveur.
+3. Conserve les autres origines déjà définies dans FRONTEND_ORIGIN.
+4. Ne modifie pas le code Auth, les dépôts/retraits, les tables Supabase ou les RPC des jeux.
+
+INSTALLATION :
+A. Remplacer les 5 fichiers dans le dépôt GitHub.
+B. Commit + Push.
+C. Attendre le redéploiement Render (car src/server.js a changé).
+D. Vérifier dans Render > Environment :
+   FRONTEND_ORIGIN=https://mg.madbet.workers.dev
+   NODE_ENV=production
+   SUPABASE_URL=<URL du projet existant>
+   SUPABASE_PUBLISHABLE_KEY=<clé publishable existante>
+   Ne pas ajouter ni publier de clé secrète/service_role dans le frontend.
+E. Déployer aussi le frontend Cloudflare Workers.
+F. Ouvrir https://madbet-1.onrender.com/api/health : doit afficher status=ok.
+G. Revenir sur https://mg.madbet.workers.dev et actualiser complètement la page.
+
+DIAGNOSTIC :
+- /api/health renvoie {"status":"ok",...} : serveur accessible.
+- /api/aviator/state sans connexion renvoie normalement HTTP 401 et "Connexion requise.".
+- Si la page de jeu affiche encore "Serveur inaccessible", vérifier les logs Render et que le nouveau déploiement est bien terminé.
+- Si la réponse devient HTTP 503, le réseau/CORS est atteint et il faut diagnostiquer la RPC Supabase / migration séparément.
+
+Les tests node --check ont réussi pour les fichiers JavaScript modifiés et les routes existantes.
+Aucun test réel Render/Supabase n'a pu être exécuté depuis cet environnement ; ne pas activer les mises en argent réel avant validation complète.
