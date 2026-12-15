@@ -1,0 +1,28 @@
+MADBET 2.4.16 — CORRECTIF PROFIL / ADMIN
+
+CAUSE IDENTIFIÉE
+Dans styles.css et app/styles.css, une règle CSS forçait display:none sur tous les
+éléments [data-profile-admin], même après que JavaScript avait autorisé l'accès.
+Cela masquait donc les boutons Admin même pour le compte autorisé.
+
+FICHIERS À REMPLACER À LA RACINE DU DÉPÔT
+- index.html
+- styles.css
+- package.json
+
+FICHIERS À REMPLACER DANS /app
+- app/index.html
+- app/styles.css
+
+SQL SUPABASE
+Exécuter le fichier :
+supabase/migrations/20261215_madbet_admin_profile_visibility_fix.sql
+
+Le compte madbet.mg@gmail.com doit déjà exister dans Supabase Auth avant l'exécution.
+Le SQL remet les autres rôles admin à user et accorde admin uniquement au compte
+désigné. Il ajoute aussi is_suspended si cette colonne manque.
+
+IMPORTANT
+Le patch ne modifie pas les jeux, les portefeuilles ni les transactions.
+Déployer ensuite la version publiée depuis la racine réellement utilisée par Cloudflare.
+Après déploiement, fermer/réouvrir le site ou vider le cache du navigateur.
