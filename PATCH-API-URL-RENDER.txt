@@ -1,0 +1,12 @@
+KLSBET — Correctif URL API Render
+
+Fichiers à remplacer dans le dépôt GitHub :
+- index.html
+- app/index.html
+
+La configuration API doit pointer vers :
+https://madbet-1.onrender.com/api
+
+Conserver les autres configurations Supabase existantes.
+Après remplacement : commit/push puis attendre le déploiement Cloudflare Workers.
+Ne pas modifier Auth, dépôt/retrait ni les tables Supabase.
