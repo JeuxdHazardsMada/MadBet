@@ -1152,12 +1152,22 @@ const aviatorCashGame = (() => {
       setMessage((data.bets||[]).some(b=>b.status==='lost')?'PERDU — votre mise est perdue. Attendez le prochain tour.':'Tour terminé. Le prochain tour va commencer automatiquement.');
       if(el('liveCommit'))el('liveCommit').textContent=`Tour #${data.round_no} · Résultat serveur : ${currentMultiplier.toFixed(2)}x · Horodatage : ${data.crashed_at||'—'}.`;
     }else if(now<starts){
-      phase='WAITING';currentMultiplier=1;
-      if(el('liveMultiplier'))el('liveMultiplier').textContent='1.00x';
-      if(el('liveStatus'))el('liveStatus').textContent='MISES OUVERTES';
-      const remaining=Math.max(0,Math.ceil((starts-now)/1000));
-      setMessage(remaining>0?`DÉCOLLAGE DANS ${remaining}`:'GO MG');
-      resetPlane();
+      const remaining=Math.max(0,(starts-now)/1000);
+      const previousResult=aviatorHistoryRows?.[0];
+      if(remaining>5.02 && previousResult){
+        phase='CRASHED';currentMultiplier=Number(previousResult.crash_at||1);
+        if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
+        if(el('liveStatus'))el('liveStatus').textContent='TOUR TERMINÉ';
+        setMessage('Résultat confirmé · prochain décollage dans 2 secondes.');
+        resetPlane();
+      }else{
+        phase='WAITING';currentMultiplier=1;
+        if(el('liveMultiplier'))el('liveMultiplier').textContent='1.00x';
+        if(el('liveStatus'))el('liveStatus').textContent='MISES OUVERTES';
+        const countdown=Math.max(0,Math.ceil(remaining));
+        setMessage(countdown>0?`DÉCOLLAGE DANS ${countdown}`:'GO MG');
+        resetPlane();
+      }
     }else{
       phase='FLYING';currentMultiplier=Math.exp(((now-starts)/1000)*0.115);
       if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
@@ -1304,7 +1314,7 @@ const aviatorCashGame = (() => {
   });
   async function refreshState(){
     if(busy||!currentUser?.id||!sb)return;busy=true;
-    try{const data=await api('/aviator/state');applyState(data);const now=Date.now();const roundChanged=lastActivityRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
+    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){await loadAviatorHistory();cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
     catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
     finally{busy=false;}
   }
@@ -1669,7 +1679,17 @@ async function refreshJetX(){
   paintJetXMultiplier();
   $('#jetxMultiplier').className='jetx-multiplier '+(status==='CRASHED'?'crashed':'');
   const waitMs=Math.max(0,new Date(c.startAt).getTime()-new Date(jetxLive.serverTime).getTime());
-  if(status==='WAITING'){const remaining=Math.max(0,Math.ceil(waitMs/1000));$('#jetxStatus').textContent=remaining>0?`DÉPART DANS ${remaining}s`:'GO JETX';if(remaining!==jetxLastCountdownSecond){jetxLastCountdownSecond=remaining;KLSBET_AUDIO.countdown('jetx',remaining);}}else{jetxLastCountdownSecond=null;$('#jetxStatus').textContent=status==='FLYING'?'JETX EN VOL':'TERMINÉ · '+Number(c.crashAt).toFixed(2)+'x';}
+  if(status==='WAITING'){
+    const remaining=Math.max(0,waitMs/1000),previous=(incoming.history||[])[0];
+    if(remaining>5.02&&previous){
+      jetxSnapshot.holdCrashAt=Number(previous.crashAt||1);
+      $('#jetxStatus').textContent=`TOUR TERMINÉ · ${jetxSnapshot.holdCrashAt.toFixed(2)}x`;
+      jetxLastCountdownSecond=null;
+    }else{
+      jetxSnapshot.holdCrashAt=0;const countdown=Math.max(0,Math.ceil(remaining));$('#jetxStatus').textContent=countdown>0?`DÉPART DANS ${countdown}s`:'GO JETX';
+      if(countdown!==jetxLastCountdownSecond){jetxLastCountdownSecond=countdown;KLSBET_AUDIO.countdown('jetx',countdown);}
+    }
+  }else{jetxLastCountdownSecond=null;$('#jetxStatus').textContent=status==='FLYING'?'JETX EN VOL':'TERMINÉ · '+Number(c.crashAt).toFixed(2)+'x';}
   $('#jetxStage')?.classList.toggle('is-flying',status==='FLYING');
   $('#jetxStage')?.classList.toggle('is-waiting',status==='WAITING');
   $('#jetxStage')?.classList.toggle('is-crashed',status==='CRASHED');
@@ -1696,9 +1716,12 @@ async function refreshJetX(){
 function paintJetXMultiplier(){
  if(!jetxSnapshot||!$('#jetxMultiplier'))return;
  const s=jetxSnapshot;
- if(s.status==='WAITING'){const remaining=Math.max(0,Math.ceil((Number(s.startAtMs||0)-(Date.now()+jetxServerOffsetMs))/1000));if(remaining!==jetxLastCountdownSecond){jetxLastCountdownSecond=remaining;KLSBET_AUDIO.countdown('jetx',remaining);}if($('#jetxStatus'))$('#jetxStatus').textContent=remaining>0?`DÉPART DANS ${remaining}s`:'GO JETX';}
+ let waitingRemaining=0;
+ if(s.status==='WAITING'){waitingRemaining=Math.max(0,(Number(s.startAtMs||0)-(Date.now()+jetxServerOffsetMs))/1000);if(waitingRemaining<=5.02){const remaining=Math.max(0,Math.ceil(waitingRemaining));if(remaining!==jetxLastCountdownSecond){jetxLastCountdownSecond=remaining;KLSBET_AUDIO.countdown('jetx',remaining);}if($('#jetxStatus'))$('#jetxStatus').textContent=remaining>0?`DÉPART DANS ${remaining}s`:'GO JETX';}}
  let value=1;
- if(s.status==='FLYING'){
+ if(s.status==='WAITING'&&waitingRemaining>5.02&&Number(s.holdCrashAt)>0){
+   value=Number(s.holdCrashAt);
+ }else if(s.status==='FLYING'){
    // Continue smoothly from the server-authoritative multiplier snapshot.
    // The same 0.06 growth constant is used by the SQL live and cashout RPCs.
    const deltaSeconds=Math.max(0,(performance.now()-s.receivedAt)/1000);

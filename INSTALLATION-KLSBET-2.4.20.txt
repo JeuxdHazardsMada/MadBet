@@ -1,0 +1,19 @@
+KLSBET v2.4.20 — AviaD + JetAv
+
+Changements
+- Après un crash, l'interface conserve le coefficient final confirmé pendant 2 secondes.
+- Ensuite, le compte à rebours de décollage de 5 secondes s'affiche.
+- Le coefficient terminal affiché est celui fourni par le serveur; l'historique reprend la valeur crash_at/crashAt enregistrée pour le même tour.
+- Version frontend/backend portée à 2.4.20.
+
+Installation
+1. Remplacer les fichiers fournis dans leurs chemins respectifs.
+2. Exécuter la migration Supabase : supabase/migrations/20261216_klsbet_crash_hold_2s_countdown_5s.sql
+3. Redéployer le backend Render et le frontend Cloudflare.
+4. Vider le cache du navigateur ou ouvrir le site en navigation privée.
+
+La migration ne touche pas Auth, wallet, dépôts ou retraits. Elle modifie la fonction serveur de création des tours partagés afin de programmer le prochain départ 7 secondes après le crash (2 secondes de résultat + 5 secondes de compte à rebours). Le premier tour conserve son délai initial de 5 secondes.
+
+Version suivante : exécuter npm run version:bump après chaque changement de code pour incrémenter le patch version et mettre à jour les cache-busters HTML.
+
+Important : la migration doit être appliquée sur le même projet Supabase utilisé par Render. Après déploiement, vérifier /api/health et surveiller les logs Render et les RPC Supabase. Le statut health ne prouve pas à lui seul que les RPC fonctionnent sans erreur.
