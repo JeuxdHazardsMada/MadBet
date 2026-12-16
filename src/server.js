@@ -22,7 +22,7 @@ app.use((req,res) => res.status(404).json({ error:`Route API introuvable: ${req.
 app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({ error:'Erreur serveur MadBet.' }); });
 // Always-on round driver: it advances both shared crash games even when no player is connected.
 // The service-role key stays on the backend and is never sent to the browser.
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const serviceRoleKey = process.env.SUPABASE_SECRET_KEY;
 const supabaseUrl = process.env.SUPABASE_URL;
 const gameSchedulerEnabled = Boolean(serviceRoleKey && supabaseUrl);
 let schedulerBusy = false;
@@ -59,7 +59,7 @@ if (gameSchedulerEnabled) {
   void advanceSharedRounds();
   console.log('[game-scheduler] AviaD + JetAv continuous rounds enabled');
 } else {
-  console.warn('[game-scheduler] disabled: configure SUPABASE_SERVICE_ROLE_KEY on the backend');
+  console.warn('[game-scheduler] disabled: configure SUPABASE_SECRET_KEY on the backend');
 }
 
 const port = Number(process.env.PORT || 4000);
