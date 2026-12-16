@@ -9,7 +9,7 @@ pkg.version = parts.join('.');
 fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
 for (const file of ['index.html', 'app/index.html']) {
   if (!fs.existsSync(file)) continue;
-  const html = fs.readFileSync(file, 'utf8').replace(/Version \d+\.\d+\.\d+/g, `Version ${pkg.version}`).replace(/app\.js\?v=[^"']+/g, `app.js?v=${pkg.version}`).replace(/styles\.css\?v=[^"']+/g, `styles.css?v=${pkg.version}`);
+  const html = fs.readFileSync(file, 'utf8').replace(/Version \d+\.\d+\.\d+/g, `Version ${pkg.version}`).replace(/(<meta name="klsbet-version" content=")[^"]+/g, `$1${pkg.version}`).replace(/((?:app|admin-enhancements)\.js\?v=)[^"']+/g, `$1${pkg.version}`).replace(/(styles\.css\?v=)[^"']+/g, `$1${pkg.version}`);
   fs.writeFileSync(file, html);
 }
 console.log(`KLSBET version updated to ${pkg.version}`);
