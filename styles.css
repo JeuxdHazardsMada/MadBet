@@ -2117,52 +2117,24 @@ body:has([data-view="auth"]:not([hidden])) #bottomNav{display:none!important;vis
   }
 }
 
-/* KLSBET premium game polish — additive, isolated to AviaD / JetAv / MinoS / KenoD. */
-.aviator-page .aviator-scene,
-.jetx-page .jetx-stage{
-  isolation:isolate;
-  border:1px solid rgba(232,190,87,.34)!important;
-  box-shadow:0 18px 48px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08),inset 0 0 42px rgba(255,198,74,.045)!important;
-}
-.aviator-page .aviator-multiplier,
-.jetx-page .jetx-multiplier{
-  font-variant-numeric:tabular-nums lining-nums;
-  font-feature-settings:"tnum" 1;
-  letter-spacing:-.045em;
-  text-wrap:nowrap;
-  transform:translateZ(0);
-  will-change:contents;
-}
-.aviator-page .aviator-scene:after,
-.jetx-page .jetx-stage:after{
-  content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.055);
-  border-radius:inherit;pointer-events:none;z-index:0;
-}
-.keno-page,.minos-page{overflow-x:clip;}
-.keno-header,.minos-header{min-width:0;gap:10px;}
-.keno-header>div,.minos-header>div{min-width:0;flex:1;}
-.keno-header h1,.minos-header h1{display:flex;align-items:center;min-width:0;max-width:100%;margin:0;line-height:1.1;}
-.keno-header .game-logo-title img,.minos-header .game-logo-title img{
-  display:block;width:auto;max-width:min(48vw,190px);height:clamp(27px,7vw,38px);object-fit:contain;object-position:left center;
-  filter:drop-shadow(0 4px 12px rgba(0,0,0,.32));
-}
-.keno-summary,.minos-panel,.keno-result,.keno-history,.minos-result{
-  min-width:0;box-shadow:0 12px 30px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035);
-}
-.keno-summary>* ,.minos-panel>*{min-width:0;}
-.keno-page :is(p,small,b,strong,span,code),
-.minos-page :is(p,small,b,strong,span,code){overflow-wrap:anywhere;word-break:normal;}
-.keno-history article,.minos-history article{min-width:0;overflow:hidden;}
-.keno-history article button,.minos-history article button{max-width:100%;white-space:normal;}
-.keno-grid button,.minos-cell{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;}
-.keno-grid button:active,.minos-cell:not(:disabled):active{transform:scale(.96);}
-@media(max-width:380px){
-  .keno-header>strong,.minos-header>strong{font-size:10px;white-space:nowrap;}
-  .keno-header .game-logo-title img,.minos-header .game-logo-title img{max-width:42vw;height:27px;}
-  .keno-summary{padding:10px;gap:8px;}
-  .keno-grid{grid-template-columns:repeat(8,minmax(0,1fr));}
-  .minos-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
-}
-@media(prefers-reduced-motion:reduce){
-  .keno-grid button,.minos-cell{transition:none!important;}
-}
+
+/* KLSBET 2.4.18 — AviaD + JetAv premium flight cockpit, no text collisions. */
+.aviator-page .aviator-canvas{overflow:hidden;border:1px solid rgba(77,255,174,.32)!important;border-radius:22px!important;background:linear-gradient(145deg,#071c19,#07111d 62%,#11182a)!important;box-shadow:0 18px 42px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.06)!important}
+.aviator-page .aviator-canvas-head{height:auto;min-height:38px;padding:8px 12px;gap:8px;flex-wrap:wrap;background:linear-gradient(100deg,#0c2b22,#0b1724)!important;color:#c5f8db!important;font-size:clamp(8px,2.2vw,10px);line-height:1.35}
+.aviator-page .aviator-scene{height:clamp(235px,58vw,330px)!important;min-height:235px!important;padding:48px 14px 42px!important;box-sizing:border-box;gap:7px;background:radial-gradient(ellipse at 50% 80%,rgba(24,224,126,.2),transparent 48%),radial-gradient(ellipse at 50% 0%,rgba(42,125,255,.15),transparent 50%),linear-gradient(155deg,#071a19,#07111e 58%,#0d1728)!important}
+.aviator-page .aviator-rays{opacity:.25}
+.aviator-page .aviator-plane{top:12%!important;left:16%!important;z-index:2;font-size:clamp(34px,9vw,58px)!important;filter:drop-shadow(0 0 16px rgba(58,255,170,.75));transition:left .18s linear,top .18s linear;will-change:left,top}
+.aviator-page .aviator-multiplier{z-index:4;margin:12px 0 0!important;font-size:clamp(48px,13vw,76px)!important;line-height:1.02!important;letter-spacing:-1.5px!important;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;text-shadow:0 0 18px rgba(50,255,161,.45),0 0 46px rgba(50,255,161,.2)!important}
+.aviator-page .aviator-scene p{z-index:4;max-width:min(90%,360px);margin:5px 0 0!important;padding:6px 12px;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:rgba(4,12,18,.62);color:#d6f5e6!important;font-size:clamp(9px,2.5vw,11px)!important;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.aviator-page .aviator-current-win{position:relative;z-index:4;max-width:92%;margin:0!important;padding:5px 10px;border-radius:10px;background:rgba(5,18,19,.72);color:#9cf5c4;font-size:clamp(9px,2.4vw,11px);line-height:1.35;text-align:center;font-variant-numeric:tabular-nums}
+.aviator-page .aviator-scene-footer{left:12px;bottom:11px;z-index:5;max-width:48%;font-size:8px;line-height:1.3;letter-spacing:.45px;white-space:normal}
+.aviator-page .aviator-scene-player-count{right:10px;bottom:8px;z-index:5;max-width:48%;padding:5px 8px;font-size:9px;line-height:1.25;white-space:normal}
+.jetx-page .jetx-stage{min-height:292px!important;padding:48px 14px 42px!important;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:1px solid rgba(255,203,81,.42)!important;border-radius:22px!important;background:radial-gradient(ellipse at 50% 78%,rgba(255,166,38,.22),transparent 48%),radial-gradient(ellipse at 50% 0%,rgba(45,145,255,.15),transparent 52%),linear-gradient(155deg,#101c30,#080f1d 60%,#211607)!important;box-shadow:0 18px 42px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.07)!important}
+.jetx-page .jetx-stage-top,.jetx-page .jetx-stage-bottom{left:12px;right:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;line-height:1.35;font-size:clamp(8px,2.2vw,10px);letter-spacing:.65px;z-index:4}
+.jetx-page .jetx-stage-top{top:12px}.jetx-page .jetx-stage-bottom{bottom:11px}
+.jetx-page .jetx-flight-scene{height:68px!important;min-height:68px!important;margin:0!important;flex:0 0 68px;overflow:hidden}
+.jetx-page .jetx-flight-scene .jetx-brand{display:block!important;font-size:clamp(28px,8vw,42px)!important;line-height:1.1;letter-spacing:clamp(2px,1vw,4px);white-space:nowrap;text-shadow:0 0 16px rgba(62,210,255,.55),0 0 34px rgba(255,174,47,.24)!important}
+.jetx-page .jetx-multiplier{position:relative;z-index:4;margin:0!important;font-size:clamp(48px,13vw,72px)!important;line-height:1.02!important;letter-spacing:-1.5px!important;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.jetx-page .jetx-status{position:relative;z-index:4;max-width:92%;padding:6px 12px;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:rgba(4,10,18,.65);font-size:clamp(9px,2.5vw,11px)!important;line-height:1.35;letter-spacing:1.2px;text-align:center;overflow-wrap:anywhere}
+@media(max-width:380px){.aviator-page .aviator-scene{height:245px!important;padding-left:8px!important;padding-right:8px!important}.aviator-page .aviator-scene-footer{max-width:44%;font-size:7px}.aviator-page .aviator-scene-player-count{max-width:52%;font-size:8px}.jetx-page .jetx-stage{min-height:278px!important;padding-left:8px!important;padding-right:8px!important}.jetx-page .jetx-stage-top,.jetx-page .jetx-stage-bottom{left:8px;right:8px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.aviator-page .aviator-plane,.jetx-page .jetx-brand,.jetx-page .jetx-trail,.jetx-page .jetx-orb{animation:none!important;transition:none!important}}

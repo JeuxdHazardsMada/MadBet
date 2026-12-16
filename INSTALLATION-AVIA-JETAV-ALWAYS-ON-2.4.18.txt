@@ -1,0 +1,19 @@
+KLSBET / MadBet — AviaD + JetAv — Version 2.4.18
+
+Fichiers modifiés :
+- app.js : horloge AviaD synchronisée avec l'heure serveur.
+- styles.css : cockpit premium responsive, zones séparées, textes non superposés.
+- src/server.js : scheduler backend qui appelle les RPC des deux jeux chaque seconde, même sans joueur connecté.
+- .env.example : variable backend SUPABASE_SERVICE_ROLE_KEY.
+- scripts/bump-version.js : met à jour package.json, les meta versions, les versions visibles et les cache-busters.
+- index.html et app/index.html : version 2.4.18.
+- supabase/migrations/20261216_klsbet_always_on_crash_rounds.sql : autorise uniquement le rôle service_role à appeler les deux RPC d'état.
+
+INSTALLATION OBLIGATOIRE
+1. Exécuter le SQL supabase/migrations/20261216_klsbet_always_on_crash_rounds.sql dans Supabase SQL Editor.
+2. Dans les variables d'environnement du serveur Render, ajouter SUPABASE_SERVICE_ROLE_KEY avec la clé service_role secrète du projet Supabase. Ne jamais mettre cette clé dans Cloudflare, index.html ou app.js. Conserver SUPABASE_URL et SUPABASE_PUBLISHABLE_KEY.
+3. Déployer les fichiers modifiés sur Render et Cloudflare Pages/Workers selon leur emplacement.
+4. Vérifier GET /api/health : gameScheduler doit être true. Les logs Render doivent afficher « AviaD + JetAv continuous rounds enabled ».
+5. Utiliser un service Render Always On (pas une instance Free qui s'endort) pour garantir la continuité lorsque personne ne visite le site.
+
+Les tours restent générés et réglés côté Supabase. Le scheduler ne simule pas de joueurs et ne fabrique pas d'historique passé. La prochaine version se monte avec : npm run version:bump ; lancer cette commande pour chaque nouvelle livraison.
