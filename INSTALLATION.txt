@@ -1,24 +1,19 @@
-KLSBET — Correctif RPC Admin complémentaires
+KLSBET — Correctif erreur API 404 — Version 2.4.19
 
-Fichier : 20261215_klsbet_admin_enhancements_rpc.sql
+Cause corrigée:
+Le frontend appelait par défaut https://<domaine-cloudflare>/api, alors que l'API est hébergée sur Render.
 
-1. Ouvrir Supabase > SQL Editor.
-2. Faire une sauvegarde du projet/base avant migration.
-3. Exécuter le fichier SQL en entier.
-4. Vérifier que les 5 RPC suivantes existent :
-   - klsbet_admin_users_page
-   - klsbet_admin_finance_summary
-   - klsbet_admin_finance_report
-   - klsbet_admin_user_detail
-   - klsbet_admin_game_report
+Fichiers à remplacer:
+- index.html (racine du frontend Cloudflare)
+- app/index.html
+- package.json (version backend 2.4.19)
 
-Le script est additif. Il n'altère pas les tables, les soldes, les demandes de caisse,
-les profils, ni les RPC Admin déjà existantes.
+La configuration frontend pointe maintenant vers:
+https://madbet-1.onrender.com/api
 
-IMPORTANT : klsbet_admin_game_report renvoie volontairement une erreur explicite
-jusqu'à ce que les tables de paris réels Aviator GM et JetX soient identifiées.
-Les statistiques ne sont pas inventées. Les données de demo_bets ne sont pas
-présentées comme des paris réels.
+Déploiement:
+1. Remplacer les deux fichiers HTML dans le projet frontend puis redéployer sur Cloudflare.
+2. Mettre à jour package.json dans le projet backend si le dépôt Render est également mis à jour.
+3. Vider le cache navigateur / recharger l'application.
 
-Les signatures et colonnes utilisées sont basées sur les résultats de schéma
-transmis. Exécuter d'abord en environnement de test si possible.
+Ne pas modifier Auth, Supabase, portefeuille, dépôt ou retrait.
