@@ -1,0 +1,35 @@
+MADBET MG — PHASE 3 : REFONTE VISUELLE DES 4 JEUX
+
+Fichiers inclus (uniquement fichiers modifiés) :
+- index.html
+- app.js
+- styles.css
+- app/index.html
+- app/app.js
+- app/styles.css
+
+Installation :
+1. Extraire le ZIP à la racine du dépôt MadBet en conservant les chemins.
+2. Vérifier le diff Git avant commit.
+3. Commit et déployer le frontend habituel.
+4. Aucun SQL ni changement de variable d'environnement n'est requis pour cette phase.
+
+Modifications :
+- SpliX : portail énergétique violet/magenta à anneaux animés et énergie lumineuse.
+- OriZ : planète avec reliefs, anneaux orbitaux et satellites animés, palette or/violet.
+- ProteX : halo de lancement, fumée multicouche, fusée et flamme de propulsion.
+- SkyMe : couches de nuages, horizon atmosphérique et avion en montée.
+- Les animations de scène réagissent à l'état de manche (betting/running/crashed) fourni par le serveur.
+- Respect de prefers-reduced-motion et optimisation CSS sans Three.js obligatoire.
+- Aucun appel RPC financier, portefeuille, authentification ou scheduler modifié.
+
+Vérifications effectuées localement :
+- node --check app.js : OK
+- node --check app/app.js : OK
+- Présence des quatre scènes et animations : OK
+- Vérification de synchronisation des copies CSS : à confirmer au déploiement
+
+Limites :
+- Il s'agit d'une refonte visuelle/animation. Les scènes restent CSS 2.5D et non des modèles WebGL/Three.js.
+- Aucun test navigateur Android réel, multi-utilisateur, Supabase Realtime ou transaction n'a été exécuté ici.
+- Les statistiques collectives, règles de jeu et résultats backend ne sont pas remplacés ni simulés par ce patch.
