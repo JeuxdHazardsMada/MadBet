@@ -1153,14 +1153,13 @@ const aviatorCashGame = (() => {
   function applyState(data){
     if(!data)return;
     const previousPhase=phase;
+    if(data.serverTime)serverOffsetMs=new Date(data.serverTime).getTime()-Date.now();
     const changed=lastRoundId!==data.round_id;
     if(changed){lastRoundId=data.round_id;resetPlane();}
     round=data;bets={one:null,two:null};(data.bets||[]).forEach(b=>{bets[b.slot]=b;});
-    const now=Date.now()+serverOffsetMs,starts=new Date(data.starts_at||data.current?.startAt).getTime();
-    const serverCrashAt=Number(data.current?.crashAt??data.crash_at??0);
-    const calculatedCrashAtMs=serverCrashAt>1&&Number.isFinite(starts)?starts+(Math.log(serverCrashAt)/0.115)*1000:Infinity;
-    if(data.status==='crashed'||now>=calculatedCrashAtMs){
-      phase='CRASHED';currentMultiplier=Number(data.crash_at||serverCrashAt||1);
+    const now=Date.now()+serverOffsetMs,starts=new Date(data.starts_at).getTime();
+    if(data.status==='crashed'){
+      phase='CRASHED';currentMultiplier=Number(data.crash_at||1);
       if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
       if(el('liveStatus'))el('liveStatus').textContent='CRASH';
       setMessage((data.bets||[]).some(b=>b.status==='lost')?'PERDU — votre mise est perdue. Attendez le prochain tour.':'Tour terminé. Le prochain tour va commencer automatiquement.');
@@ -1183,8 +1182,7 @@ const aviatorCashGame = (() => {
         resetPlane();
       }
     }else{
-      phase='FLYING';currentMultiplier=Math.exp(Math.max(0,(now-starts)/1000)*0.115);
-      if(serverCrashAt>0)currentMultiplier=Math.min(currentMultiplier,serverCrashAt);
+      phase='FLYING';currentMultiplier=Math.exp(((now-starts)/1000)*0.115);
       if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
       if(el('liveStatus'))el('liveStatus').textContent='EN VOL';
       setMessage('Le tour continue. Vous pouvez encaisser vos mises actives.');setPlane(currentMultiplier);
@@ -1329,7 +1327,7 @@ const aviatorCashGame = (() => {
   });
   async function refreshState(){
     if(busy||!currentUser?.id||!sb)return;busy=true;
-    try{const requestStartedAt=Date.now();const data=await api('/aviator/state');const responseReceivedAt=Date.now();if(data?.serverTime)serverOffsetMs=new Date(data.serverTime).getTime()-((requestStartedAt+responseReceivedAt)/2);const previousRoundId=lastActivityRoundId;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){await loadAviatorHistory();cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
+    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){await loadAviatorHistory();cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
     catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
     finally{busy=false;}
   }
@@ -1371,7 +1369,7 @@ const aviatorCashGame = (() => {
   document.querySelectorAll('[data-demo-bet]').forEach(btn=>btn.addEventListener('click',()=>placeBet(btn.dataset.demoBet)));
   document.querySelectorAll('[data-demo-cashout]').forEach(btn=>btn.addEventListener('click',()=>cashout(btn.dataset.demoCashout)));
   ['demoStakeOne','demoStakeTwo'].forEach(id=>el(id)?.addEventListener('input',updateCards));
-  function start(){if(pollTimer){KLSBET_AUDIO.play('aviator',phase);return;}KLSBET_AUDIO.unlock();updateWallet();loadAviatorHistory();refreshState();pollTimer=setInterval(refreshState,700);tickTimer=setInterval(()=>{if(phase==='WAITING'&&round){const remaining=Math.max(0,Math.ceil((new Date(round.starts_at).getTime()-(Date.now()+serverOffsetMs))/1000));if(remaining!==lastCountdownSecond){lastCountdownSecond=remaining;KLSBET_AUDIO.countdown('aviator',remaining);}setMessage(remaining>0?`DÉCOLLAGE DANS ${remaining}`:'GO MG');}else if(phase==='FLYING'&&round){lastCountdownSecond=null;const serverNow=Date.now()+serverOffsetMs,starts=new Date(round.starts_at||round.current?.startAt).getTime(),crashAt=Number(round.current?.crashAt??round.crash_at??0),elapsed=(serverNow-starts)/1000;currentMultiplier=Math.exp(Math.max(0,elapsed)*0.115);if(crashAt>0)currentMultiplier=Math.min(currentMultiplier,crashAt);const crashAtMs=crashAt>1?starts+(Math.log(crashAt)/0.115)*1000:Infinity;if(serverNow>=crashAtMs){phase='CRASHED';currentMultiplier=crashAt;if(el('liveStatus'))el('liveStatus').textContent='CRASH';setMessage('TOUR TERMINÉ · Résultat confirmé par le serveur.');}if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;setPlane(currentMultiplier);updateCards();
+  function start(){if(pollTimer){KLSBET_AUDIO.play('aviator',phase);return;}KLSBET_AUDIO.unlock();updateWallet();loadAviatorHistory();refreshState();pollTimer=setInterval(refreshState,700);tickTimer=setInterval(()=>{if(phase==='WAITING'&&round){const remaining=Math.max(0,Math.ceil((new Date(round.starts_at).getTime()-(Date.now()+serverOffsetMs))/1000));if(remaining!==lastCountdownSecond){lastCountdownSecond=remaining;KLSBET_AUDIO.countdown('aviator',remaining);}setMessage(remaining>0?`DÉCOLLAGE DANS ${remaining}`:'GO MG');}else if(phase==='FLYING'&&round){lastCountdownSecond=null;const elapsed=(Date.now()+serverOffsetMs-new Date(round.starts_at).getTime())/1000;currentMultiplier=Math.exp(Math.max(0,elapsed)*0.115);if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;setPlane(currentMultiplier);updateCards();
       ['one','two'].forEach(key=>{
         const target=Number(document.querySelector(`[data-auto-cashout="${key}"]`)?.value||0);
         const bet=bets[key];
@@ -1674,25 +1672,37 @@ async function startJetX(){
 async function refreshJetX(){
  const refreshSeq=++jetxRefreshSeq;
  try{
-  const requestStartedAt=Date.now();
   const incoming=await jetxRequest('live');
-  const responseReceivedAt=Date.now();
   if(refreshSeq!==jetxRefreshSeq)return; // ignore a late network response
-  const c=incoming.current,status=String(c.status||'').toUpperCase(),mult=Number(c.multiplier||1),roundNo=Number(c.no||0);
+  // Accepte les deux formes RPC possibles : {current:{...}} ou l'objet live direct.
+  const c=(incoming&&incoming.current&&typeof incoming.current==='object')?incoming.current:(incoming||{});
+  const rawStatus=c.status??incoming?.status??'';
+  const status=String(rawStatus).toUpperCase();
+  if(!['WAITING','FLYING','CRASHED'].includes(status))throw new Error('État JetX invalide reçu du serveur.');
+  const mult=Number(c.multiplier??incoming?.multiplier??1);
+  const roundNo=Number(c.no??c.roundNo??c.round_no??incoming?.round_no??0);
+  const startAtRaw=c.startAt??c.start_at??incoming?.starts_at??incoming?.startAt??null;
+  const startAtMs=startAtRaw?new Date(startAtRaw).getTime():NaN;
+  const roundId=String(c.id??c.round_id??incoming?.round_id??(roundNo||'')??(Number.isFinite(startAtMs)?startAtMs:''));
   if(roundNo&&roundNo<jetxLastRoundNo)return;
   if(roundNo>jetxLastRoundNo)jetxLastRoundNo=roundNo;
-  const roundId=String(c.id||c.no||''),sameRound=jetxSnapshot&&jetxSnapshot.roundId===roundId;
+  const sameRound=!!roundId&&!!jetxSnapshot&&jetxSnapshot.roundId===roundId;
   const rank={WAITING:0,FLYING:1,CRASHED:2};
   if(sameRound&&(rank[status]??0)<(rank[jetxSnapshot.status]??0))return;
   jetxLive=incoming;
-  jetxServerOffsetMs=new Date(jetxLive.serverTime).getTime()-((requestStartedAt+responseReceivedAt)/2);
-  jetxSnapshot={roundId,status,baseMultiplier:mult,elapsedMs:Number(c.elapsedMs||0),receivedAt:performance.now(),crashAt:Number(c.crashAt||0),startAtMs:new Date(c.startAt).getTime()};
+  const serverTimeRaw=incoming?.serverTime??incoming?.server_time;
+  const serverNowMs=serverTimeRaw?new Date(serverTimeRaw).getTime():Date.now();
+  if(Number.isFinite(serverNowMs))jetxServerOffsetMs=serverNowMs-Date.now();
+  let elapsedMs=Number(c.elapsedMs??c.elapsed_ms??incoming?.elapsedMs??incoming?.elapsed_ms??0);
+  if(status==='FLYING'&&(!Number.isFinite(elapsedMs)||elapsedMs<=0)&&Number.isFinite(startAtMs))elapsedMs=Math.max(0,serverNowMs-startAtMs);
+  const crashAt=Number(c.crashAt??c.crash_at??incoming?.crash_at??0);
+  jetxSnapshot={roundId:roundId||String(startAtRaw||'jetx-current'),status,baseMultiplier:mult,elapsedMs:Math.max(0,elapsedMs),receivedAt:performance.now(),crashAt:Number.isFinite(crashAt)?crashAt:0,startAtMs:Number.isFinite(startAtMs)?startAtMs:serverNowMs-Math.max(0,elapsedMs)};
   if(jetxSoundPhase!==status){jetxSoundPhase=status;KLSBET_AUDIO.play('jetx',status);}
   paintJetXMultiplier();
   $('#jetxMultiplier').className='jetx-multiplier '+(status==='CRASHED'?'crashed':'');
-  const waitMs=Math.max(0,new Date(c.startAt).getTime()-new Date(jetxLive.serverTime).getTime());
+  const waitMs=Math.max(0,jetxSnapshot.startAtMs-serverNowMs),previous=(incoming?.history||[])[0];
   if(status==='WAITING'){
-    const remaining=Math.max(0,waitMs/1000),previous=(incoming.history||[])[0];
+    const remaining=waitMs/1000;
     if(remaining>5.02&&previous){
       jetxSnapshot.holdCrashAt=Number(previous.crashAt||1);
       $('#jetxStatus').textContent=`TOUR TERMINÉ · ${jetxSnapshot.holdCrashAt.toFixed(2)}x`;
@@ -1701,18 +1711,18 @@ async function refreshJetX(){
       jetxSnapshot.holdCrashAt=0;const countdown=Math.max(0,Math.ceil(remaining));$('#jetxStatus').textContent=countdown>0?`DÉPART DANS ${countdown}s`:'GO JETX';
       if(countdown!==jetxLastCountdownSecond){jetxLastCountdownSecond=countdown;KLSBET_AUDIO.countdown('jetx',countdown);}
     }
-  }else{jetxLastCountdownSecond=null;$('#jetxStatus').textContent=status==='FLYING'?'JETX EN VOL':'TERMINÉ · '+Number(c.crashAt).toFixed(2)+'x';}
+  }else{jetxLastCountdownSecond=null;$('#jetxStatus').textContent=status==='FLYING'?'JETX EN VOL':'TERMINÉ · '+Number(jetxSnapshot.crashAt||mult).toFixed(2)+'x';}
   $('#jetxStage')?.classList.toggle('is-flying',status==='FLYING');
   $('#jetxStage')?.classList.toggle('is-waiting',status==='WAITING');
   $('#jetxStage')?.classList.toggle('is-crashed',status==='CRASHED');
-  $('#jetxClock').textContent=new Date(jetxLive.serverTime).toLocaleTimeString('fr-FR',{hour12:false});
-  $('#jetxRoundTime').textContent=status==='FLYING'?`${Math.floor(c.elapsedMs/1000)} s`:status==='WAITING'?`${Math.ceil(waitMs/1000)}s`:'—';
-  const jetxRoundKey=jetxSnapshot?.roundId||c.no||c.id||'current';
+  if($('#jetxClock'))$('#jetxClock').textContent=new Date(serverNowMs).toLocaleTimeString('fr-FR',{hour12:false});
+  if($('#jetxRoundTime'))$('#jetxRoundTime').textContent=status==='FLYING'?`${Math.floor(jetxSnapshot.elapsedMs/1000)} s`:status==='WAITING'?`${Math.ceil(waitMs/1000)}s`:'—';
+  const jetxRoundKey=jetxSnapshot.roundId||roundNo||'current';
   if(jetxOwnPayoutRound!==jetxRoundKey){jetxOwnPayoutRound=jetxRoundKey;jetxOwnRoundPayout=0;}
-  if($('#jetxPlayers'))$('#jetxPlayers').textContent=klsbetSimulatedPlayerCount('jetx',jetxLive?.current?.id||jetxLive?.current?.no||jetxLive?.round_no||'current',jetxLive?.current?.status||jetxLive?.status);$('#jetxPlayers').title='Compteur de joueurs simulé';$('#jetxPlayers').setAttribute('aria-label','Compteur de joueurs simulé');
+  if($('#jetxPlayers')){$('#jetxPlayers').textContent=klsbetSimulatedPlayerCount('jetx',c.id||roundNo||incoming?.round_no||'current',c.status||incoming?.status);$('#jetxPlayers').title='Compteur de joueurs simulé';$('#jetxPlayers').setAttribute('aria-label','Compteur de joueurs simulé');}
   klsbetAnimateMoney($('#jetxTotal'),jetxOwnRoundPayout);
-  renderJetXHistory(jetxLive.history||[]);
-  if(jetxMyBet&&Number(c.no)!==Number(jetxMyBet.round)){jetxMyBet=null;await restoreJetXBet();}
+  renderJetXHistory(incoming?.history||[]);
+  if(jetxMyBet&&roundNo&&Number(jetxMyBet.round)!==roundNo){jetxMyBet=null;await restoreJetXBet();}
   if(jetxMyBet&&status==='CRASHED'){jetxMyBet=null;$('#jetxBetFeedback').textContent='PERDU — votre mise est perdue. Attendez le prochain tour.';$('#jetxStatus').textContent='PERDU · ATTENDEZ LE PROCHAIN TOUR';showNotice('PERDU — votre mise a été réglée. Attendez le prochain tour.','error');await refreshJetXBalance();}
   if(jetxMyBet&&$('#jetxAutoCash')?.checked&&status==='FLYING'&&mult>=Number($('#jetxAutoCashAt')?.value||0))await cashoutJetX(Number($('#jetxAutoCashAt').value));
   const stake=Number($('#jetxStake')?.value||0);
@@ -1723,21 +1733,25 @@ async function refreshJetX(){
   if($('#jetxAutoBet')?.checked&&status==='WAITING'&&!jetxMyBet&&!window.jetxAutoPlaced){window.jetxAutoPlaced=true;await placeJetXBet();}
   if(status!=='WAITING')window.jetxAutoPlaced=false;
   if(Date.now()-jetxLastBetsRefresh>3500){jetxLastBetsRefresh=Date.now();await refreshJetXBets();}
- }catch(e){$('#jetxStatus').textContent=e.message==='Failed to fetch'?'RECONNEXION…':e.message;$('#jetxBetFeedback').textContent=e.message;}
+ }catch(e){if($('#jetxStatus'))$('#jetxStatus').textContent=e.message==='Failed to fetch'?'RECONNEXION…':e.message;if($('#jetxBetFeedback'))$('#jetxBetFeedback').textContent=e.message;console.warn('JetX live:',e);}
 }
 function paintJetXMultiplier(){
  if(!jetxSnapshot||!$('#jetxMultiplier'))return;
  const s=jetxSnapshot;
  let waitingRemaining=0;
- if(s.status==='WAITING'){waitingRemaining=Math.max(0,(Number(s.startAtMs||0)-(Date.now()+jetxServerOffsetMs))/1000);if(waitingRemaining<=5.02){const remaining=Math.max(0,Math.ceil(waitingRemaining));if(remaining!==jetxLastCountdownSecond){jetxLastCountdownSecond=remaining;KLSBET_AUDIO.countdown('jetx',remaining);}if($('#jetxStatus'))$('#jetxStatus').textContent=remaining>0?`DÉPART DANS ${remaining}s`:'GO JETX';}}
+ if(s.status==='WAITING'){
+   waitingRemaining=Math.max(0,(Number(s.startAtMs||0)-(Date.now()+jetxServerOffsetMs))/1000);
+   if(waitingRemaining<=5.02){const remaining=Math.max(0,Math.ceil(waitingRemaining));if(remaining!==jetxLastCountdownSecond){jetxLastCountdownSecond=remaining;KLSBET_AUDIO.countdown('jetx',remaining);}if($('#jetxStatus'))$('#jetxStatus').textContent=remaining>0?`DÉPART DANS ${remaining}s`:'GO JETX';}
+ }
  let value=1;
  if(s.status==='WAITING'&&waitingRemaining>5.02&&Number(s.holdCrashAt)>0){
    value=Number(s.holdCrashAt);
  }else if(s.status==='FLYING'){
-   // Rebuild from the server's elapsedMs, not the rounded multiplier; this
-   // prevents rounding drift between polls while keeping the server rate.
-   const elapsedMs=Math.max(0,Number(s.elapsedMs||0)+(performance.now()-s.receivedAt));
-   value=Math.exp((elapsedMs/1000)*0.06);
+   // Repart de l'elapsed serveur, puis avance avec l'horloge monotone du navigateur.
+   // Cela évite de rester à 1.00x si le multiplicateur arrondi reçu vaut encore 1.00.
+   const deltaSeconds=Math.max(0,(performance.now()-s.receivedAt)/1000);
+   const elapsedSeconds=Math.max(0,Number(s.elapsedMs||0)/1000)+deltaSeconds;
+   value=Math.exp(elapsedSeconds*0.06);
    if(s.crashAt>0)value=Math.min(value,s.crashAt);
  }else if(s.status==='CRASHED'){
    value=Number(s.crashAt||s.baseMultiplier||1);

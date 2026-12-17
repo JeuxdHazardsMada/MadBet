@@ -1,0 +1,22 @@
+MadBet v2.4.27 — Correctif JetX tours bloqués à 1.00x
+
+Fichiers à remplacer à la racine du projet :
+- app.js
+- index.html
+- package.json
+
+Correctifs :
+- lecture du statut et des champs du tour depuis current ou depuis la réponse live directe ;
+- compatibilité des noms de champs no/round_no, startAt/start_at, elapsedMs/elapsed_ms ;
+- animation du coefficient calculée à partir du temps écoulé serveur, puis progression avec une horloge monotone ;
+- le coefficient ne dépasse jamais crashAt fourni par le serveur ;
+- protection contre les réponses réseau tardives et les transitions de tour incohérentes.
+
+Déploiement :
+1. Remplacer les trois fichiers à la racine par ceux du patch.
+2. Redéployer le frontend sur Cloudflare.
+3. Aucun changement SQL Supabase ni changement de route backend n'est requis pour ce correctif.
+
+Version : 2.4.27
+Validation effectuée : node --check app.js
+À vérifier après déploiement : observer plusieurs tours JetX successifs, confirmer que le coefficient progresse après le compte à rebours et que le résultat final correspond à l'historique.
