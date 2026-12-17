@@ -1,5 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
-const API = window.KLSBET_API_URL || `${location.origin}/api`;
+const API = window.MadBet_API_URL || window.KLSBET_API_URL || `${location.origin}/api`;
 const sb = window.supabase?.createClient ? window.supabase.createClient(window.KLSBET_SUPABASE_URL, window.KLSBET_SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'klsbet-auth-session'}}) : null;
 let token = localStorage.getItem('klsbet_token') || null;
 let refreshToken = localStorage.getItem('klsbet_refresh_token') || null;
