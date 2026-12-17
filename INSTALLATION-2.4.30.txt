@@ -1,0 +1,31 @@
+MadBet v2.4.30 — Tours partagés (4 nouveaux jeux)
+
+CONTENU
+- index.html / app/index.html
+- app.js / app/app.js
+- styles.css / app/styles.css
+- 20261217_madbet_v30_shared_rounds.sql
+
+ORDRE D'INSTALLATION
+1. Sauvegarder les fichiers frontend actuels.
+2. Dans Supabase SQL Editor, exécuter une seule fois le fichier
+   20261217_madbet_v30_shared_rounds.sql.
+3. Remplacer uniquement les six fichiers frontend correspondants dans le projet.
+4. Vérifier que les deux copies (racine et dossier app/) sont synchronisées.
+5. Déployer le frontend sur Cloudflare Pages/Workers.
+
+FONCTIONNEMENT
+- Un seul tour serveur actif par jeu (SkyMe MG, OriZ MG, ProteX, SpliX MG).
+- Tous les joueurs d'un même jeu reçoivent le même numéro de tour, phase et coefficient.
+- 8 secondes d'ouverture des paris, puis lancement synchronisé.
+- Deux emplacements de mise indépendants par joueur et par tour.
+- Encaissement indépendant de chaque mise; le serveur calcule le coefficient et le paiement.
+- Historique personnel des mises et 30 derniers coefficients publics du jeu.
+- Hash du seed avant le tour; seed révélé après clôture.
+
+IMPORTANT
+- Migration additive: ne modifie pas Auth, dépôts/retraits, wallet schema, JetAv ni AviaD.
+- Les anciennes tables/fonctions madbet_v29_* ne sont pas supprimées.
+- Le moteur v2.4.30 utilise un coefficient crash déterminé côté serveur. Le taux d'évolution est propre à chaque jeu; le tour est partagé à l'intérieur du jeu.
+- Les RPCs doivent être testés sur un environnement de préproduction avant tout usage avec de l'argent réel. Vérifier les soldes, doubles clics, reconnexion, cashout au moment de rupture, et affichage sur deux comptes simultanés.
+- Les clients pilotent la synchronisation par polling RPC (500 ms) pendant qu'un jeu est ouvert. Lorsqu'aucun client n'est connecté, le prochain changement de phase est appliqué au prochain appel d'état.

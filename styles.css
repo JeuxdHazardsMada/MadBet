@@ -2139,7 +2139,7 @@ body:has([data-view="auth"]:not([hidden])) #bottomNav{display:none!important;vis
 @media(max-width:380px){.aviator-page .aviator-scene{height:245px!important;padding-left:8px!important;padding-right:8px!important}.aviator-page .aviator-scene-footer{max-width:44%;font-size:7px}.aviator-page .aviator-scene-player-count{max-width:52%;font-size:8px}.jetx-page .jetx-stage{min-height:278px!important;padding-left:8px!important;padding-right:8px!important}.jetx-page .jetx-stage-top,.jetx-page .jetx-stage-bottom{left:8px;right:8px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.aviator-page .aviator-plane,.jetx-page .jetx-brand,.jetx-page .jetx-trail,.jetx-page .jetx-orb{animation:none!important;transition:none!important}}
 
-/* MadBet v2.4.29 — dedicated premium interfaces for four distinct games */
+/* MadBet v2.4.30 — dedicated premium interfaces for four distinct games */
 .v29-game-page{min-height:100vh;padding:14px 14px 34px;background:radial-gradient(ellipse at 50% 0%,rgba(74,170,255,.13),transparent 45%),#080d14;color:#f5f8ff}
 .v29-game-header{max-width:760px;margin:0 auto 16px;display:flex;align-items:center;gap:12px;padding:10px 12px;background:#111c2a;border:1px solid #26384d;border-radius:15px}
 .v29-game-header>button{width:38px;height:38px;border:1px solid #344b65;border-radius:11px;background:#17283b;color:#fff;font-size:27px}
@@ -2154,7 +2154,7 @@ body:has([data-view="auth"]:not([hidden])) #bottomNav{display:none!important;vis
 @keyframes v29orbit{to{transform:rotate(360deg)}}@keyframes v29float{50%{transform:translateY(-8px) scale(1.04)}}
 @media(max-width:480px){.v29-stage{min-height:245px}.v29-controls{grid-template-columns:1fr}.v29-controls>button{width:100%}.v29-actions button{flex:1 1 28%}.v29-actions .v29-cashout{margin-left:0;flex-basis:100%}.v29-history-row{grid-template-columns:1fr auto}.v29-history-row button{grid-column:2;grid-row:1 / span 2}}
 
-/* MadBet 2.4.29 · Distinct premium game worlds */
+/* MadBet 2.4.30 · Distinct premium game worlds */
 .v29-stage{min-height:390px;isolation:isolate;background:#070d18;border-color:#263b58}
 .v29-scene{position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease}
 .v29-stage[data-game="skyme"] .v29-scene-skyme,.v29-stage[data-game="oriz"] .v29-scene-oriz,.v29-stage[data-game="protex"] .v29-scene-protex,.v29-stage[data-game="splix"] .v29-scene-splix{opacity:1}
@@ -2195,3 +2195,17 @@ body:has([data-view="auth"]:not([hidden])) #bottomNav{display:none!important;vis
 .v29-actions .splix-choice-grid{grid-template-columns:1fr 1fr}.v29-actions .splix-choice-grid button{min-height:75px;background:#123c39;border-color:#3dbca5}.v29-actions .splix-choice-grid .splix-right{background:#153248;border-color:#4b9fc1}
 @keyframes skyDrift{from{transform:translateX(0)}to{transform:translateX(150vw)}}@keyframes skyAircraft{0%,100%{transform:translate(0,0) rotate(-13deg)}50%{transform:translate(24px,-17px) rotate(-9deg)}}@keyframes orizSpin{to{rotate:360deg}}@keyframes orizPulse{50%{transform:translate(-50%,-50%) scale(1.12);filter:brightness(1.4)}}@keyframes protexHover{50%{transform:translate(-50%,-9px)}}@keyframes protexFlame{to{transform:scaleY(1.35);opacity:.65}}
 @media(max-width:540px){.v29-stage{min-height:370px}.v29-controls{grid-template-columns:1fr 1fr}.v29-controls>label{grid-column:1/-1}.v29-stake-presets{grid-column:1/-1}.v29-controls>button{grid-column:1/-1}.v29-actions{grid-template-columns:1fr}.oriz-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.v29-actions .oriz-choice{padding:8px 4px}.v29-actions .oriz-choice span{font-size:9px}.v29-actions .oriz-choice small{font-size:8px}}
+
+/* MadBet v2.4.30 — shared multiplayer round controls */
+.v30-round-strip{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:12px 14px;margin:12px 0;border:1px solid rgba(120,150,255,.28);border-radius:14px;background:linear-gradient(110deg,rgba(19,27,48,.96),rgba(31,23,57,.92));color:#f4f6ff}
+.v30-round-strip strong{font-size:13px;letter-spacing:.08em}.v30-round-strip span{font-size:11px;color:#b8c5ff}.v30-round-strip>b{font-size:18px;color:#8fffd2}.v30-round-strip small{grid-column:1/-1;color:#8997b7;font-size:9px;letter-spacing:.08em}
+.v30-bet-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.v30-bet-slot{min-width:0;padding:12px;border:1px solid rgba(135,151,201,.24);border-radius:14px;background:linear-gradient(155deg,rgba(27,34,57,.98),rgba(14,19,34,.98));color:#f7f8ff}
+.v30-bet-slot header,.v30-live-panel header{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}.v30-bet-slot header b{font-size:12px}.v30-bet-slot header small{font-size:9px;color:#9ba8c9}
+.v30-bet-slot label{display:block;font-size:9px;color:#9ba8c9;margin-bottom:5px}.v30-bet-slot input{width:100%;box-sizing:border-box;border:1px solid #414b70;border-radius:9px;background:#10172a;color:white;padding:10px;font-weight:700}
+.v30-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}.v30-presets button{padding:6px 2px;border:1px solid #414b70;border-radius:7px;background:#202a45;color:#dce5ff;font-size:10px}
+.v30-place,.v30-cashout{width:100%;min-height:38px;border:0;border-radius:9px;background:linear-gradient(110deg,#37d9ae,#72e7bf);color:#06251d;font-weight:900;font-size:10px}.v30-cashout{background:linear-gradient(110deg,#ffcf5a,#ff9f43);color:#2d1a00}.v30-place:disabled,.v30-cashout:disabled{opacity:.4;filter:grayscale(1)}
+.v30-bet-amount{display:block;font-size:17px;margin:12px 0}.v30-bet-slot p{min-height:30px;color:#aab5d1;font-size:10px}.v30-bet-slot.is-done{opacity:.72}.v30-live-panel{margin:14px 0;padding:12px;border:1px solid rgba(135,151,201,.2);border-radius:14px;background:rgba(13,19,34,.9);color:#eef2ff}.v30-live-panel header b{font-size:11px}.v30-live-panel header small{font-size:9px;color:#9ba8c9}.v30-live-row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 2px;border-bottom:1px solid rgba(135,151,201,.12);font-size:10px}.v30-live-row b{color:#8fffd2}.v30-live-row small{grid-column:1/-1;color:#8795b4}.v30-empty{font-size:10px;color:#8795b4;text-align:center;padding:12px}
+@media(max-width:380px){.v30-bet-grid{gap:6px}.v30-bet-slot{padding:8px}.v30-round-strip{grid-template-columns:1fr auto}.v30-round-strip small{grid-column:1/-1}}
+
+.v30-round-history{margin:10px 0;padding:10px;border-radius:12px;background:rgba(12,18,32,.78);border:1px solid rgba(135,151,201,.18)}.v30-round-history>b{display:block;font-size:9px;letter-spacing:.1em;color:#9caacc;margin-bottom:8px}.v30-round-history>div{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px}.v30-coef-chip{flex:0 0 auto;padding:5px 8px;border-radius:7px;background:#23304b;color:#d8e4ff;font-size:10px;font-weight:800}.v30-coef-chip.hot{background:#46321f;color:#ffd27a}
