@@ -413,7 +413,7 @@ $('#authForm').addEventListener('submit', async event => {
   }
 });
 
-// Catalogue unique des crash games : JetAv, AviaD et les quatre jeux MadBet sont actifs.
+// Catalogue des crash games MadBet : les quatre moteurs partagés sont accessibles.
 const crashCatalogue = [
   {name:'JetX',provider:'SmartSoft',art:'jetx',mark:'✈'},
   {name:'Aviator',provider:'Spribe',key:'aviator',art:'aviator',mark:'➤'},
@@ -501,16 +501,16 @@ if(crashGrid&&!crashGrid.querySelector('[data-open-minos]'))crashGrid.insertAdja
 const crashExtraGrid = $('#crashExtraGrid');
 if (crashExtraGrid) crashExtraGrid.innerHTML = crashCatalogue.slice(6).map((game, offset) => {
   const index = offset + 6;
-  const active = game.key === 'aviator' || game.name === 'JetX' || ['skyme','oriz','protex','splix'].includes(String(game.key||'').toLowerCase());
+  const active = game.key === 'aviator' || game.name === 'JetX';
   const displayName = game.name === 'JetX' ? 'JetAv MG' : game.key === 'aviator' ? 'AviaD MG' : game.name;
   return `<button type="button" class="crash-game-card art-${game.art} ${active?'is-active':'is-pending'}" data-crash-game="${index}" aria-label="${active?'Ouvrir':'Jeu en attente'} ${displayName}"><span class="crash-art-symbol" aria-hidden="true">${game.mark}</span><span class="crash-art-title">${displayName}</span><span class="crash-game-state">${active?'ACTIF':'EN ATTENTE'}</span></button>`;
 }).join('');
 crashMoreToggle?.addEventListener('click', () => showView('crash-more'));
 $('#crashMoreBack')?.addEventListener('click', () => showView('games'));
 function showUnavailableCrash(name) {
-  // Route every legacy entry point for the four MadBet crash games to the shared engine.
-  // This guard prevents older data-game buttons from reopening the obsolete pending screen.
-  if (openMadbetCrashGame(name)) return;
+  const normalized=String(name||'').toLowerCase().replace(/[^a-z]/g,'');
+  const activeKey=normalized.includes('skyme')?'skyme':normalized.includes('oriz')?'oriz':normalized.includes('protex')?'protex':(normalized.includes('splix')||normalized.includes('splitx'))?'splix':null;
+  if(activeKey && typeof window.MADBET_V30_OPEN==='function'){window.MADBET_V30_OPEN(activeKey);return;}
   const content=$('#categoryDetailContent');
   const oldBack=document.querySelector('.category-detail-page > [data-back-menu]'); if(oldBack) oldBack.hidden=true;
   content.innerHTML=`<button type="button" class="category-back" data-back-games>← Retour aux Crash games</button><section class="crash-unavailable"><span class="pending-game-icon">◷</span><h1>${escapeHtml(name)}</h1><strong>EN ATTENTE DE VÉRIFICATION ET DE MISE À JOUR</strong><p>Ce jeu reste fermé jusqu’à la fin des vérifications et de son activation officielle.</p></section>`;
@@ -745,7 +745,7 @@ document.querySelectorAll('[data-open-apk]').forEach(button => button.addEventLi
   rail.addEventListener('touchend', start, {passive:true});
   new MutationObserver(start).observe(rail, {childList:true});
 })();
-document.querySelectorAll('[data-game]').forEach(button => button.addEventListener('click', () => showUnavailableCrash(button.dataset.game)));
+document.querySelectorAll('[data-game]').forEach(button => button.addEventListener('click', () => { const n=String(button.dataset.game||'').toLowerCase().replace(/[^a-z]/g,''); const key=n.includes('skyme')?'skyme':n.includes('oriz')?'oriz':n.includes('protex')?'protex':(n.includes('splix')||n.includes('splitx'))?'splix':null; if(key) window.MADBET_V30_OPEN?.(key); else if(n==='jetavmg') showView('jetx'); else showUnavailableCrash(button.dataset.game); }));
 document.querySelectorAll('[data-category="favorites"]').forEach(button => button.addEventListener('click', () => showNotice('Vos jeux favoris apparaîtront ici lorsque vous les aurez ajoutés.')));
 document.querySelectorAll('[data-category="tournaments"]').forEach(button => button.addEventListener('click', () => showNotice('Aucun tournoi actif pour le moment.')));
 
@@ -1926,10 +1926,10 @@ document.addEventListener('click',async event=>{
 (()=>{
  const $v=id=>document.getElementById(id);
  const configs={
-  skyme:{title:'SkyMe MG',orb:'✈',desc:'Flight deck : suivez altitude, vitesse de montée et trajectoire du vol partagé.',status:'FLIGHT DECK · READY',mark:'✈',kicker:'FLIGHT DECK / 01',identity:'ALTITUDE CONTROL',identityDesc:'Panneau de vol · trajectoire, altitude et fenêtre de cashout.',presets:[1000,5000,10000,50000],betTitle:'FLIGHT TICKETS',metric:'ALTITUDE',metricUnit:'m'},
-  oriz:{title:'OriZ MG',orb:'◎',desc:'Orbital station : suivez les secteurs, les anneaux et la progression orbitale commune.',status:'ORBITAL STATION · READY',mark:'◎',kicker:'ORBITAL STATION / 02',identity:'DEEP SPACE LIVE',identityDesc:'Console orbitale · secteurs, orbites et multiplicateur partagé.',presets:[2000,5000,15000,30000],betTitle:'ORBITAL ENTRY',metric:'SECTEUR',metricUnit:''},
-  protex:{title:'ProteX',orb:'🚀',desc:'Mission control : surveillance de la poussée et de la température pendant le lancement.',status:'MISSION CONTROL · READY',mark:'🚀',kicker:'PROPULSION LAB / 03',identity:'MISSION CONTROL',identityDesc:'Console de lancement · poussée, température et télémétrie.',presets:[1000,4000,8000,20000],betTitle:'MISSION PAYLOAD',metric:'CORE TEMP',metricUnit:'°'},
-  splix:{title:'SpliX MG',orb:'⟷',desc:'Dual lane arena : deux emplacements de mise indépendants sur une trajectoire commune.',status:'DUAL PATH · READY',mark:'⟷',kicker:'SPLIT ROUTE ARENA / 04',identity:'DUAL PATH SYSTEM',identityDesc:'Arène double voie · deux mises, un seul tour partagé.',presets:[1000,3000,10000,25000],betTitle:'DUAL LANE ENTRY',metric:'GATE',metricUnit:''}
+  skyme:{title:'SkyMe MG',orb:'✈',desc:'Flight deck : suivez altitude, vitesse de montée et trajectoire du vol partagé.',status:'FLIGHT DECK · READY',mark:'✈',kicker:'FLIGHT DECK / 01',identity:'ALTITUDE CONTROL',identityDesc:'Panneau de vol · trajectoire, altitude et fenêtre de cashout.',presets:[1600,4000,8000,40000],betTitle:'FLIGHT TICKETS',metric:'ALTITUDE',metricUnit:'m'},
+  oriz:{title:'OriZ MG',orb:'◎',desc:'Orbital station : suivez les secteurs, les anneaux et la progression orbitale commune.',status:'ORBITAL STATION · READY',mark:'◎',kicker:'ORBITAL STATION / 02',identity:'DEEP SPACE LIVE',identityDesc:'Console orbitale · secteurs, orbites et multiplicateur partagé.',presets:[1600,4000,8000,40000],betTitle:'ORBITAL ENTRY',metric:'SECTEUR',metricUnit:''},
+  protex:{title:'ProteX',orb:'🚀',desc:'Mission control : surveillance de la poussée et de la température pendant le lancement.',status:'MISSION CONTROL · READY',mark:'🚀',kicker:'PROPULSION LAB / 03',identity:'MISSION CONTROL',identityDesc:'Console de lancement · poussée, température et télémétrie.',presets:[1600,4000,8000,40000],betTitle:'MISSION PAYLOAD',metric:'CORE TEMP',metricUnit:'°'},
+  splix:{title:'SpliX MG',orb:'⟷',desc:'Dual lane arena : deux emplacements de mise indépendants sur une trajectoire commune.',status:'DUAL PATH · READY',mark:'⟷',kicker:'SPLIT ROUTE ARENA / 04',identity:'DUAL PATH SYSTEM',identityDesc:'Arène double voie · deux mises, un seul tour partagé.',presets:[1600,4000,8000,40000],betTitle:'DUAL LANE ENTRY',metric:'GATE',metricUnit:''}
  };
  let game=null,round=null,ownBets=[],busy=false,pollTimer=null,polling=false,serverOffset=0,lastHistoryAt=0;
  const fmt=n=>Number(n||0).toLocaleString('fr-FR')+' MGA';
