@@ -1,0 +1,20 @@
+MADBET v2.4.37 — PATCH DES QUATRE JEUX
+
+Fichiers remplacés/ajoutés :
+- app.js et app/app.js : utilisation du moteur V33 (coefficient distinct par jeu et cashout V33).
+- styles.css et app/styles.css : interface responsive inspirée de la référence, thèmes propres à chaque jeu.
+- index.html : version de cache 2.4.37.
+- supabase/migrations/20261217_madbet_v34_always_on_four_games.sql : heartbeat serveur pg_cron.
+
+INSTALLATION
+1. Décompresser ce patch à la racine du dépôt MadBet en conservant les dossiers.
+2. Remplacer les fichiers existants par ceux du patch.
+3. Dans Supabase SQL Editor, exécuter le fichier :
+   supabase/migrations/20261217_madbet_v34_always_on_four_games.sql
+4. Déployer le site comme d'habitude et vider/actualiser le cache du navigateur.
+
+IMPORTANT
+- Le patch ne modifie pas Auth, les dépôts/retraits, cash_wallets, JetAv ou AviaD.
+- Les quatre jeux gardent leurs tours communs, deux emplacements de mise, l'historique des 30 tours et les preuves SHA-256.
+- Le navigateur interroge désormais madbet_v33_state et madbet_v33_cashout.
+- Le heartbeat pg_cron est un filet de sécurité serveur d'une minute ; les clients connectés synchronisent l'état en temps réel via le RPC V33. Pour des transitions de tour à la seconde même sans aucun joueur connecté, il faut un ordonnanceur serveur à fréquence seconde (Edge Function/worker planifié), car le cron PostgreSQL standard est limité à la minute.
