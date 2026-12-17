@@ -1,0 +1,7 @@
+MadBet v2.4.23
+- Rebrand all user-facing KLSBET labels to MadBet across app pages, profile, menu, deposit/withdraw instructions, game descriptions, and visible history UI. Technical JS identifiers, storage keys, database RPC names and historical cryptographic proof data are preserved.
+- JetAv scheduler diagnostics now expose per-game success timestamps, consecutive failures and last RPC error via /api/health.
+- Scheduler prioritises SUPABASE_SERVICE_ROLE_KEY when both supported env variables are present.
+- Idempotent SQL migration recreates the JetAv shared-live RPC wrapper and grants execution to service_role/authenticated.
+- Network banner keeps Connexion perdue / Connexion instable / Connexion rétablie and Connexion stable states.
+- Version raised to 2.4.23; version:bump increments subsequent releases.

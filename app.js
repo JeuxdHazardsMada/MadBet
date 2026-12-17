@@ -1,5 +1,18 @@
 const $ = (selector) => document.querySelector(selector);
 const API = window.KLSBET_API_URL || `${location.origin}/api`;
+// Global network monitor: distinguishes device offline from API/network instability.
+(function installKlsbetNetworkStatus(){
+ if(document.getElementById('klsbet-network-status')) return;
+ const style=document.createElement('style');style.id='klsbet-network-style';style.textContent=`#klsbet-network-status{position:fixed;z-index:100000;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-14px);width:max-content;max-width:calc(100vw - 24px);padding:9px 15px;border-radius:999px;background:#8b2635;color:#fff;font:800 12px/1.25 system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 8px 28px #0008;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}#klsbet-network-status.visible{opacity:1;transform:translate(-50%,0)}#klsbet-network-status[data-state="unstable"]{background:#9a6515}#klsbet-network-status[data-state="stable"]{background:#176b48}`;document.head.appendChild(style);
+ const badge=document.createElement('div');badge.id='klsbet-network-status';badge.setAttribute('role','status');badge.setAttribute('aria-live','polite');document.body.appendChild(badge);
+ let last='stable',hideTimer=null,checking=false;
+ function show(state,message,autoHide=false){badge.dataset.state=state;badge.textContent=message;badge.classList.add('visible');if(hideTimer)clearTimeout(hideTimer);if(autoHide)hideTimer=setTimeout(()=>badge.classList.remove('visible'),3200);}
+ async function check(){if(checking)return;checking=true;try{if(!navigator.onLine){last='offline';show('offline','Connexion perdue');return;}const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),5000);const response=await fetch(`${API}/health?check=${Date.now()}`,{method:'GET',cache:'no-store',signal:controller.signal,headers:{'Accept':'application/json'}});clearTimeout(timer);if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();if(data.status!=='ok')throw new Error('API indisponible');if(last!=='stable'){last='stable';show('stable','Connexion rétablie',true);}else if(badge.classList.contains('visible')&&badge.dataset.state!=='stable'){show('stable','Connexion stable',true);}}catch(error){if(!navigator.onLine){last='offline';show('offline','Connexion perdue');}else{last='unstable';show('unstable','Connexion instable');}}finally{checking=false;}}
+ window.addEventListener('offline',()=>{last='offline';show('offline','Connexion perdue');});
+ window.addEventListener('online',()=>{last='unstable';show('unstable','Connexion en cours de rétablissement…');check();});
+ if(!navigator.onLine){last='offline';show('offline','Connexion perdue');}else{check();}
+ setInterval(check,15000);
+})();
 const sb = window.supabase?.createClient ? window.supabase.createClient(window.KLSBET_SUPABASE_URL, window.KLSBET_SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'klsbet-auth-session'}}) : null;
 let token = localStorage.getItem('klsbet_token') || null;
 let refreshToken = localStorage.getItem('klsbet_refresh_token') || null;
@@ -155,7 +168,7 @@ async function startAccountRealtime() {
   if (!currentUser?.id || !sb) return;
   try {
     if (accountRealtimeChannel) await sb.removeChannel(accountRealtimeChannel);
-    accountRealtimeChannel = sb.channel(`madbet-account-${currentUser.id}`)
+    accountRealtimeChannel = sb.channel(`klsbet-account-${currentUser.id}`)
       .on('postgres_changes', {event:'*', schema:'public', table:'profiles', filter:`user_id=eq.${currentUser.id}`}, async payload => {
         const row = payload.new || {};
         if (row.is_suspended === true) {
@@ -211,7 +224,7 @@ async function refreshAccount() {
     const normalizedEmail=String(user.email||'').trim().toLowerCase();
     // Le profil personnel Supabase est la source de vérité du rôle MadBet.
     // Le RPC historique peut renvoyer un rôle provenant d'un ancien schéma
-    // KLSBET : il ne doit jamais écraser le rôle réellement stocké dans profiles.
+    // MadBet : il ne doit jamais écraser le rôle réellement stocké dans profiles.
     const roleFromDatabase=String(profile?.role || '').trim().toLowerCase();
     const isDesignatedAdmin = normalizedEmail === 'madbet.mg@gmail.com';
     const hasAdminRole = Boolean(profile) && roleFromDatabase === 'admin';
@@ -1614,7 +1627,7 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
   });
   document.addEventListener('input',e=>{if(e.target.id==='vfStakeAmount'){pendingBetRequestId='';pendingBetSignature='';updateStakePreview();}});
   window.addEventListener('beforeunload',()=>{if(refreshTimer)clearInterval(refreshTimer);if(clockTimer)clearInterval(clockTimer);if(eventSyncTimer)clearInterval(eventSyncTimer);disconnectRealtime();});
-  window.KLSBETVirtualAPI=Object.freeze({refresh:refreshMatches,getSelections:()=>[...selected.values()]});
+  window.MadBetVirtualAPI=Object.freeze({refresh:refreshMatches,getSelections:()=>[...selected.values()]});
 })();
 
 

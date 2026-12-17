@@ -1,0 +1,10 @@
+MadBet v2.4.23 — patch files only
+
+1) Frontend Cloudflare: deploy index.html, app/index.html, app.js, app/app.js, network-status.js, app/network-status.js, manifest.json and assets/klsbet-logo.svg from this patch.
+2) Backend Render: deploy src/server.js and package.json from this patch. Keep the existing src/routes/auth.js, aviator.js, jetx.js and middleware files.
+3) Render Environment: set SUPABASE_SERVICE_ROLE_KEY to the Supabase service_role key (backend only). Keep SUPABASE_URL and FRONTEND_ORIGIN. Never put the service-role key in frontend files.
+4) Supabase SQL Editor: run supabase/migrations/20261216_madbet_jetav_scheduler_repair.sql. The original internal crash engine migration must already be installed.
+5) After Render deploy, open /api/health. Check games.jetx.lastSuccessAt and games.jetx.lastError. gameScheduler=true alone means only configured; gameSchedulerStatus=ok means both game RPCs have succeeded.
+6) Version is 2.4.23. For each later patch, run npm run version:bump to increment the patch version and update frontend cache-busters.
+
+Important: crypto seeds/hashes and historical proof payloads are left unchanged so old round proofs remain verifiable. Display labels and app branding are changed to MadBet.
