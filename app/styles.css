@@ -2376,3 +2376,61 @@ body.klsbet-reduced-motion .v29-stage *{animation:none!important}
  .v29-game-page[data-game="oriz"]>.v29-stage{min-height:390px}
  .v29-game-page[data-game="protex"]>.v30-live-panel{order:7}
 }
+
+
+/* MadBet 2.4.32 — game-specific consoles and layout systems */
+.v32-console{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 18px;border-radius:18px;background:linear-gradient(120deg,#111d31,#0a1220);border:1px solid #ffffff20;box-shadow:0 14px 34px #0005}
+.v32-console-title{display:grid;gap:4px;min-width:0}
+.v32-console-title small{font-size:8px;letter-spacing:.19em;font-weight:900;color:#9cb0d3}
+.v32-console-title b{font-size:13px;letter-spacing:.12em;color:#f4f7ff}
+.v32-console-title span{font-size:10px;color:#9eabc2}
+.v32-console-metric{min-width:82px;padding:10px 13px;border-radius:13px;text-align:center;background:#ffffff0a;border:1px solid #ffffff1b}
+.v32-console-metric small{display:block;font-size:8px;letter-spacing:.15em;color:#9baac4}
+.v32-console-metric b{font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums;color:#fff}
+.v32-console-metric span{font-size:9px;color:#9baac4}
+.v29-game-page[data-game="skyme"]{background:radial-gradient(ellipse at 50% 0%,#2a79aa38,transparent 50%),linear-gradient(180deg,#071421,#080d17)}
+.v29-game-page[data-game="skyme"] .v29-stage{min-height:490px;border-radius:30px;background:linear-gradient(155deg,#0b3154,#1e7091 56%,#e6a56c)}
+.v29-game-page[data-game="skyme"] .v32-console{background:linear-gradient(110deg,#0d2c49,#0b1728);border-color:#78d7ff66}
+.v29-game-page[data-game="skyme"] .v32-console-metric{background:#61c8ff12;border-color:#8cddff55}
+.v29-game-page[data-game="skyme"] .v30-bet-slot{background:linear-gradient(145deg,#123b5b,#0b1b2d);border-color:#73d4ff55}
+.v29-game-page[data-game="oriz"]{background:radial-gradient(ellipse at 50% 0%,#5141a855,transparent 48%),#08091a}
+.v29-game-page[data-game="oriz"] .v29-stage{min-height:540px;border-radius:50% 50% 26px 26px/10% 10% 26px 26px;background:radial-gradient(circle at 50% 50%,#35306f,#121743 53%,#080b20)}
+.v29-game-page[data-game="oriz"] .v32-console{background:linear-gradient(110deg,#201c52,#10142f);border-color:#b3a4ff66}
+.v29-game-page[data-game="oriz"] .v32-console-metric{background:#a18aff15;border-color:#b9aaff66}
+.v29-game-page[data-game="oriz"] .v30-bet-slot{background:linear-gradient(145deg,#25235d,#111630);border-color:#a99bff55}
+.v29-game-page[data-game="protex"]{background:radial-gradient(ellipse at 50% 0%,#9c3f2b40,transparent 45%),#100b10}
+.v29-game-page[data-game="protex"] .v29-stage{min-height:460px;border-radius:16px;background:linear-gradient(145deg,#241116,#6a2b25 52%,#100e17);border:1px solid #ff946d77}
+.v29-game-page[data-game="protex"] .v32-console{background:linear-gradient(110deg,#3a1b1c,#160f18);border-color:#ff9d7066}
+.v29-game-page[data-game="protex"] .v32-console-metric{background:#ff704018;border-color:#ff9d7066}
+.v29-game-page[data-game="protex"] .v30-bet-slot{background:linear-gradient(145deg,#421e20,#1b1119);border-color:#ff966655}
+.v29-game-page[data-game="splix"]{background:radial-gradient(ellipse at 50% 0%,#147f7450,transparent 46%),#06141a}
+.v29-game-page[data-game="splix"] .v29-stage{min-height:430px;border-radius:34px 10px 34px 10px;background:linear-gradient(145deg,#082d34,#0d4a4b 50%,#06141c);border:1px solid #60f3d588}
+.v29-game-page[data-game="splix"] .v32-console{background:linear-gradient(110deg,#0c3839,#071d25);border-color:#5df2d388}
+.v29-game-page[data-game="splix"] .v32-console-metric{background:#3de9c315;border-color:#5df2d388}
+.v29-game-page[data-game="splix"] .v30-bet-slot{background:linear-gradient(145deg,#104344,#09242c);border-color:#58e9cd66}
+.v29-game-page[data-game="splix"] .v30-bet-slot:first-of-type{border-radius:24px 8px 8px 8px}
+.v29-game-page[data-game="splix"] .v30-bet-slot:last-of-type{border-radius:8px 8px 24px 8px}
+.v29-game-page[data-game="skyme"] .v30-place{background:linear-gradient(90deg,#1685b5,#4abce5);color:#041522}
+.v29-game-page[data-game="oriz"] .v30-place{background:linear-gradient(90deg,#6254cf,#a99aff);color:#100c2e}
+.v29-game-page[data-game="protex"] .v30-place{background:linear-gradient(90deg,#b7472e,#ff9b58);color:#1e0d09}
+.v29-game-page[data-game="splix"] .v30-place{background:linear-gradient(90deg,#078c79,#51e7c2);color:#041d1b}
+.v29-game-page .v30-cashout{font-weight:900}
+.v29-game-page[data-game="skyme"] .v30-cashout{background:#147ca7}
+.v29-game-page[data-game="oriz"] .v30-cashout{background:#5d4ac0}
+.v29-game-page[data-game="protex"] .v30-cashout{background:#a73c2c}
+.v29-game-page[data-game="splix"] .v30-cashout{background:#087d70}
+@media(min-width:760px){
+ .v29-game-page[data-game="skyme"] .v29-stage{grid-column:1/-1;min-height:520px}
+ .v29-game-page[data-game="skyme"] .v32-console{grid-column:1}
+ .v29-game-page[data-game="skyme"] .v30-round-strip{grid-column:2;grid-row:2}
+ .v29-game-page[data-game="oriz"] .v29-stage{grid-column:2;grid-row:2 / span 3}
+ .v29-game-page[data-game="oriz"] .v31-game-identity{grid-column:1;grid-row:2}
+ .v29-game-page[data-game="oriz"] .v30-round-strip{grid-column:1;grid-row:3}
+ .v29-game-page[data-game="protex"] .v29-stage{grid-column:1;grid-row:2 / span 2;min-height:520px}
+ .v29-game-page[data-game="protex"] .v31-game-identity{grid-column:2;grid-row:2}
+ .v29-game-page[data-game="protex"] .v30-round-strip{grid-column:2;grid-row:3}
+ .v29-game-page[data-game="splix"] .v29-stage{grid-column:1/-1;min-height:460px}
+ .v29-game-page[data-game="splix"] .v30-round-strip{grid-column:1}
+ .v29-game-page[data-game="splix"] .v31-game-identity{grid-column:2}
+}
+@media(max-width:600px){.v32-console{padding:12px;grid-template-columns:minmax(0,1fr) auto}.v32-console-title span{font-size:9px}.v32-console-metric{min-width:68px;padding:8px}.v29-game-page[data-game="oriz"] .v29-stage{min-height:440px}}
