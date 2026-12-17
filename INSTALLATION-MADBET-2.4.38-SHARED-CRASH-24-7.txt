@@ -1,0 +1,41 @@
+MADBET 2.4.38 — MANCHES COMMUNES SpliX / OriZ / ProteX / SkyMe
+
+FICHIERS DU PATCH
+- app/app.js
+- src/server.js
+- package.json
+- supabase/migrations/20261217_madbet_v34_always_on_shared_crash_scheduler.sql
+
+ORDRE DE DEPLOIEMENT
+1. Appliquer dans Supabase SQL Editor les migrations déjà présentes dans le projet :
+   - 20261217_madbet_v30_shared_rounds.sql
+   - 20261217_madbet_v33_distinct_engines.sql
+2. Appliquer ensuite :
+   - 20261217_madbet_v34_always_on_shared_crash_scheduler.sql
+3. Déployer le backend Node.js avec les variables serveur :
+   - SUPABASE_URL
+   - SUPABASE_SERVICE_ROLE_KEY (ou SUPABASE_SECRET_KEY)
+   Ne jamais mettre la clé service_role dans le frontend.
+4. Déployer le frontend avec app/app.js.
+5. Vérifier GET /api/health : les propriétés splix, oriz, protex et skyme doivent afficher lastSuccessAt et lastError=null.
+
+COMPORTEMENT
+- Le backend avance les quatre moteurs partagés toutes les secondes, même sans joueur connecté.
+- Le frontend lit madbet_v33_state et le cashout utilise madbet_v33_cashout.
+- Le placement reste madbet_v30_place_bet, car il utilise les mêmes tables de manches partagées et le portefeuille MGA existant.
+- Le coefficient est animé côté client à partir de started_at et server_now, selon la formule déterministe V33 propre à chaque jeu.
+- Les mises et paiements restent calculés exclusivement par les RPC SQL sécurisées.
+
+PROTECTION DU PERIMETRE
+Aucune modification volontaire des systèmes Auth, dépôt/retrait, portefeuille, JetAv ou AviaD.
+
+TESTS A EFFECTUER APRES DEPLOIEMENT
+- Deux comptes distincts ouvrent simultanément le même jeu : même round_no, phase et coefficient (à l'arrondi d'affichage près).
+- Une mise faite par le compte A est débitée une seule fois et visible dans l'activité du tour du compte B.
+- Cashout par A : une seule écriture de paiement, résultat identique après actualisation.
+- Fermer tous les navigateurs : le scheduler continue de faire évoluer les tours.
+- Redémarrer le backend : le scheduler reprend sans créer de manche concurrente.
+- Vérifier les 30 derniers tours et le hash SHA-256 après clôture.
+
+NOTE
+Le dépôt source ne contient pas les identifiants de production. Les tests réels de Supabase, du scheduler hébergé et des paiements doivent donc être exécutés après déploiement avec les secrets de l'exploitant.
