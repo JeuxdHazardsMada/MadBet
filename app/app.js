@@ -1,5 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
-const API = window.KLSBET_API_URL || 'https://madbet-1.onrender.com/api';
+const API = window.KLSBET_API_URL || `${location.origin}/api`;
 const sb = window.supabase?.createClient ? window.supabase.createClient(window.KLSBET_SUPABASE_URL, window.KLSBET_SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'klsbet-auth-session'}}) : null;
 let token = localStorage.getItem('klsbet_token') || null;
 let refreshToken = localStorage.getItem('klsbet_refresh_token') || null;
@@ -155,7 +155,7 @@ async function startAccountRealtime() {
   if (!currentUser?.id || !sb) return;
   try {
     if (accountRealtimeChannel) await sb.removeChannel(accountRealtimeChannel);
-    accountRealtimeChannel = sb.channel(`madbet-account-${currentUser.id}`)
+    accountRealtimeChannel = sb.channel(`klsbet-account-${currentUser.id}`)
       .on('postgres_changes', {event:'*', schema:'public', table:'profiles', filter:`user_id=eq.${currentUser.id}`}, async payload => {
         const row = payload.new || {};
         if (row.is_suspended === true) {
@@ -1602,7 +1602,7 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
   });
   document.addEventListener('input',e=>{if(e.target.id==='vfStakeAmount'){pendingBetRequestId='';pendingBetSignature='';updateStakePreview();}});
   window.addEventListener('beforeunload',()=>{if(refreshTimer)clearInterval(refreshTimer);if(clockTimer)clearInterval(clockTimer);if(eventSyncTimer)clearInterval(eventSyncTimer);disconnectRealtime();});
-  window.KLSBETVirtualAPI=Object.freeze({refresh:refreshMatches,getSelections:()=>[...selected.values()]});
+  window.MadBetVirtualAPI=Object.freeze({refresh:refreshMatches,getSelections:()=>[...selected.values()]});
 })();
 
 
