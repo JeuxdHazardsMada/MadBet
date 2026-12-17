@@ -105,8 +105,14 @@
     </section>
     <section data-view="v29-game" hidden class="section v29-game-page">
       <header class="v29-game-header"><button type="button" id="v29Back">‹</button><div><small>MadBet · NOUVEAUX JEUX</small><h1 id="v29Title">SkyMe MG</h1></div><strong id="v29Balance">— MGA</strong></header>
-      <div class="v29-stage" id="v29Stage"><div class="v29-stage-orb" id="v29Orb">✦</div><small id="v29Status">PRÊT À JOUER</small><b id="v29Multiplier">1.00×</b><p id="v29Description">Lancez une partie pour commencer.</p></div>
-      <div class="v29-controls"><label>MISE (MGA)<input id="v29Stake" type="number" min="1000" max="100000" step="1000" value="1000"></label><button type="button" id="v29Start">DÉMARRER</button></div>
+      <div class="v29-stage" id="v29Stage" data-game="skyme">
+        <div class="v29-scene v29-scene-skyme"><div class="skyme-sun"></div><div class="skyme-cloud cloud-a"></div><div class="skyme-cloud cloud-b"></div><div class="skyme-flight-path"></div><div class="skyme-aircraft">✈</div><div class="skyme-altitude"><span>ALTITUDE</span><b id="skymeAltitude">0000 m</b></div></div>
+        <div class="v29-scene v29-scene-oriz"><div class="oriz-starfield"></div><div class="oriz-ring ring-one"><i></i></div><div class="oriz-ring ring-two"><i></i></div><div class="oriz-ring ring-three"><i></i></div><div class="oriz-core">◎</div><div class="oriz-readout">ORBITAL NAVIGATION <b id="orizStep">SECTEUR 01</b></div></div>
+        <div class="v29-scene v29-scene-protex"><div class="protex-grid"></div><div class="protex-rocket">🚀</div><div class="protex-flame"></div><div class="protex-gauges"><div><span>CORE TEMP</span><b id="protexHeat">24°</b><i><em id="protexHeatBar"></em></i></div><div><span>THRUST</span><b id="protexThrust">STANDBY</b><i><em id="protexThrustBar"></em></i></div></div></div>
+        <div class="v29-scene v29-scene-splix"><div class="splix-node node-start">START</div><div class="splix-path path-left"></div><div class="splix-path path-right"></div><div class="splix-node node-left">LEFT</div><div class="splix-node node-right">RIGHT</div><div class="splix-path path-merge"></div><div class="splix-node node-goal">GATE <b id="splixGate">01</b></div><div class="splix-instruction">CHOOSE YOUR ROUTE · EVERY GATE COUNTS</div></div>
+        <div class="v29-stage-center"><div class="v29-stage-orb" id="v29Orb">☁</div><small id="v29Status">VOL EN ATTENTE</small><b id="v29Multiplier">1.00×</b><p id="v29Description">Lancez une partie pour commencer.</p></div>
+      </div>
+      <div class="v29-controls"><label>MISE (MGA)<input id="v29Stake" type="number" min="1000" max="100000" step="1000" value="1000"></label><div class="v29-stake-presets"><button type="button" data-v29-stake="1000">1K</button><button type="button" data-v29-stake="5000">5K</button><button type="button" data-v29-stake="10000">10K</button><button type="button" data-v29-stake="50000">50K</button></div><button type="button" id="v29Start">DÉMARRER</button></div>
       <div class="v29-actions" id="v29Actions" hidden></div>
       <div class="v29-message" id="v29Message" aria-live="polite">Mise de 1 000 à 100 000 MGA.</div>
       <section class="v29-history"><h2>MES 30 DERNIÈRES PARTIES</h2><div id="v29History">Chargement…</div><div id="v29Proof" hidden></div></section>
