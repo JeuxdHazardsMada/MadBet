@@ -514,16 +514,26 @@ function showUnavailableCrash(name) {
   showView('category');
   $('#categoryDetailContent [data-back-games]')?.addEventListener('click',()=>showView('games'));
 }
+function openMadbetCrashGame(key) {
+  const normalized=String(key||'').toLowerCase().replace(/[^a-z]/g,'');
+  const aliases={skyme:'skyme',skymemg:'skyme',oriz:'oriz',orizmg:'oriz',protex:'protex',splix:'splix',splitx:'splix',splixmg:'splix'};
+  const gameKey=aliases[normalized];
+  if(!gameKey)return false;
+  if(typeof window.MADBET_V30_OPEN!=='function'){
+    console.error('MadBet shared-game engine is not initialized for',gameKey);
+    showNotice('Le moteur du jeu ne s’est pas chargé. Rechargez la page ; aucune mise n’a été envoyée.','error');
+    return true;
+  }
+  window.MADBET_V30_OPEN(gameKey);
+  return true;
+}
 document.addEventListener('click',event=>{
   const keno=event.target.closest('[data-open-keno]');if(keno){window.KLSBET_KENO_OPEN?.();return;}const minos=event.target.closest('[data-open-minos]');if(minos){window.KLSBET_MINOS_OPEN?.();return;}
   const button=event.target.closest('[data-crash-game]'); if(!button)return;
   const game=crashCatalogue[Number(button.dataset.crashGame)]; if(!game)return;
   const gameKey=String(game.key||'').toLowerCase();
   if(gameKey==='aviator'){showView('game');return;} if(game.name==='JetX'){showView('jetx');return;}
-  if(['skyme','oriz','protex','splix'].includes(gameKey)){window.MADBET_V30_OPEN?.(gameKey);return;}
-  const visibleName=String(game.name||'').toLowerCase();
-  const activeAlias=visibleName.includes('skyme')?'skyme':visibleName.includes('oriz')?'oriz':visibleName.includes('protex')?'protex':visibleName.includes('splix')?'splix':null;
-  if(activeAlias){window.MADBET_V30_OPEN?.(activeAlias);return;}
+  if(openMadbetCrashGame(gameKey))return;
   showUnavailableCrash(game.name);
 });
 $('#casinoWalletShortcut')?.addEventListener('click',()=>{showView('profile');loadDemoWallet();setProfileTab('deposit');});
@@ -742,7 +752,7 @@ document.querySelectorAll('[data-open-apk]').forEach(button => button.addEventLi
   rail.addEventListener('touchend', start, {passive:true});
   new MutationObserver(start).observe(rail, {childList:true});
 })();
-document.querySelectorAll('[data-game]').forEach(button => button.addEventListener('click', () => showUnavailableCrash(button.dataset.game)));
+document.querySelectorAll('[data-game]').forEach(button => button.addEventListener('click', () => { if(openMadbetCrashGame(button.dataset.game))return; showUnavailableCrash(button.dataset.game); }));
 document.querySelectorAll('[data-category="favorites"]').forEach(button => button.addEventListener('click', () => showNotice('Vos jeux favoris apparaîtront ici lorsque vous les aurez ajoutés.')));
 document.querySelectorAll('[data-category="tournaments"]').forEach(button => button.addEventListener('click', () => showNotice('Aucun tournoi actif pour le moment.')));
 
@@ -1923,10 +1933,10 @@ document.addEventListener('click',async event=>{
 (()=>{
  const $v=id=>document.getElementById(id);
  const configs={
-  skyme:{title:'SkyMe MG',orb:'✈',desc:'Flight deck : suivez altitude, vitesse de montée et trajectoire du vol partagé.',status:'FLIGHT DECK · READY',mark:'✈',kicker:'FLIGHT DECK / 01',identity:'ALTITUDE CONTROL',identityDesc:'Vol progressif · vitesse constante et altitude synchronisée.',model:'FLIGHT / MONTÉE EXPONENTIELLE',presets:[1000,5000,10000,50000],betTitle:'FLIGHT TICKETS',metric:'ALTITUDE',metricUnit:'m'},
-  oriz:{title:'OriZ MG',orb:'◎',desc:'Orbital station : suivez les secteurs, les anneaux et la progression orbitale commune.',status:'ORBITAL STATION · READY',mark:'◎',kicker:'ORBITAL STATION / 02',identity:'DEEP SPACE LIVE',identityDesc:'Navigation orbitale · accélération progressive par secteurs.',model:'ORBIT / ACCÉLÉRATION QUADRATIQUE',presets:[2000,5000,15000,30000],betTitle:'ORBITAL ENTRY',metric:'SECTEUR',metricUnit:''},
-  protex:{title:'ProteX',orb:'🚀',desc:'Mission control : surveillance de la poussée et de la température pendant le lancement.',status:'MISSION CONTROL · READY',mark:'🚀',kicker:'PROPULSION LAB / 03',identity:'MISSION CONTROL',identityDesc:'Propulsion adaptative · poussée et accélération thermique.',model:'PROTEX / PROPULSION ACCÉLÉRÉE',presets:[1000,4000,8000,20000],betTitle:'MISSION PAYLOAD',metric:'CORE TEMP',metricUnit:'°'},
-  splix:{title:'SpliX MG',orb:'⟷',desc:'Dual lane arena : deux emplacements de mise indépendants sur une trajectoire commune.',status:'DUAL PATH · READY',mark:'⟷',kicker:'SPLIT ROUTE ARENA / 04',identity:'DUAL PATH SYSTEM',identityDesc:'Progression par portails · paliers lumineux et double position.',model:'SPLIT / PORTAILS À PALIERS',presets:[1000,3000,10000,25000],betTitle:'DUAL LANE ENTRY',metric:'GATE',metricUnit:''}
+  skyme:{title:'SkyMe MG',orb:'✈',desc:'Flight deck : suivez altitude, vitesse de montée et trajectoire du vol partagé.',status:'FLIGHT DECK · READY',mark:'✈',kicker:'FLIGHT DECK / 01',identity:'ALTITUDE CONTROL',identityDesc:'Panneau de vol · trajectoire, altitude et fenêtre de cashout.',presets:[1000,5000,10000,50000],betTitle:'FLIGHT TICKETS',metric:'ALTITUDE',metricUnit:'m'},
+  oriz:{title:'OriZ MG',orb:'◎',desc:'Orbital station : suivez les secteurs, les anneaux et la progression orbitale commune.',status:'ORBITAL STATION · READY',mark:'◎',kicker:'ORBITAL STATION / 02',identity:'DEEP SPACE LIVE',identityDesc:'Console orbitale · secteurs, orbites et multiplicateur partagé.',presets:[2000,5000,15000,30000],betTitle:'ORBITAL ENTRY',metric:'SECTEUR',metricUnit:''},
+  protex:{title:'ProteX',orb:'🚀',desc:'Mission control : surveillance de la poussée et de la température pendant le lancement.',status:'MISSION CONTROL · READY',mark:'🚀',kicker:'PROPULSION LAB / 03',identity:'MISSION CONTROL',identityDesc:'Console de lancement · poussée, température et télémétrie.',presets:[1000,4000,8000,20000],betTitle:'MISSION PAYLOAD',metric:'CORE TEMP',metricUnit:'°'},
+  splix:{title:'SpliX MG',orb:'⟷',desc:'Dual lane arena : deux emplacements de mise indépendants sur une trajectoire commune.',status:'DUAL PATH · READY',mark:'⟷',kicker:'SPLIT ROUTE ARENA / 04',identity:'DUAL PATH SYSTEM',identityDesc:'Arène double voie · deux mises, un seul tour partagé.',presets:[1000,3000,10000,25000],betTitle:'DUAL LANE ENTRY',metric:'GATE',metricUnit:''}
  };
  let game=null,round=null,ownBets=[],busy=false,pollTimer=null,polling=false,serverOffset=0,lastHistoryAt=0;
  const fmt=n=>Number(n||0).toLocaleString('fr-FR')+' MGA';
@@ -1951,7 +1961,7 @@ document.addEventListener('click',async event=>{
   const signature=String(round?.phase||'')+'|'+ownBets.map(b=>`${b.slot}:${b.id}:${b.status}`).join('|');
   if(host.dataset.signature!==signature){
    const cfg=configs[game],presetLabels=cfg.presets.map(v=>`<button type="button" data-v30-preset="SLOT" data-value="${v}">${v>=1000?(v/1000)+'K':v}</button>`).join('');
-   const feature=`<div class="v32-console"><div class="v32-console-title"><small>${cfg.kicker}</small><b>${cfg.betTitle}</b><span>${cfg.identityDesc}</span><em class="v33-model-label">${cfg.model}</em></div><div class="v32-console-metric"><small>${cfg.metric}</small><b id="v32GameMetric">—</b><span>${cfg.metricUnit}</span></div></div>`;
+   const feature=`<div class="v32-console"><div class="v32-console-title"><small>${cfg.kicker}</small><b>${cfg.betTitle}</b><span>${cfg.identityDesc}</span></div><div class="v32-console-metric"><small>${cfg.metric}</small><b id="v32GameMetric">—</b><span>${cfg.metricUnit}</span></div></div>`;
    host.innerHTML=feature+[1,2].map(slot=>{const b=ownBets.find(x=>Number(x.slot)===slot);const stakeId=`v29Stake${slot}`;
     if(!b)return `<article class="v30-bet-slot"><header><b>${cfg.betTitle} · ${slot}</b><small>POSITION ${slot}/2</small></header><label for="${stakeId}">STAKE (MGA)</label><input id="${stakeId}" type="number" min="1000" max="100000" step="1000" value="1000"><div class="v30-presets">${presetLabels.replaceAll('SLOT',String(slot))}</div><button type="button" class="v30-place" data-v30-place="${slot}">CONFIRMER POSITION ${slot}</button></article>`;
     const done=b.status!=='pending';return `<article class="v30-bet-slot ${done?'is-done':'is-active'}"><header><b>${cfg.betTitle} · ${slot}</b><small>${done?(b.status==='cashed_out'?'ENCAISSÉE':'PERDUE'):'ACTIVE'}</small></header><strong class="v30-bet-amount">${fmt(b.stake)}</strong><p data-v30-estimate>${b.status==='cashed_out'?`Cashout ${Number(b.cashout_multiplier||1).toFixed(2)}× · ${fmt(b.payout)}`:b.status==='lost'?'Cette position est terminée.':'Gain actuel estimé'}</p><button type="button" class="v30-cashout" data-v30-cashout="${b.id}">ENCAISSER</button></article>`;
@@ -1971,9 +1981,9 @@ document.addEventListener('click',async event=>{
   else if(data.phase==='running')message(`Tour #${data.round_no} en direct · même coefficient pour tous les joueurs.`);
   else message(`Tour #${data.round_no} · ouverture des paris pendant le compte à rebours.`);
  }
- async function refresh(){if(!game||polling)return;polling=true;try{const state=await rpc('madbet_v33_state',{p_game:game});renderState(state);if(Date.now()-lastHistoryAt>4000){const hist=await rpc('madbet_v30_my_history',{p_game:game,p_limit:30});renderHistory(hist);lastHistoryAt=Date.now();}}catch(e){message(e.message||'Synchronisation du tour impossible.');}finally{polling=false;}}
+ async function refresh(){if(!game||polling)return;polling=true;try{const state=await rpc('madbet_v30_state',{p_game:game});renderState(state);if(Date.now()-lastHistoryAt>4000){const hist=await rpc('madbet_v30_my_history',{p_game:game,p_limit:30});renderHistory(hist);lastHistoryAt=Date.now();}}catch(e){message(e.message||'Synchronisation du tour impossible.');}finally{polling=false;}}
  async function place(slot){if(busy||!round||round.phase!=='betting')return;const stake=Number($v(`v29Stake${slot}`)?.value);if(!Number.isSafeInteger(stake)||stake<1000||stake>100000){message('La mise doit être comprise entre 1 000 et 100 000 MGA.');return;}busy=true;try{const result=await rpc('madbet_v30_place_bet',{p_game:game,p_slot:slot,p_stake:stake});message(`Mise ${slot} acceptée pour le tour #${result.round_no} · ${fmt(stake)}.`);await balance();await refresh();}catch(e){message(e.message||'Mise refusée.');}finally{busy=false;}}
- async function cashout(id){if(busy)return;busy=true;try{const result=await rpc('madbet_v33_cashout',{p_bet_id:id});if(result.lost)message('Trop tard : le tour est terminé, cette mise est perdue.');else message(`Encaissement confirmé à ${Number(result.multiplier).toFixed(2)}× · ${fmt(result.payout)}.`);await balance();await refresh();}catch(e){message(e.message||'Encaissement impossible.');}finally{busy=false;}}
+ async function cashout(id){if(busy)return;busy=true;try{const result=await rpc('madbet_v30_cashout',{p_bet_id:id});if(result.lost)message('Trop tard : le tour est terminé, cette mise est perdue.');else message(`Encaissement confirmé à ${Number(result.multiplier).toFixed(2)}× · ${fmt(result.payout)}.`);await balance();await refresh();}catch(e){message(e.message||'Encaissement impossible.');}finally{busy=false;}}
  document.addEventListener('click',e=>{const chip=e.target.closest('[data-v30-round-proof]');if(!chip)return;e.preventDefault();e.stopPropagation();const host=$v('v30RoundHistory');const r=host?._roundRows?.[Number(chip.dataset.v30RoundProof)];if(!r)return;const proof=$v('v29Proof');proof.hidden=false;proof.innerHTML=`<div class="v31-proof-head"><small>ROUND VERIFICATION</small><b>${configs[game]?.title||'MadBet'} · TOUR #${r.round_no}</b></div><p><span>Coefficient final</span><strong>${Number(r.crash_multiplier).toFixed(2)}×</strong></p><p><span>SHA-256 du seed</span><code>${r.seed_hash||'—'}</code></p><p><span>Server seed</span><code>${r.seed||'Révélation indisponible'}</code></p><p><span>Clôture</span><strong>${r.finished_at?new Date(r.finished_at).toLocaleString('fr-FR'):'—'}</strong></p>`;proof.scrollIntoView({behavior:'smooth',block:'nearest'});},true);
  document.addEventListener('click',e=>{const p=e.target.closest('[data-v30-preset]');if(p){const input=$v(`v29Stake${p.dataset.v30Preset}`);if(input)input.value=p.dataset.value;return;}const placeBtn=e.target.closest('[data-v30-place]');if(placeBtn){place(Number(placeBtn.dataset.v30Place));return;}const cash=e.target.closest('[data-v30-cashout]');if(cash)cashout(cash.dataset.v30Cashout);});
  $v('v29Back')?.addEventListener('click',()=>{stop();showView('games');});

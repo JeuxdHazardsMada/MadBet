@@ -1,0 +1,23 @@
+MadBet v2.4.34 — Correctif de routage des quatre jeux
+
+Cause confirmée dans le ZIP source : l'ancien fallback showUnavailableCrash() était encore présent et le gestionnaire legacy [data-game] envoyait directement certains jeux vers l'écran d'attente.
+
+Fichiers à remplacer :
+- index.html
+- app/index.html
+- app.js
+- app/app.js
+
+Correctifs :
+- SkyMe MG, OriZ MG, ProteX et SpliX MG passent par un routeur unique et explicite.
+- Les alias legacy (dont Split X / SpliX) sont redirigés vers le moteur partagé correspondant.
+- Si le moteur n'est pas chargé, l'application affiche une erreur technique claire au lieu de prétendre que le jeu est en attente de vérification.
+- Le texte de catalogue indiquant qu'AviaD est le seul jeu actif est corrigé.
+- Version/cache-busters : 2.4.34.
+
+Aucun SQL/RPC, portefeuille, Auth, dépôt/retrait, JetAv ou AviaD n'est modifié.
+
+Déploiement : remplacer les quatre fichiers, redéployer Cloudflare, puis effectuer un rechargement forcé/vider le cache du navigateur.
+
+Tests effectués : node --check sur app.js et app/app.js, comparaison des deux fichiers JS, contrôle des chaînes de routage et intégrité ZIP.
+Tests non effectués : navigateur réel, Cloudflare en production, Supabase live et paris/cashout multi-comptes.
