@@ -1,0 +1,28 @@
+MADBET MG — PHASE 5 : DIAGNOSTIC DE STABILISATION (LECTURE SEULE)
+
+CONTENU
+- PHASE-5-DIAGNOSTIC-READONLY.sql
+
+OBJECTIF
+Contrôler les preuves SHA-256, les manches actives, les tickets, le ledger v35,
+les gains et les soldes négatifs pour SpliX MG, OriZ MG, ProteX et SkyMe MG.
+
+PRÉREQUIS
+Les migrations v30, v33, v34 et v35 doivent déjà être installées dans Supabase.
+En particulier, v35 crée la table madbet_v35_crash_wallet_ledger.
+
+INSTALLATION / EXÉCUTION
+1. Télécharger et extraire le ZIP.
+2. Ouvrir Supabase > SQL Editor.
+3. Ouvrir PHASE-5-DIAGNOSTIC-READONLY.sql et copier son contenu.
+4. Exécuter le script. Il contient six requêtes SELECT indépendantes.
+5. Examiner les résultats et envoyer les lignes signalées ERREUR ou ALERTE.
+
+IMPORTANT
+- Script strictement en lecture seule : aucun INSERT, UPDATE, DELETE, CREATE ou DROP.
+- Aucun changement de solde, mise, résultat, compte ou configuration.
+- Les tickets antérieurs à la première entrée du ledger peuvent être historiques ;
+  ne pas les considérer automatiquement comme une fraude ou une erreur.
+- Si le ledger est vide, le diagnostic de rapprochement est INDETERMINE.
+- Les résultats SQL ne remplacent pas un test réel multi-comptes ni un audit indépendant.
+- Ne pas activer les mises en argent réel sur la seule base de ce diagnostic.
