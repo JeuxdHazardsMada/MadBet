@@ -1,0 +1,26 @@
+MadBet v2.4.31 — Premium Games UI + coefficient history click fix
+
+Fichiers à remplacer (patch uniquement) :
+- index.html
+- app/index.html
+- app.js
+- app/app.js
+- styles.css
+- app/styles.css
+
+Ce patch conserve le moteur SQL v2.4.30 et les RPC de tour partagé.
+Aucune nouvelle migration SQL n'est requise pour ces changements d'interface.
+
+Corrections :
+- Identité visuelle premium distincte par jeu : SkyMe MG, OriZ MG, ProteX, SpliX MG.
+- Animations différentes par jeu (vol, orbites, propulsion, voies néon).
+- Tableau des 30 coefficients : un clic ouvre la preuve du tour sélectionné.
+- Le clic sur un coefficient ne déclenche plus d'action de mise, de validation ou de synchronisation.
+
+Déploiement :
+1. Remplacer uniquement les six fichiers listés.
+2. Déployer le frontend sur Cloudflare.
+3. Ne pas modifier les secrets, Auth, dépôts/retraits, wallet ni les RPC v2.4.30.
+
+Tests effectués : vérification syntaxique JavaScript et intégrité ZIP.
+Non effectués : test navigateur réel, tests multi-comptes et test Supabase live.

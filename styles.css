@@ -2209,3 +2209,170 @@ body:has([data-view="auth"]:not([hidden])) #bottomNav{display:none!important;vis
 @media(max-width:380px){.v30-bet-grid{gap:6px}.v30-bet-slot{padding:8px}.v30-round-strip{grid-template-columns:1fr auto}.v30-round-strip small{grid-column:1/-1}}
 
 .v30-round-history{margin:10px 0;padding:10px;border-radius:12px;background:rgba(12,18,32,.78);border:1px solid rgba(135,151,201,.18)}.v30-round-history>b{display:block;font-size:9px;letter-spacing:.1em;color:#9caacc;margin-bottom:8px}.v30-round-history>div{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px}.v30-coef-chip{flex:0 0 auto;padding:5px 8px;border-radius:7px;background:#23304b;color:#d8e4ff;font-size:10px;font-weight:800}.v30-coef-chip.hot{background:#46321f;color:#ffd27a}
+
+
+
+/* MadBet v2.4.31 — premium, distinct visual identities for the four shared-round games */
+.v29-game-page{max-width:100%;padding:clamp(12px,2.8vw,24px);background:radial-gradient(ellipse at 50% -10%,rgba(94,111,255,.18),transparent 42%),#070b14}
+.v29-game-header{max-width:980px;min-height:66px;margin:0 auto 14px;padding:12px 16px;border-radius:20px;background:linear-gradient(110deg,rgba(17,25,43,.96),rgba(11,16,29,.96));border:1px solid rgba(170,190,255,.17);box-shadow:0 14px 38px #0005,inset 0 1px #ffffff12;backdrop-filter:blur(18px)}
+.v29-game-header>button{width:42px;height:42px;border-radius:14px;background:#ffffff0b;border:1px solid #ffffff20;transition:transform .2s,background .2s}
+.v29-game-header>button:active{transform:scale(.94)}
+.v29-game-header h1{font-size:clamp(20px,4vw,27px);letter-spacing:-.04em}
+.v29-game-header>strong{font-size:13px;padding:9px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff12}
+.v29-stage{max-width:980px;min-height:clamp(360px,53vw,510px);margin:0 auto 14px;border-radius:28px;box-shadow:0 24px 70px #0008,inset 0 1px #ffffff22;transition:background .35s,border-color .35s}
+.v29-stage-center{min-width:min(350px,88%);padding:22px 24px;border-radius:26px;background:linear-gradient(145deg,#07111dcc,#070b16a8);border:1px solid #ffffff22;box-shadow:0 20px 55px #0007, inset 0 1px #ffffff18;backdrop-filter:blur(16px)}
+.v29-stage-center>b{font-size:clamp(52px,11vw,82px);font-variant-numeric:tabular-nums;letter-spacing:-.065em}
+.v29-stage-center>small{font-size:10px;letter-spacing:.22em}
+.v31-game-identity{max-width:980px;margin:0 auto 12px;padding:13px 16px;display:flex;align-items:center;gap:12px;border-radius:18px;background:linear-gradient(110deg,#131c30eF,#0b1220ef);border:1px solid #ffffff18;box-shadow:0 12px 28px #0004}
+.v31-identity-mark{width:48px;height:48px;display:grid;place-items:center;flex:0 0 48px;border-radius:15px;font-size:24px;background:#ffffff0d;border:1px solid #ffffff24}
+.v31-game-identity>div:nth-child(2){display:grid;gap:3px;min-width:0}
+.v31-game-identity small{font-size:8px;font-weight:900;letter-spacing:.2em;color:#9eabc5}
+.v31-game-identity b{font-size:14px;letter-spacing:.1em;color:#f7f9ff}
+.v31-game-identity span:not(.v31-live-pill){font-size:10px;color:#aab6ce}
+.v31-live-pill{margin-left:auto;display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:99px;background:#16b98112;border:1px solid #41d5a344;color:#80f4ca;font-size:8px;font-weight:900;letter-spacing:.1em;white-space:nowrap}
+.v31-live-pill i{width:6px;height:6px;border-radius:50%;background:#4df0b7;box-shadow:0 0 12px #4df0b7;animation:v31Pulse 1.4s infinite}
+.v30-round-strip,.v30-round-history,.v30-live-panel,.v29-history,.v29-message{max-width:980px;margin-left:auto;margin-right:auto;border-radius:18px;box-shadow:0 12px 30px #0003}
+.v30-round-strip{padding:15px 18px;min-height:58px;background:linear-gradient(100deg,#111b30,#1a1835);border-color:#9caeff33}
+.v30-round-strip>b{font-size:22px;font-variant-numeric:tabular-nums}
+.v30-round-history{padding:15px 16px;background:linear-gradient(145deg,#101a2c,#0b1220);border-color:#ffffff17}
+.v30-round-history>header,.v30-live-panel>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.v30-round-history>header>div,.v30-live-panel>header>div{display:grid;gap:3px}
+.v30-round-history>header small,.v30-live-panel>header div small{font-size:8px;letter-spacing:.17em;color:#8999b7;font-weight:900}
+.v30-round-history>header>span{font-size:8px;color:#92a4c5;letter-spacing:.1em}
+.v30-round-history>div{gap:8px;padding:2px 1px 8px}
+.v30-coef-chip{display:grid;gap:3px;min-width:68px;padding:9px 10px;border-radius:12px;border:1px solid #ffffff14;background:linear-gradient(145deg,#1b2b46,#101a2d);cursor:pointer;transition:transform .18s,border-color .18s,filter .18s}
+.v30-coef-chip:active{transform:scale(.95)}
+.v30-coef-chip small{font-size:8px;color:#91a2c1}
+.v30-coef-chip b{font-size:13px;color:#dce9ff}
+.v30-coef-chip.hot{background:linear-gradient(145deg,#4a321d,#241a17);border-color:#ffca6c55}
+.v30-coef-chip.hot b{color:#ffd58a}
+.v29-actions{max-width:980px;margin:12px auto}
+.v30-bet-grid{gap:14px}
+.v30-bet-slot{padding:17px;border-radius:20px;background:linear-gradient(150deg,#17233a,#0c1424);border:1px solid #ffffff1b;box-shadow:0 14px 35px #0004}
+.v30-bet-slot header b{font-size:12px;letter-spacing:.12em}
+.v30-bet-slot header small{padding:5px 8px;border-radius:99px;background:#ffffff0b}
+.v30-bet-slot input{padding:13px;border-radius:12px;background:#070e1b;border-color:#ffffff24;font-size:16px}
+.v30-presets button{padding:9px 4px;border-radius:9px;background:#ffffff0b;border-color:#ffffff18;font-weight:800}
+.v30-place,.v30-cashout{min-height:46px;border-radius:13px;font-size:11px;letter-spacing:.08em;box-shadow:0 8px 20px #0003;transition:filter .2s,transform .2s}
+.v30-place:active,.v30-cashout:active{transform:scale(.98)}
+.v30-live-panel{padding:16px;background:linear-gradient(145deg,#101a2c,#0a111f);border-color:#ffffff17}
+.v30-live-panel header b{font-size:11px;letter-spacing:.12em}
+.v30-live-row{padding:10px 4px;border-bottom-color:#ffffff10}
+.v29-message{padding:13px 16px;background:#101a2b;border:1px solid #ffffff16;color:#c5d1e8}
+.v29-history{padding:17px;background:linear-gradient(145deg,#101a2c,#0a111e);border:1px solid #ffffff17}
+.v29-history h2{font-size:12px;letter-spacing:.14em}
+#v29Proof{margin-top:12px;padding:16px;border-radius:16px;background:#070d18;border:1px solid #ffffff20;overflow-wrap:anywhere}
+#v29Proof p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff12;font-size:11px;color:#aebbd3}
+#v29Proof code{max-width:100%;overflow-wrap:anywhere;color:#8fe8ca}
+.v31-proof-head{display:grid;gap:4px;margin-bottom:10px}
+.v31-proof-head small{font-size:8px;letter-spacing:.18em;color:#8ea2c6}
+.v31-proof-head b{font-size:14px;color:#f6f8ff}
+@keyframes v31Pulse{50%{opacity:.35;transform:scale(.72)}}
+
+/* SkyMe MG — cinematic sunrise, wind ribbons and smooth flight sweep */
+.v29-stage[data-game="skyme"]{background:linear-gradient(180deg,#071d43 0%,#145987 48%,#e49a62 115%);border-color:#72c8ff88}
+.v29-stage[data-game="skyme"] .v29-stage-center{border-color:#a7e1ff44}
+.v29-stage[data-game="skyme"] .v29-stage-orb{background:linear-gradient(145deg,#f8d98b,#e58a55);color:#fff4d6;box-shadow:0 0 36px #ffc36a77}
+.v29-stage[data-game="skyme"] .v29-stage-center>b{color:#fff1d4;text-shadow:0 0 30px #ffcf8a88}
+.v29-stage[data-game="skyme"] .skyme-cloud{filter:drop-shadow(0 12px 16px #061b3555);opacity:.72}
+.v29-stage[data-game="skyme"] .cloud-a{animation:skymeDrift 18s linear infinite}
+.v29-stage[data-game="skyme"] .cloud-b{animation:skymeDrift 26s linear infinite reverse}
+.v29-stage[data-game="skyme"] .skyme-aircraft{animation:skymeFlight 5.5s ease-in-out infinite}
+.v29-stage[data-game="skyme"] .skyme-flight-path{animation:skymeTrail 3s linear infinite}
+@keyframes skymeDrift{0%{transform:translateX(-18px)}50%{transform:translateX(32px) translateY(-9px)}100%{transform:translateX(-18px)}}
+@keyframes skymeFlight{0%,100%{transform:translate(0,12px) rotate(-5deg)}50%{transform:translate(48px,-28px) rotate(-12deg)}}
+@keyframes skymeTrail{0%{opacity:.15;transform:scaleX(.5)}50%{opacity:.8;transform:scaleX(1)}100%{opacity:.15;transform:scaleX(.5)}}
+
+/* OriZ MG — deep-space observatory, independently rotating orbital layers */
+.v29-stage[data-game="oriz"]{background:radial-gradient(ellipse at 50% 46%,#4c4aa8 0,#18245e 34%,#080d2a 75%,#040711 100%);border-color:#9d91ff88}
+.v29-stage[data-game="oriz"] .v29-stage-center{background:linear-gradient(145deg,#090d28dd,#080b20a8);border-color:#b7adff44}
+.v29-stage[data-game="oriz"] .v29-stage-orb{background:radial-gradient(circle at 35% 28%,#f0e5ff,#7963e8 40%,#27205c);color:#fff;box-shadow:0 0 44px #9e8aff99}
+.v29-stage[data-game="oriz"] .v29-stage-center>b{color:#e4ddff;text-shadow:0 0 28px #a18affaa}
+.v29-stage[data-game="oriz"] .oriz-ring.ring-one{animation:orizOrbit 9s linear infinite}
+.v29-stage[data-game="oriz"] .oriz-ring.ring-two{animation:orizOrbit 14s linear infinite reverse}
+.v29-stage[data-game="oriz"] .oriz-ring.ring-three{animation:orizOrbit 21s linear infinite}
+.v29-stage[data-game="oriz"] .oriz-core{animation:orizCore 3.5s ease-in-out infinite}
+@keyframes orizOrbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes orizCore{0%,100%{filter:drop-shadow(0 0 10px #b4a4ff);transform:scale(.94)}50%{filter:drop-shadow(0 0 28px #d5caff);transform:scale(1.08)}}
+
+/* ProteX — industrial launch bay, heat pulses and exhaust thrust */
+.v29-stage[data-game="protex"]{background:radial-gradient(ellipse at 50% 75%,#7b3026 0,#30191d 38%,#100e18 78%,#080b12 100%);border-color:#ff895c88}
+.v29-stage[data-game="protex"] .v29-stage-center{background:linear-gradient(145deg,#1b1015e8,#0b0d16c9);border-color:#ff9c7544}
+.v29-stage[data-game="protex"] .v29-stage-orb{background:linear-gradient(145deg,#ffe0a0,#e95b37 52%,#74242d);color:#fff;box-shadow:0 0 40px #ff714c88}
+.v29-stage[data-game="protex"] .v29-stage-center>b{color:#ffd6bd;text-shadow:0 0 26px #ff795b99}
+.v29-stage[data-game="protex"] .protex-rocket{animation:protexLaunch 4.8s cubic-bezier(.4,0,.2,1) infinite}
+.v29-stage[data-game="protex"] .protex-flame{animation:protexFlame .16s ease-in-out infinite alternate;filter:drop-shadow(0 0 20px #ff733c)}
+.v29-stage[data-game="protex"] .protex-grid{animation:protexGrid 12s linear infinite}
+@keyframes protexLaunch{0%,100%{transform:translateY(15px) rotate(-3deg)}50%{transform:translateY(-40px) rotate(3deg)}}
+@keyframes protexFlame{from{transform:scaleY(.75);opacity:.7}to{transform:scaleY(1.2);opacity:1}}
+@keyframes protexGrid{to{background-position:0 120px}}
+
+/* SpliX MG — neon twin-lane arena, travelling route pulse and gate sweep */
+.v29-stage[data-game="splix"]{background:radial-gradient(ellipse at 50% 0%,#176b69 0,#103c4b 36%,#071622 82%,#040b12 100%);border-color:#5df2d388}
+.v29-stage[data-game="splix"] .v29-stage-center{background:linear-gradient(145deg,#061c22e8,#07111dc9);border-color:#7df7db44}
+.v29-stage[data-game="splix"] .v29-stage-orb{background:linear-gradient(145deg,#c0fff1,#20c5a4 48%,#075b65);color:#052c2c;box-shadow:0 0 42px #47e8c188}
+.v29-stage[data-game="splix"] .v29-stage-center>b{color:#baffed;text-shadow:0 0 26px #44edc4aa}
+.v29-stage[data-game="splix"] .splix-path{background:linear-gradient(90deg,#47f4ce,#e0fff6,#3be3c6);background-size:200% 100%;animation:splixTravel 1.7s linear infinite}
+.v29-stage[data-game="splix"] .splix-node{box-shadow:0 0 20px #4af2cf44,inset 0 1px #ffffff55;animation:splixNode 2.2s ease-in-out infinite}
+.v29-stage[data-game="splix"] .node-left{animation-delay:.25s}.v29-stage[data-game="splix"] .node-right{animation-delay:.7s}
+.v29-stage[data-game="splix"] .node-goal{animation:splixGate 2.8s ease-in-out infinite}
+@keyframes splixTravel{to{background-position:200% 0}}
+@keyframes splixNode{0%,100%{filter:brightness(.85);transform:scale(.96)}50%{filter:brightness(1.35);transform:scale(1.06)}}
+@keyframes splixGate{0%,100%{box-shadow:0 0 14px #55f4d255}50%{box-shadow:0 0 34px #55f4d2aa}}
+@media(max-width:600px){.v31-game-identity{padding:11px;border-radius:15px}.v31-identity-mark{width:42px;height:42px;flex-basis:42px}.v31-live-pill{font-size:7px;padding:6px 8px}.v31-game-identity span:not(.v31-live-pill){font-size:9px}.v29-stage{min-height:390px}.v30-round-strip{padding:12px}.v30-bet-grid{grid-template-columns:1fr 1fr}.v30-bet-slot{padding:11px}}
+@media(prefers-reduced-motion:reduce){.v29-stage *,.v31-live-pill i{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+body.klsbet-reduced-motion .v29-stage *{animation:none!important}
+
+
+
+/* Each game gets its own page composition, not only a different color palette. */
+.v29-game-page[data-game]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-content:start;max-width:1240px;margin:0 auto}
+.v29-game-page[data-game]>.v29-game-header,
+.v29-game-page[data-game]>.v31-game-identity,
+.v29-game-page[data-game]>.v29-stage,
+.v29-game-page[data-game]>.v30-round-strip,
+.v29-game-page[data-game]>.v30-round-history,
+.v29-game-page[data-game]>.v29-actions,
+.v29-game-page[data-game]>.v30-live-panel,
+.v29-game-page[data-game]>.v29-message,
+.v29-game-page[data-game]>.v29-history{width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0}
+.v29-game-page[data-game]>.v29-game-header,
+.v29-game-page[data-game]>.v31-game-identity,
+.v29-game-page[data-game]>.v29-stage,
+.v29-game-page[data-game]>.v30-round-strip{grid-column:1/-1}
+.v29-game-page[data-game]>.v29-stage{grid-row:auto}
+.v29-game-page[data-game="skyme"]{background:radial-gradient(ellipse at 50% 0%,#173b5d55,transparent 45%),#070e19}
+.v29-game-page[data-game="skyme"]>.v30-round-history{grid-column:1}
+.v29-game-page[data-game="skyme"]>.v29-actions{grid-column:2}
+.v29-game-page[data-game="skyme"]>.v30-live-panel,
+.v29-game-page[data-game="skyme"]>.v29-message,
+.v29-game-page[data-game="skyme"]>.v29-history{grid-column:1/-1}
+.v29-game-page[data-game="oriz"]{background:radial-gradient(ellipse at 0 30%,#302d6a44,transparent 50%),#08091b}
+.v29-game-page[data-game="oriz"]>.v31-game-identity{grid-column:1;grid-row:2;align-self:stretch}
+.v29-game-page[data-game="oriz"]>.v29-stage{grid-column:2;grid-row:2 / span 2;min-height:510px}
+.v29-game-page[data-game="oriz"]>.v30-round-strip{grid-column:1;grid-row:3}
+.v29-game-page[data-game="oriz"]>.v29-actions{grid-column:1}
+.v29-game-page[data-game="oriz"]>.v30-round-history{grid-column:1}
+.v29-game-page[data-game="oriz"]>.v30-live-panel,
+.v29-game-page[data-game="oriz"]>.v29-message,
+.v29-game-page[data-game="oriz"]>.v29-history{grid-column:1/-1}
+.v29-game-page[data-game="protex"]{background:radial-gradient(ellipse at 100% 20%,#64291f44,transparent 48%),#100b10}
+.v29-game-page[data-game="protex"]>.v29-stage{grid-column:1/-1;min-height:470px}
+.v29-game-page[data-game="protex"]>.v29-actions{grid-column:1}
+.v29-game-page[data-game="protex"]>.v30-live-panel{grid-column:2;grid-row:auto}
+.v29-game-page[data-game="protex"]>.v30-round-history,
+.v29-game-page[data-game="protex"]>.v29-message,
+.v29-game-page[data-game="protex"]>.v29-history{grid-column:1/-1}
+.v29-game-page[data-game="splix"]{background:radial-gradient(ellipse at 50% 100%,#0f645a33,transparent 50%),#06151b}
+.v29-game-page[data-game="splix"]>.v29-stage{grid-column:1/-1;min-height:430px}
+.v29-game-page[data-game="splix"]>.v30-round-history{grid-column:1}
+.v29-game-page[data-game="splix"]>.v29-actions{grid-column:2}
+.v29-game-page[data-game="splix"]>.v30-live-panel,
+.v29-game-page[data-game="splix"]>.v29-message,
+.v29-game-page[data-game="splix"]>.v29-history{grid-column:1/-1}
+@media(max-width:700px){
+ .v29-game-page[data-game]{display:flex;flex-direction:column}
+ .v29-game-page[data-game]>*{width:100%}
+ .v29-game-page[data-game="oriz"]>.v29-stage{min-height:390px}
+ .v29-game-page[data-game="protex"]>.v30-live-panel{order:7}
+}

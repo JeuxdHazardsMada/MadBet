@@ -2,9 +2,9 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111111"><meta name="klsbet-version" content="2.4.30"><meta name="application-name" content="MadBet"><meta name="description" content="MadBet">
+  <meta name="theme-color" content="#111111"><meta name="klsbet-version" content="2.4.31"><meta name="application-name" content="MadBet"><meta name="description" content="MadBet">
   <title>MadBet</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=2.4.30">
+  <link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=2.4.31">
 
 <style id="klsbet-premium-pages-v238">
 /* MadBet v2.3.8 — premium sombre pages */
@@ -42,7 +42,7 @@
       <p class="muted">Connectez-vous ou créez votre compte pour découvrir nos jeux.</p>
       <div class="auth-promo-marquee" aria-label="Annonces et nouveautés"><div class="auth-promo-track"><span>✦ Découvrez nos jeux disponibles</span><span>♛ Consultez les nouveautés</span><span>🎁 Offres et annonces à venir</span><span>✦ Découvrez nos jeux disponibles</span><span>♛ Consultez les nouveautés</span><span>🎁 Offres et annonces à venir</span></div></div>
       <div class="auth-actions"><button class="primary-btn auth-main-btn" id="openLogin">Connexion <b>→</b></button><button class="secondary-auth-btn" id="openRegister">Créer un compte</button></div>
-      <footer class="auth-brand-footer"><img src="assets/klsbet-logo.svg" alt="Logo MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.4.30</strong></footer>
+      <footer class="auth-brand-footer"><img src="assets/klsbet-logo.svg" alt="Logo MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.4.31</strong></footer>
     </section>
 
     <section data-view="home" hidden class="casino-home">
@@ -112,10 +112,15 @@
         <div class="v29-scene v29-scene-splix"><div class="splix-node node-start">START</div><div class="splix-path path-left"></div><div class="splix-path path-right"></div><div class="splix-node node-left">LEFT</div><div class="splix-node node-right">RIGHT</div><div class="splix-path path-merge"></div><div class="splix-node node-goal">GATE <b id="splixGate">01</b></div><div class="splix-instruction">CHOOSE YOUR ROUTE · EVERY GATE COUNTS</div></div>
         <div class="v29-stage-center"><div class="v29-stage-orb" id="v29Orb">☁</div><small id="v29Status">VOL EN ATTENTE</small><b id="v29Multiplier">1.00×</b><p id="v29Description">Lancez une partie pour commencer.</p></div>
       </div>
+      <div class="v31-game-identity" id="v31GameIdentity">
+        <div class="v31-identity-mark" id="v31IdentityMark">✦</div>
+        <div><small id="v31IdentityKicker">MADBET EXCLUSIVE ENGINE</small><b id="v31IdentityTitle">LIVE GAME ARENA</b><span id="v31IdentityDesc">Un tour partagé · résultat serveur synchronisé</span></div>
+        <span class="v31-live-pill"><i></i> LIVE SERVER</span>
+      </div>
       <div class="v30-round-strip"><strong id="v29RoundNo">TOUR —</strong><span id="v29RoundPhase">SYNCHRONISATION</span><b id="v29Countdown">—</b><small id="v29RoundHash">HASH —</small></div>
-      <section class="v30-round-history"><b>30 DERNIERS COEFFICIENTS</b><div id="v30RoundHistory"><span>En attente des résultats…</span></div></section>
+      <section class="v30-round-history"><header><div><small>ARCHIVES LIVE</small><b>30 DERNIERS COEFFICIENTS</b></div><span>TOUCHER POUR LA PREUVE</span></header><div id="v30RoundHistory"><span>En attente des résultats…</span></div></section>
       <div class="v29-actions v30-bet-grid" id="v29Actions" hidden></div>
-      <section class="v30-live-panel"><header><b>MISES DU TOUR EN DIRECT</b><small>Tour partagé · joueurs connectés</small></header><div id="v30LiveBets"><p class="v30-empty">Chargement des mises…</p></div></section>
+      <section class="v30-live-panel"><header><div><small>ACTIVITÉ COLLECTIVE</small><b>MISES DU TOUR EN DIRECT</b></div><small>Tour partagé · joueurs connectés</small></header><div id="v30LiveBets"><p class="v30-empty">Chargement des mises…</p></div></section>
       <div class="v29-message" id="v29Message" aria-live="polite">Mise de 1 000 à 100 000 MGA.</div>
       <section class="v29-history"><h2>MES 30 DERNIÈRES PARTIES</h2><div id="v29History">Chargement…</div><div id="v29Proof" hidden></div></section>
     </section>
@@ -230,7 +235,7 @@
       <section class="profile-card profile-admin-card" id="profileAdminCard" hidden><div class="profile-admin-title"><span>♛</span><div><strong>Espace administrateur</strong><small>Gestion de la plateforme</small></div><b class="admin-live-badge">ADMIN</b></div><button type="button" class="profile-row" data-profile-admin="dashboard"><span class="profile-row-icon">▦</span><span>Tableau de bord</span><b>›</b></button><button type="button" class="profile-row" data-profile-admin="users"><span class="profile-row-icon">♙</span><span>Gestion des utilisateurs</span><b>›</b></button><button type="button" class="profile-row" data-profile-admin="audit"><span class="profile-row-icon">☷</span><span>Journal d’administration</span><b>›</b></button></section>
       <div class="profile-card profile-panel" id="profilePanel"><h2>Historiques</h2><div class="empty-state">Consultez ici l’historique réel de vos jeux.</div></div>
       <button class="profile-logout" id="profileLogout" type="button"><span>⇥</span> Déconnexion</button>
-      <section class="profile-support"><div class="profile-support-heading"><span class="profile-kicker">BESOIN D’AIDE ?</span><strong>Service client MadBet</strong></div><details open><summary>CONTACTER LE SERVICE CLIENT</summary><a href="mailto:madbet.mg@gmail.com">✉ <span>madbet.mg@gmail.com</span></a><a href="tel:+261383955105">☎ <span>Yas : +261 38 39 551 05</span></a><a href="tel:+261379594257">☎ <span>Orange : +261 37 95 942 57</span></a><a href="https://wa.me/261383955105" target="_blank" rel="noopener">☏ <span>Chat en direct</span></a></details><details><summary>AIDE ET MODE D’EMPLOI</summary><p>Pour toute question concernant votre compte ou votre portefeuille, contactez notre service client.</p></details><details><summary>INFORMATIONS GÉNÉRALES</summary><a href="legal/conditions.html">Conditions d’utilisation</a><a href="legal/confidentialite.html">Politique de confidentialité</a></details><div class="profile-responsible">Jeu responsable · Réservé aux personnes majeures</div><div class="profile-copyright profile-brand-footer"><img src="assets/klsbet-logo.svg" alt="MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.4.30</strong></div></section>
+      <section class="profile-support"><div class="profile-support-heading"><span class="profile-kicker">BESOIN D’AIDE ?</span><strong>Service client MadBet</strong></div><details open><summary>CONTACTER LE SERVICE CLIENT</summary><a href="mailto:madbet.mg@gmail.com">✉ <span>madbet.mg@gmail.com</span></a><a href="tel:+261383955105">☎ <span>Yas : +261 38 39 551 05</span></a><a href="tel:+261379594257">☎ <span>Orange : +261 37 95 942 57</span></a><a href="https://wa.me/261383955105" target="_blank" rel="noopener">☏ <span>Chat en direct</span></a></details><details><summary>AIDE ET MODE D’EMPLOI</summary><p>Pour toute question concernant votre compte ou votre portefeuille, contactez notre service client.</p></details><details><summary>INFORMATIONS GÉNÉRALES</summary><a href="legal/conditions.html">Conditions d’utilisation</a><a href="legal/confidentialite.html">Politique de confidentialité</a></details><div class="profile-responsible">Jeu responsable · Réservé aux personnes majeures</div><div class="profile-copyright profile-brand-footer"><img src="assets/klsbet-logo.svg" alt="MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.4.31</strong></div></section>
     </section>
     <section data-view="admin" hidden class="section admin-page">
       <div class="admin-heading"><div><p class="eyebrow">CENTRE DE CONTRÔLE SÉCURISÉ</p><h1>Administration</h1><p class="muted">Gestion des comptes, suivi de la plateforme et journal des actions.</p></div><button class="admin-refresh" id="adminRefresh" type="button" aria-label="Actualiser">↻ Actualiser</button></div>
@@ -311,5 +316,5 @@
 </div>
 <dialog id="authDialog"><form id="authForm" class="auth-box"><button type="button" class="close" id="authClose" aria-label="Fermer">×</button><a class="brand centered" aria-label="MadBet"><img src="assets/klsbet-logo.svg" alt="MadBet"></a><h2 id="authTitle">Connexion</h2><p class="muted" id="authSubtitle">Accédez à votre espace.</p><label id="fullNameField" hidden>Nom complet<input id="authFullName" autocomplete="name" placeholder="Votre nom"></label><label id="emailField">Adresse e-mail<input id="authEmail" type="email" autocomplete="email" placeholder="exemple@email.com" required></label><label id="passwordField">Mot de passe<input id="authPassword" type="password" autocomplete="current-password" minlength="10" required></label><label id="otpField" hidden>Code de vérification e-mail<input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code reçu par e-mail"></label><p id="authFeedback" class="auth-feedback" role="alert" aria-live="polite" hidden></p><label id="ageField" hidden class="age-confirm"><input id="ageConfirmed" type="checkbox"> Je confirme avoir 18 ans ou plus.</label><button class="primary-btn full auth-submit" id="authSubmit" type="submit">Se connecter</button><button class="text-link full" id="authSwitch" type="button">Créer un compte</button><small id="authHelp">Inscription avec une adresse e-mail valide.</small></form></dialog>
   <script>window.MadBet_API_URL='https://madbet-1.onrender.com/api';window.MadBet_SUPABASE_URL='https://abvxuyygzlsxmmlhmjdk.supabase.co';window.MadBet_SUPABASE_KEY='sb_publishable_YZ4LE8pQ4Y9mbx5ghiEoWg_AANigRA2';window.KLSBET_API_URL=window.MadBet_API_URL;window.KLSBET_SUPABASE_URL=window.MadBet_SUPABASE_URL;window.KLSBET_SUPABASE_KEY=window.MadBet_SUPABASE_KEY;</script>
-  <script src="network-status.js?v=2.4.30"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=2.4.30"></script><script src="admin-enhancements.js?v=2.4.30"></script>
+  <script src="network-status.js?v=2.4.31"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=2.4.31"></script><script src="admin-enhancements.js?v=2.4.31"></script>
 </body></html>
