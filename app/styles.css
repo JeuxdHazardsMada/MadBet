@@ -2378,7 +2378,7 @@ body.klsbet-reduced-motion .v29-stage *{animation:none!important}
 }
 
 
-/* MadBet 2.4.32 — game-specific consoles and layout systems */
+/* MadBet 2.4.33 — game-specific engine labels and layout systems */
 .v32-console{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 18px;border-radius:18px;background:linear-gradient(120deg,#111d31,#0a1220);border:1px solid #ffffff20;box-shadow:0 14px 34px #0005}
 .v32-console-title{display:grid;gap:4px;min-width:0}
 .v32-console-title small{font-size:8px;letter-spacing:.19em;font-weight:900;color:#9cb0d3}
@@ -2434,3 +2434,11 @@ body.klsbet-reduced-motion .v29-stage *{animation:none!important}
  .v29-game-page[data-game="splix"] .v31-game-identity{grid-column:2}
 }
 @media(max-width:600px){.v32-console{padding:12px;grid-template-columns:minmax(0,1fr) auto}.v32-console-title span{font-size:9px}.v32-console-metric{min-width:68px;padding:8px}.v29-game-page[data-game="oriz"] .v29-stage{min-height:440px}}
+
+
+/* MadBet v2.4.33 — labels des moteurs propres à chaque jeu */
+.v33-model-label{display:block;margin-top:8px;color:#a9b8c9;font-size:9px;font-weight:800;letter-spacing:.12em;font-style:normal;line-height:1.5}
+.v29-game-page[data-game="skyme"] .v33-model-label{color:#83d8ff}
+.v29-game-page[data-game="oriz"] .v33-model-label{color:#c1b4ff}
+.v29-game-page[data-game="protex"] .v33-model-label{color:#ffad82}
+.v29-game-page[data-game="splix"] .v33-model-label{color:#76f5d8}
