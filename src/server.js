@@ -14,7 +14,7 @@ const origins = (process.env.FRONTEND_ORIGIN || 'http://localhost:5500').split('
 app.use(cors({ origin: origins, credentials:true }));
 app.use(express.json({ limit:'20kb' }));
 app.use('/api', rateLimit({ windowMs:15*60*1000, limit:5000, standardHeaders:true, legacyHeaders:false }));
-app.get('/api/health', (_req,res) => res.json({ status:'ok', app:'MadBet API', gameScheduler: gameSchedulerEnabled }));
+app.get('/api/health', (_req,res) => res.json({ status:'ok', app:'MadBet API', gameScheduler: gameSchedulerEnabled, gameSchedulerStatus: !gameSchedulerEnabled ? 'disabled' : (Object.values(schedulerGames).every(x => x.lastSuccessAt) && !Object.values(schedulerGames).some(x => x.lastError) ? 'ok' : 'degraded'), games: schedulerGames, schedulerLastSuccessAt, schedulerLastError }));
 app.use('/api/auth', authRoutes);
 app.use('/api/aviator', aviatorRoutes);
 app.use('/api/jetx', jetxRoutes);
@@ -22,12 +22,15 @@ app.use((req,res) => res.status(404).json({ error:`Route API introuvable: ${req.
 app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({ error:'Erreur serveur MadBet.' }); });
 // Always-on round driver: it advances both shared crash games even when no player is connected.
 // The service-role key stays on the backend and is never sent to the browser.
-const serviceRoleKey = process.env.SUPABASE_SECRET_KEY;
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
 const supabaseUrl = process.env.SUPABASE_URL;
 const gameSchedulerEnabled = Boolean(serviceRoleKey && supabaseUrl);
 let schedulerBusy = false;
 let schedulerTimer = null;
 const schedulerLastErrorAt = new Map();
+let schedulerLastSuccessAt = null;
+let schedulerLastError = null;
+const schedulerGames = { aviator: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, jetx: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 } };
 if (gameSchedulerEnabled) {
   const adminSupabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
@@ -37,18 +40,30 @@ if (gameSchedulerEnabled) {
     schedulerBusy = true;
     try {
       // The SQL RPC is idempotent and serializes round creation with an advisory lock.
+      let tickFailed = false;
       for (const game of ['aviator', 'jetx']) {
         const rpc = game === 'aviator' ? 'klsbet_aviator_state' : 'klsbet_jetx_live';
         const { error } = await adminSupabase.rpc(rpc);
         if (error) {
+          tickFailed = true;
+          schedulerGames[game].lastError = error.message;
+          schedulerGames[game].consecutiveFailures += 1;
+          schedulerLastError = `${game}: ${error.message}`;
           const lastLogged = schedulerLastErrorAt.get(game) || 0;
           if (Date.now() - lastLogged >= 30000) {
             console.error(`[game-scheduler] ${game}: ${error.message}`);
             schedulerLastErrorAt.set(game, Date.now());
           }
-        } else schedulerLastErrorAt.delete(game);
+        } else {
+          schedulerLastErrorAt.delete(game);
+          schedulerGames[game].lastSuccessAt = new Date().toISOString();
+          schedulerGames[game].lastError = null;
+          schedulerGames[game].consecutiveFailures = 0;
+        }
       }
+      if (!tickFailed) { schedulerLastSuccessAt = new Date().toISOString(); schedulerLastError = null; }
     } catch (error) {
+      schedulerLastError = error?.message || String(error);
       console.error('[game-scheduler] tick failed:', error?.message || error);
     } finally {
       schedulerBusy = false;
@@ -59,7 +74,7 @@ if (gameSchedulerEnabled) {
   void advanceSharedRounds();
   console.log('[game-scheduler] AviaD + JetAv continuous rounds enabled');
 } else {
-  console.warn('[game-scheduler] disabled: configure SUPABASE_SECRET_KEY on the backend');
+  console.warn('[game-scheduler] disabled: configure SUPABASE_SERVICE_ROLE_KEY on the backend');
 }
 
 const port = Number(process.env.PORT || 4000);
