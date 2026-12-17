@@ -2443,7 +2443,7 @@ body.klsbet-reduced-motion .v29-stage *{animation:none!important}
 .v29-game-header h1{font-size:clamp(20px,2vw,29px);font-weight:950;letter-spacing:-.04em}
 .v29-game-header>strong{font-size:12px;color:#fff;padding:9px 13px;border-radius:12px;background:#ffffff0b;border:1px solid #ffffff1c}
 .v29-stage{grid-column:2;grid-row:2 / span 2;width:100%;max-width:none;min-height:clamp(390px,39vw,590px);margin:0;border-radius:25px;box-shadow:0 24px 65px #0009,inset 0 1px #ffffff25}
-.v31-game-identity{display:none;grid-column:1/-1;grid-row:3;align-items:center;gap:12px;padding:11px 15px;border-radius:16px;background:#ffffff08;border:1px solid #ffffff18}
+.v31-game-identity{grid-column:1/-1;grid-row:3;display:flex;align-items:center;gap:12px;padding:11px 15px;border-radius:16px;background:#ffffff08;border:1px solid #ffffff18}
 .v30-round-strip{grid-column:1/-1;grid-row:4;max-width:none;width:100%;margin:0;display:flex;gap:12px;align-items:center;padding:11px 15px;border-radius:14px;background:#0b1020;border:1px solid #ffffff18}
 .v30-round-history{grid-column:3;grid-row:2;max-width:none;width:100%;min-width:0;margin:0;padding:13px;border-radius:18px;background:#0a0e1c;border:1px solid #ffffff20;box-shadow:0 14px 35px #0007}
 .v30-round-history>header{display:grid;gap:5px;margin-bottom:10px}.v30-round-history>header b{font-size:11px;letter-spacing:.12em}.v30-round-history>header span{font-size:8px;color:#8ea0bb}
@@ -2482,5 +2482,70 @@ body.klsbet-reduced-motion .v29-stage *{animation:none!important}
 .v29-game-page[data-game="skyme"] .skyme-aircraft{font-size:clamp(48px,6vw,82px);filter:drop-shadow(0 12px 15px #001c3e99)}
 .v29-game-page .v30-round-history,.v29-game-page .v29-actions,.v29-game-page .v30-live-panel,.v29-game-page .v29-history{backdrop-filter:blur(14px)}
 @media(max-width:900px){.v29-game-page{grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr);}.v29-stage{grid-column:2;grid-row:2 / span 2}.v30-round-history{grid-column:1/-1;grid-row:4}.v30-round-strip{grid-row:5}.v29-actions{grid-column:1;grid-row:2 / span 2}.v30-live-panel{grid-row:6}.v29-message{grid-row:7}.v29-history{grid-row:8}#v30RoundHistory{grid-template-columns:repeat(5,minmax(0,1fr));max-height:unset}}
-@media(max-width:620px){.v29-game-page{display:flex;flex-direction:column;gap:10px;padding:10px}.v29-game-header,.v31-game-identity,.v30-round-strip,.v30-round-history,.v29-actions,.v29-stage,.v30-live-panel,.v29-message,.v29-history{width:100%;max-width:none;margin:0}.v29-game-header{min-height:58px;padding:8px 10px}.v29-game-header h1{font-size:19px}.v29-stage,.v29-game-page[data-game] .v29-stage{min-height:310px;height:310px;order:2;border-radius:20px}.v29-actions{order:3;grid-template-columns:1fr 1fr}.v32-console{grid-column:1/-1}.v30-bet-slot{min-width:0}.v30-round-history{order:4}.v30-round-strip{order:5;flex-wrap:wrap}.v31-game-identity{display:flex;order:1}.v30-live-panel{order:6}.v29-message{order:7}.v29-history{order:8}#v30RoundHistory{grid-template-columns:repeat(4,minmax(0,1fr));max-height:180px}.v30-round-history>header{display:flex;justify-content:space-between;align-items:center}.v30-round-history>header b{font-size:10px}.v30-round-history>header span{font-size:7px}.v29-actions .v30-bet-slot{padding:9px}.v30-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.v30-place,.v30-cashout{font-size:9px}.v30-round-strip{gap:7px;padding:10px}.v30-round-strip>*{font-size:9px}}
+@media(max-width:620px){.v29-game-page{display:flex;flex-direction:column;gap:10px;padding:10px}.v29-game-header,.v31-game-identity,.v30-round-strip,.v30-round-history,.v29-actions,.v29-stage,.v30-live-panel,.v29-message,.v29-history{width:100%;max-width:none;margin:0}.v29-game-header{min-height:58px;padding:8px 10px}.v29-game-header h1{font-size:19px}.v29-stage,.v29-game-page[data-game] .v29-stage{min-height:310px;height:310px;order:2;border-radius:20px}.v29-actions{order:3;grid-template-columns:1fr 1fr}.v32-console{grid-column:1/-1}.v30-bet-slot{min-width:0}.v30-round-history{order:4}.v30-round-strip{order:5;flex-wrap:wrap}.v31-game-identity{order:1}.v30-live-panel{order:6}.v29-message{order:7}.v29-history{order:8}#v30RoundHistory{grid-template-columns:repeat(4,minmax(0,1fr));max-height:180px}.v30-round-history>header{display:flex;justify-content:space-between;align-items:center}.v30-round-history>header b{font-size:10px}.v30-round-history>header span{font-size:7px}.v29-actions .v30-bet-slot{padding:9px}.v30-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.v30-place,.v30-cashout{font-size:9px}.v30-round-strip{gap:7px;padding:10px}.v30-round-strip>*{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.v29-game-page .v29-stage *,.v29-game-page .v31-live-pill i{animation:none!important;transition:none!important}}
+
+
+/* MadBet v2.4.37 — four crash games: reference-inspired live dashboard */
+.v29-game-page{--game-a:#8b35ff;--game-b:#e500ff;--game-glow:rgba(145,40,255,.32);display:grid;grid-template-columns:minmax(220px,260px) minmax(0,1fr) minmax(175px,205px);grid-template-areas:"head head head" "stage stage stage" "identity identity identity" "round round round" "actions actions history" "live live history" "message message message" "myhistory myhistory myhistory";gap:10px;max-width:1500px;margin:auto;padding:14px clamp(10px,2vw,24px) 30px;background:radial-gradient(ellipse at 50% 0%,var(--game-glow),transparent 48%),#050711}
+.v29-game-header{grid-area:head;max-width:none;margin:0;min-height:62px;padding:9px 14px;border-radius:17px;background:linear-gradient(110deg,#111326,#090d1b);border-color:color-mix(in srgb,var(--game-a) 55%,#ffffff22)}
+.v29-game-header h1{font-size:clamp(19px,2.4vw,27px)}
+.v29-stage{grid-area:stage;max-width:none;width:100%;min-height:clamp(270px,34vw,410px);margin:0;border-radius:23px;border-color:color-mix(in srgb,var(--game-a) 60%,#ffffff25);background:linear-gradient(145deg,#10172c,#080b18);box-shadow:0 18px 55px #0009,inset 0 0 55px var(--game-glow)}
+.v31-game-identity{grid-area:identity;max-width:none;margin:0;border-color:color-mix(in srgb,var(--game-a) 48%,#ffffff20);background:linear-gradient(100deg,#111528,#090d1b)}
+.v30-round-strip{grid-area:round;margin:0;border-color:color-mix(in srgb,var(--game-a) 55%,#ffffff20);background:linear-gradient(100deg,#111326,#090d1b)}
+.v29-actions{grid-area:actions;max-width:none;width:100%;margin:0;align-content:start;border-radius:17px;border-color:color-mix(in srgb,var(--game-a) 45%,#ffffff20);background:linear-gradient(155deg,#111528,#090d19)}
+.v30-bet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v30-bet-slot{border-color:color-mix(in srgb,var(--game-a) 40%,#ffffff1c);background:linear-gradient(155deg,#171a31,#0b0e1d)}
+.v30-bet-slot input:focus{outline:2px solid var(--game-a);outline-offset:1px}
+.v30-bet-slot .v30-place,.v30-bet-slot .v30-cashout{background:linear-gradient(110deg,var(--game-a),var(--game-b));border:0;box-shadow:0 7px 22px var(--game-glow)}
+.v30-round-history{grid-area:history;align-self:stretch;margin:0;padding:12px;border-radius:17px;border-color:color-mix(in srgb,var(--game-a) 48%,#ffffff20);background:linear-gradient(160deg,#111528,#090d19)}
+.v30-round-history>header{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.v30-round-history>header b{display:block;color:#f6f7ff;font-size:11px;letter-spacing:.07em}
+.v30-round-history>header small,.v30-round-history>header span{font-size:9px;color:#9da9c8}
+.v30-round-history>div{display:flex;flex-direction:column;gap:6px;overflow:visible}
+.v30-coef-chip{width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 9px;border:1px solid #ffffff12;background:#111a2c;color:#a7ffd0;border-radius:9px}
+.v30-coef-chip b{font-size:13px;color:#27f0a0}.v30-coef-chip.hot{background:#2b1b3d;border-color:color-mix(in srgb,var(--game-a) 55%,transparent);color:#fff}
+.v30-coef-chip.hot b{color:#ffd46b}
+.v30-live-panel{grid-area:live;margin:0;border-radius:16px;border-color:color-mix(in srgb,var(--game-a) 40%,#ffffff20);background:#0c1020}
+.v29-message{grid-area:message;max-width:none;margin:0;border-color:color-mix(in srgb,var(--game-a) 40%,#ffffff20)}
+.v29-history{grid-area:myhistory;max-width:none;margin:0;border-color:color-mix(in srgb,var(--game-a) 40%,#ffffff20);background:#0c1020}
+.v29-stage-center{min-width:min(430px,92%);padding:16px 22px;background:linear-gradient(145deg,#070b19d9,#070b1699);border-color:color-mix(in srgb,var(--game-a) 45%,#ffffff25);box-shadow:0 0 45px var(--game-glow)}
+.v29-stage>b,.v29-stage-center>b{font-size:clamp(42px,7vw,76px);text-shadow:0 0 28px var(--game-glow)}
+.v29-stage-center small{color:#d6d8ff}
+.v29-stage-center p{max-width:500px}
+.v29-game-page[data-game="splix"],body[data-madbet-v31-game="splix"] .v29-game-page{--game-a:#9b31ff;--game-b:#ed18ff;--game-glow:rgba(145,25,255,.38)}
+.v29-game-page:has(#v29Stage[data-game="oriz"]){--game-a:#ff9e18;--game-b:#ffe15a;--game-glow:rgba(255,157,24,.34)}
+.v29-game-page:has(#v29Stage[data-game="protex"]){--game-a:#ff263e;--game-b:#ff6a22;--game-glow:rgba(255,38,62,.34)}
+.v29-game-page:has(#v29Stage[data-game="skyme"]){--game-a:#08a9ff;--game-b:#34e3ff;--game-glow:rgba(0,151,255,.34)}
+.v29-stage[data-game="oriz"]{background:radial-gradient(circle at 50% 50%,#3c1c5c,#100d25 58%,#070b19)}
+.v29-stage[data-game="protex"]{background:radial-gradient(ellipse at 50% 65%,#8d241b,#250c16 52%,#090914)}
+.v29-stage[data-game="splix"]{background:radial-gradient(circle at 50% 45%,#40106e,#100c2b 58%,#080817)}
+.v29-stage[data-game="skyme"]{background:linear-gradient(145deg,#0a5da8,#38a8ed 48%,#061b47)}
+.v29-stage[data-game="skyme"] .v29-stage-center{background:#06152cbb}
+.v29-stage[data-game="protex"] .v29-stage-center{background:#260a12c9}
+.v29-stage[data-game="oriz"] .v29-stage-center{background:#160d2bc9}
+.v29-stage[data-game="splix"] .v29-stage-center{background:#120a2bc9}
+.v29-stage[data-game="skyme"] .v29-stage-orb{background:radial-gradient(circle at 35% 25%,#d9f8ff,#138ee9 65%);color:#fff}
+.v29-stage[data-game="protex"] .v29-stage-orb{background:radial-gradient(circle at 35% 25%,#ffd18a,#d62921 68%);color:#fff}
+.v29-stage[data-game="oriz"] .v29-stage-orb{background:radial-gradient(circle at 35% 25%,#fff1ae,#a64aff 68%);color:#fff}
+.v29-stage[data-game="splix"] .v29-stage-orb{background:radial-gradient(circle at 35% 25%,#f5c6ff,#8a26ff 68%);color:#fff}
+@media(max-width:900px){.v29-game-page{grid-template-columns:minmax(0,1fr) minmax(155px,190px);grid-template-areas:"head head" "stage stage" "identity identity" "round round" "actions history" "live history" "message message" "myhistory myhistory"}.v30-bet-grid{grid-template-columns:1fr}.v30-round-history>div{max-height:420px;overflow:auto}}
+@media(max-width:620px){.v29-game-page{display:flex;flex-direction:column;padding:9px 8px 24px;gap:9px}.v29-game-header,.v31-game-identity,.v30-round-strip,.v30-round-history,.v29-actions,.v30-live-panel,.v29-message,.v29-history{width:100%;max-width:none}.v29-stage{min-height:285px}.v29-stage-center{min-width:88%;padding:13px 10px}.v29-stage-center p{font-size:10px}.v30-bet-grid{grid-template-columns:1fr 1fr}.v30-round-history>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}.v30-coef-chip{padding:7px}.v30-live-panel{order:7}.v29-message{order:8}.v29-history{order:9}.v29-game-header>strong{font-size:11px}.v31-live-pill{font-size:8px;padding:6px}}
+
+.v29-game-header{max-width:none;display:flex;flex-wrap:wrap}
+.v34-game-nav{display:flex;align-items:center;justify-content:center;gap:7px;margin-left:auto}
+.v34-game-nav button{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border:1px solid #ffffff18;border-radius:999px;background:#ffffff0a;color:#e9edff;font-size:11px;font-weight:800;white-space:nowrap}
+.v34-game-nav button:active{transform:scale(.97)}
+.v34-focus-pulse{animation:v34pulse .85s ease}
+@keyframes v34pulse{50%{box-shadow:0 0 0 3px var(--game-a),0 0 28px var(--game-glow)}}
+@media(max-width:620px){.v29-game-header{gap:7px}.v34-game-nav{order:3;width:100%;margin:0;justify-content:space-between}.v34-game-nav button{flex:1;justify-content:center;padding:8px 5px;font-size:10px}.v29-game-header>strong{margin-left:auto}.v30-round-history{order:6}.v29-actions{order:5}.v30-live-panel{order:7}.v29-message{order:8}.v29-history{order:9}}
+
+/* Desktop composition: stake panel | live arena | recent rounds */
+@media(min-width:901px){
+ .v29-game-page{grid-template-areas:"head head head" "actions stage history" "identity identity identity" "round round round" "live live live" "message message message" "myhistory myhistory myhistory";align-items:stretch}
+ .v29-stage{min-height:clamp(390px,38vw,500px);height:100%;margin:0}
+ .v29-actions{height:100%;align-content:start}
+ .v30-round-history{height:100%;max-height:500px;overflow:auto}
+ .v30-round-history>div{max-height:410px;overflow:auto}
+ .v30-bet-grid{grid-template-columns:1fr}
+}
