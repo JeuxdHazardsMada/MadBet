@@ -442,7 +442,7 @@ function renderCrashGames() {
   const visibleGames = crashCatalogue.slice(0, 6);
   crashGrid.innerHTML = visibleGames.map((game,localIndex)=>{
     const index = start + localIndex;
-    const active = game.key === 'aviator' || game.name === 'JetX' || ['skyme','oriz','protex','splix'].includes(game.key);
+    const active = game.key === 'aviator' || game.name === 'JetX' || ['skyme','oriz','protex','splix'].includes(String(game.key||'').toLowerCase());
     const displayName = game.name === 'JetX' ? 'JetAv MG' : game.key === 'aviator' ? 'AviaD MG' : game.name;
     return `<button type="button" class="crash-game-card art-${game.art} ${active?'is-active':'is-pending'}" data-crash-game="${index}" aria-label="${active?'Ouvrir':'Jeu en attente'} ${displayName}"><span class="crash-art-symbol" aria-hidden="true">${game.mark}</span><span class="crash-art-title">${displayName}</span><span class="crash-game-state">${active?'ACTIF':'EN ATTENTE'}</span></button>`;
   }).join('');
@@ -518,8 +518,12 @@ document.addEventListener('click',event=>{
   const keno=event.target.closest('[data-open-keno]');if(keno){window.KLSBET_KENO_OPEN?.();return;}const minos=event.target.closest('[data-open-minos]');if(minos){window.KLSBET_MINOS_OPEN?.();return;}
   const button=event.target.closest('[data-crash-game]'); if(!button)return;
   const game=crashCatalogue[Number(button.dataset.crashGame)]; if(!game)return;
-  if(game.key==='aviator'){showView('game');return;} if(game.name==='JetX'){showView('jetx');return;}
-  if(['skyme','oriz','protex','splix'].includes(game.key)){window.MADBET_V30_OPEN?.(game.key);return;}
+  const gameKey=String(game.key||'').toLowerCase();
+  if(gameKey==='aviator'){showView('game');return;} if(game.name==='JetX'){showView('jetx');return;}
+  if(['skyme','oriz','protex','splix'].includes(gameKey)){window.MADBET_V30_OPEN?.(gameKey);return;}
+  const visibleName=String(game.name||'').toLowerCase();
+  const activeAlias=visibleName.includes('skyme')?'skyme':visibleName.includes('oriz')?'oriz':visibleName.includes('protex')?'protex':visibleName.includes('splix')?'splix':null;
+  if(activeAlias){window.MADBET_V30_OPEN?.(activeAlias);return;}
   showUnavailableCrash(game.name);
 });
 $('#casinoWalletShortcut')?.addEventListener('click',()=>{showView('profile');loadDemoWallet();setProfileTab('deposit');});
@@ -1129,7 +1133,7 @@ function klsbetAnimateMoney(element, target){
 const aviatorCashGame = (() => {
   const fmt=n=>Math.round(Number(n)||0).toLocaleString('fr-FR');
   const el=id=>document.getElementById(id);
-  let round=null, bets={one:null,two:null}, placingBets={one:false,two:false}, phase='WAITING', currentMultiplier=1, pollTimer=null, tickTimer=null, busy=false, lastRoundId=null, lastCountdownSecond=null, serverOffsetMs=0, publicActivity={current:[],previous:[],top:null,history:[],participants:0}, activityTab='current', activityPage=0, lastActivityRoundId=null, lastActivityAt=0, autoBetRound={one:null,two:null}, autoCashoutBusy={one:false,two:false};
+  let round=null, bets={one:null,two:null}, placingBets={one:false,two:false}, phase='WAITING', currentMultiplier=1, pollTimer=null, tickTimer=null, aviatorFrame=null, busy=false, lastRoundId=null, lastCountdownSecond=null, serverOffsetMs=0, publicActivity={current:[],previous:[],top:null,history:[],participants:0}, activityTab='current', activityPage=0, lastActivityRoundId=null, lastActivityAt=0, autoBetRound={one:null,two:null}, autoCashoutBusy={one:false,two:false};
   const setMessage=(msg)=>{if(el('gameMessage'))el('gameMessage').textContent=msg;};
   function updateWallet(){if(el('aviatorBalance'))el('aviatorBalance').textContent=`${fmt(cashBalance)} MGA`;}
   function setPlane(mult){const progress=Math.min(1,Math.max(0,(mult-1)/8));const plane=el('livePlane');if(!plane)return;plane.style.left=`${17+progress*68}%`;plane.style.top=`${60-progress*43}%`;plane.classList.add('plane-flying');el('aviatorCurve')?.classList.add('path-active');}
@@ -1370,15 +1374,36 @@ const aviatorCashGame = (() => {
   document.querySelectorAll('[data-demo-bet]').forEach(btn=>btn.addEventListener('click',()=>placeBet(btn.dataset.demoBet)));
   document.querySelectorAll('[data-demo-cashout]').forEach(btn=>btn.addEventListener('click',()=>cashout(btn.dataset.demoCashout)));
   ['demoStakeOne','demoStakeTwo'].forEach(id=>el(id)?.addEventListener('input',updateCards));
-  function start(){if(pollTimer){KLSBET_AUDIO.play('aviator',phase);return;}KLSBET_AUDIO.unlock();updateWallet();loadAviatorHistory();refreshState();pollTimer=setInterval(refreshState,700);tickTimer=setInterval(()=>{if(phase==='WAITING'&&round){const remaining=Math.max(0,Math.ceil((new Date(round.starts_at).getTime()-(Date.now()+serverOffsetMs))/1000));if(remaining!==lastCountdownSecond){lastCountdownSecond=remaining;KLSBET_AUDIO.countdown('aviator',remaining);}setMessage(remaining>0?`DÉCOLLAGE DANS ${remaining}`:'GO MG');}else if(phase==='FLYING'&&round){lastCountdownSecond=null;const elapsed=(Date.now()+serverOffsetMs-new Date(round.starts_at).getTime())/1000;currentMultiplier=Math.exp(Math.max(0,elapsed)*0.115);if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;setPlane(currentMultiplier);updateCards();
-      ['one','two'].forEach(key=>{
-        const target=Number(document.querySelector(`[data-auto-cashout="${key}"]`)?.value||0);
-        const bet=bets[key];
-        if(document.querySelector(`[data-auto-cashout-enabled="${key}"]`)?.checked&&target>=1.01&&bet?.status==='active'&&currentMultiplier>=target&&!autoCashoutBusy[key]){
-          autoCashoutBusy[key]=true;cashout(key).finally(()=>{autoCashoutBusy[key]=false;});
-        }
-      });}},50);}
-  return {start,stop(){clearInterval(pollTimer);clearInterval(tickTimer);pollTimer=tickTimer=null;}};
+  function start(){
+    if(pollTimer){KLSBET_AUDIO.play('aviator',phase);return;}
+    KLSBET_AUDIO.unlock();updateWallet();loadAviatorHistory();refreshState();
+    pollTimer=setInterval(refreshState,700);
+    const animate=()=>{
+      if(phase==='WAITING'&&round){
+        const remaining=Math.max(0,Math.ceil((new Date(round.starts_at).getTime()-(Date.now()+serverOffsetMs))/1000));
+        if(remaining!==lastCountdownSecond){lastCountdownSecond=remaining;KLSBET_AUDIO.countdown('aviator',remaining);}
+        setMessage(remaining>0?`DÉCOLLAGE DANS ${remaining}`:'GO MG');
+      }else if(phase==='FLYING'&&round){
+        lastCountdownSecond=null;
+        const elapsed=(Date.now()+serverOffsetMs-new Date(round.starts_at).getTime())/1000;
+        // Same frame-driven interpolation style as JetAv: server-synchronised clock,
+        // smooth repaint every animation frame, no dependency on the 700ms poll.
+        currentMultiplier=Math.exp(Math.max(0,elapsed)*0.115);
+        if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
+        setPlane(currentMultiplier);updateCards();
+        ['one','two'].forEach(key=>{
+          const target=Number(document.querySelector(`[data-auto-cashout="${key}"]`)?.value||0);
+          const bet=bets[key];
+          if(document.querySelector(`[data-auto-cashout-enabled="${key}"]`)?.checked&&target>=1.01&&bet?.status==='active'&&currentMultiplier>=target&&!autoCashoutBusy[key]){
+            autoCashoutBusy[key]=true;cashout(key).finally(()=>{autoCashoutBusy[key]=false;});
+          }
+        });
+      }
+      if(pollTimer)aviatorFrame=requestAnimationFrame(animate);
+    };
+    aviatorFrame=requestAnimationFrame(animate);
+  }
+  return {start,stop(){clearInterval(pollTimer);clearInterval(tickTimer);if(aviatorFrame)cancelAnimationFrame(aviatorFrame);pollTimer=tickTimer=aviatorFrame=null;}};
 })();
 function startLive() { KLSBET_AUDIO.unlock(); aviatorCashGame.start(); }
 $('#backGames').addEventListener('click', () => showView('games'));
@@ -1898,10 +1923,10 @@ document.addEventListener('click',async event=>{
 (()=>{
  const $v=id=>document.getElementById(id);
  const configs={
-  skyme:{title:'SkyMe MG',orb:'☁',desc:'Trajectoire aérienne synchronisée · encaissez avant la fin du vol.',status:'VOL EN PRÉPARATION',mark:'✈',kicker:'FLIGHT DECK',identity:'ALTITUDE CONTROL',identityDesc:'Suivez la montée du vol commun en temps réel.'},
-  oriz:{title:'OriZ MG',orb:'◎',desc:'Univers orbital synchronisé · un même coefficient pour tous.',status:'ORBITE EN PRÉPARATION',mark:'◎',kicker:'ORBITAL STATION',identity:'DEEP SPACE LIVE',identityDesc:'Un voyage orbital partagé, suivi en direct.'},
-  protex:{title:'ProteX',orb:'🚀',desc:'Lancement propulsé synchronisé · suivez la poussée du tour.',status:'LANCEMENT EN PRÉPARATION',mark:'🚀',kicker:'PROPULSION LAB',identity:'MISSION CONTROL',identityDesc:'Contrôle du lancement et du multiplicateur partagé.'},
-  splix:{title:'SpliX MG',orb:'✂',desc:'Parcours spatial synchronisé · deux emplacements de mise.',status:'DÉPART EN PRÉPARATION',mark:'⟷',kicker:'SPLIT ROUTE ARENA',identity:'DUAL PATH SYSTEM',identityDesc:'Une arène à deux voies avec un tour commun.'}
+  skyme:{title:'SkyMe MG',orb:'✈',desc:'Flight deck : suivez altitude, vitesse de montée et trajectoire du vol partagé.',status:'FLIGHT DECK · READY',mark:'✈',kicker:'FLIGHT DECK / 01',identity:'ALTITUDE CONTROL',identityDesc:'Panneau de vol · trajectoire, altitude et fenêtre de cashout.',presets:[1000,5000,10000,50000],betTitle:'FLIGHT TICKETS',metric:'ALTITUDE',metricUnit:'m'},
+  oriz:{title:'OriZ MG',orb:'◎',desc:'Orbital station : suivez les secteurs, les anneaux et la progression orbitale commune.',status:'ORBITAL STATION · READY',mark:'◎',kicker:'ORBITAL STATION / 02',identity:'DEEP SPACE LIVE',identityDesc:'Console orbitale · secteurs, orbites et multiplicateur partagé.',presets:[2000,5000,15000,30000],betTitle:'ORBITAL ENTRY',metric:'SECTEUR',metricUnit:''},
+  protex:{title:'ProteX',orb:'🚀',desc:'Mission control : surveillance de la poussée et de la température pendant le lancement.',status:'MISSION CONTROL · READY',mark:'🚀',kicker:'PROPULSION LAB / 03',identity:'MISSION CONTROL',identityDesc:'Console de lancement · poussée, température et télémétrie.',presets:[1000,4000,8000,20000],betTitle:'MISSION PAYLOAD',metric:'CORE TEMP',metricUnit:'°'},
+  splix:{title:'SpliX MG',orb:'⟷',desc:'Dual lane arena : deux emplacements de mise indépendants sur une trajectoire commune.',status:'DUAL PATH · READY',mark:'⟷',kicker:'SPLIT ROUTE ARENA / 04',identity:'DUAL PATH SYSTEM',identityDesc:'Arène double voie · deux mises, un seul tour partagé.',presets:[1000,3000,10000,25000],betTitle:'DUAL LANE ENTRY',metric:'GATE',metricUnit:''}
  };
  let game=null,round=null,ownBets=[],busy=false,pollTimer=null,polling=false,serverOffset=0,lastHistoryAt=0;
  const fmt=n=>Number(n||0).toLocaleString('fr-FR')+' MGA';
@@ -1912,15 +1937,24 @@ document.addEventListener('click',async event=>{
   if(game==='skyme'){$v('skymeAltitude').textContent=Math.round(Math.max(0,(Number(mult||1)-1)*8200)).toLocaleString('fr-FR')+' m';}
   if(game==='oriz')$v('orizStep').textContent=round?'TOUR '+round.round_no:'EN ATTENTE';
   if(game==='splix')$v('splixGate').textContent=round?String(round.round_no).padStart(2,'0'):'01';
+  const metric=$v('v32GameMetric'),m=Number(mult||1);
+  if(metric){
+   if(game==='skyme'){const altitude=Math.round(Math.max(0,m-1)*1850);metric.textContent=altitude.toLocaleString('fr-FR');$v('skymeAltitude').textContent=String(altitude).padStart(4,'0')+' m';}
+   else if(game==='oriz'){const sector=Math.max(1,Math.floor((m-1)*3)+1);metric.textContent=String(sector).padStart(2,'0');$v('orizStep').textContent='SECTEUR '+String(sector).padStart(2,'0');}
+   else if(game==='protex'){const heat=Math.min(980,Math.round(24+(m-1)*115));metric.textContent=String(heat);$v('protexHeat').textContent=heat+'°';$v('protexHeatBar').style.width=Math.min(100,heat/10)+'%';$v('protexThrust').textContent=m>1?'ACTIVE':'STANDBY';$v('protexThrustBar').style.width=Math.min(100,(m-1)*22)+'%';}
+   else if(game==='splix'){const gate=Math.max(1,Math.floor((m-1)*2)+1);metric.textContent=String(gate).padStart(2,'0');$v('splixGate').textContent=String(gate).padStart(2,'0');}
+  }
  }
  function phaseLabel(s){return s==='betting'?'PLACEZ VOS MISES':s==='running'?'TOUR EN COURS':s==='crashed'?'TOUR TERMINÉ':'NOUVEAU TOUR';}
  function renderControls(){
   const host=$v('v29Actions');host.hidden=false;
   const signature=String(round?.phase||'')+'|'+ownBets.map(b=>`${b.slot}:${b.id}:${b.status}`).join('|');
   if(host.dataset.signature!==signature){
-   host.innerHTML=[1,2].map(slot=>{const b=ownBets.find(x=>Number(x.slot)===slot);const stakeId=`v29Stake${slot}`;
-    if(!b)return `<article class="v30-bet-slot"><header><b>MISE ${slot}</b><small>Emplacement ${slot}/2</small></header><label for="${stakeId}">MONTANT (MGA)</label><input id="${stakeId}" type="number" min="1000" max="100000" step="1000" value="1000"><div class="v30-presets"><button type="button" data-v30-preset="${slot}" data-value="1000">1K</button><button type="button" data-v30-preset="${slot}" data-value="5000">5K</button><button type="button" data-v30-preset="${slot}" data-value="10000">10K</button><button type="button" data-v30-preset="${slot}" data-value="50000">50K</button></div><button type="button" class="v30-place" data-v30-place="${slot}">PLACER MISE ${slot}</button></article>`;
-    const done=b.status!=='pending';return `<article class="v30-bet-slot ${done?'is-done':'is-active'}"><header><b>MISE ${slot}</b><small>${done?(b.status==='cashed_out'?'ENCAISSÉE':'PERDUE'):'ACTIVE'}</small></header><strong class="v30-bet-amount">${fmt(b.stake)}</strong><p data-v30-estimate>${b.status==='cashed_out'?`Cashout ${Number(b.cashout_multiplier||1).toFixed(2)}× · ${fmt(b.payout)}`:b.status==='lost'?'Cette mise est terminée.':'Gain actuel estimé'}</p><button type="button" class="v30-cashout" data-v30-cashout="${b.id}">ENCAISSER</button></article>`;
+   const cfg=configs[game],presetLabels=cfg.presets.map(v=>`<button type="button" data-v30-preset="SLOT" data-value="${v}">${v>=1000?(v/1000)+'K':v}</button>`).join('');
+   const feature=`<div class="v32-console"><div class="v32-console-title"><small>${cfg.kicker}</small><b>${cfg.betTitle}</b><span>${cfg.identityDesc}</span></div><div class="v32-console-metric"><small>${cfg.metric}</small><b id="v32GameMetric">—</b><span>${cfg.metricUnit}</span></div></div>`;
+   host.innerHTML=feature+[1,2].map(slot=>{const b=ownBets.find(x=>Number(x.slot)===slot);const stakeId=`v29Stake${slot}`;
+    if(!b)return `<article class="v30-bet-slot"><header><b>${cfg.betTitle} · ${slot}</b><small>POSITION ${slot}/2</small></header><label for="${stakeId}">STAKE (MGA)</label><input id="${stakeId}" type="number" min="1000" max="100000" step="1000" value="1000"><div class="v30-presets">${presetLabels.replaceAll('SLOT',String(slot))}</div><button type="button" class="v30-place" data-v30-place="${slot}">CONFIRMER POSITION ${slot}</button></article>`;
+    const done=b.status!=='pending';return `<article class="v30-bet-slot ${done?'is-done':'is-active'}"><header><b>${cfg.betTitle} · ${slot}</b><small>${done?(b.status==='cashed_out'?'ENCAISSÉE':'PERDUE'):'ACTIVE'}</small></header><strong class="v30-bet-amount">${fmt(b.stake)}</strong><p data-v30-estimate>${b.status==='cashed_out'?`Cashout ${Number(b.cashout_multiplier||1).toFixed(2)}× · ${fmt(b.payout)}`:b.status==='lost'?'Cette position est terminée.':'Gain actuel estimé'}</p><button type="button" class="v30-cashout" data-v30-cashout="${b.id}">ENCAISSER</button></article>`;
    }).join('');host.dataset.signature=signature;
   }
   host.querySelectorAll('[data-v30-place]').forEach(b=>b.disabled=round?.phase!=='betting');
@@ -1944,6 +1978,6 @@ document.addEventListener('click',async event=>{
  document.addEventListener('click',e=>{const p=e.target.closest('[data-v30-preset]');if(p){const input=$v(`v29Stake${p.dataset.v30Preset}`);if(input)input.value=p.dataset.value;return;}const placeBtn=e.target.closest('[data-v30-place]');if(placeBtn){place(Number(placeBtn.dataset.v30Place));return;}const cash=e.target.closest('[data-v30-cashout]');if(cash)cashout(cash.dataset.v30Cashout);});
  $v('v29Back')?.addEventListener('click',()=>{stop();showView('games');});
  function stop(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}game=null;round=null;ownBets=[];delete document.body.dataset.madbetV31Game;}
- window.MADBET_V30_OPEN=async key=>{if(!configs[key])return;stop();lastHistoryAt=0;game=key;$v('v29Stage').dataset.game=key;const gamePage=document.querySelector('[data-view="v29-game"]');if(gamePage)gamePage.dataset.game=key;document.body.dataset.madbetV31Game=key;$v('v31IdentityMark').textContent=configs[key].mark;$v('v31IdentityKicker').textContent=configs[key].kicker;$v('v31IdentityTitle').textContent=configs[key].identity;$v('v31IdentityDesc').textContent=configs[key].identityDesc;$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Proof').hidden=true;$v('v29Actions').hidden=false;$v('v29RoundNo').textContent='TOUR —';$v('v29RoundPhase').textContent='SYNCHRONISATION';$v('v29Countdown').textContent='—';showView('v29-game');message('Connexion au tour commun du serveur…');await balance();await refresh();pollTimer=setInterval(refresh,500);};
+ window.MADBET_V30_OPEN=async key=>{if(!configs[key])return;stop();lastHistoryAt=0;game=key;$v('v29Stage').dataset.game=key;$v('v29Actions').dataset.signature='';const gamePage=document.querySelector('[data-view="v29-game"]');if(gamePage)gamePage.dataset.game=key;document.body.dataset.madbetV31Game=key;$v('v31IdentityMark').textContent=configs[key].mark;$v('v31IdentityKicker').textContent=configs[key].kicker;$v('v31IdentityTitle').textContent=configs[key].identity;$v('v31IdentityDesc').textContent=configs[key].identityDesc;$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Proof').hidden=true;$v('v29Actions').hidden=false;$v('v29RoundNo').textContent='TOUR —';$v('v29RoundPhase').textContent='SYNCHRONISATION';$v('v29Countdown').textContent='—';showView('v29-game');message('Connexion au tour commun du serveur…');await balance();await refresh();pollTimer=setInterval(refresh,500);};
  window.MADBET_V30_CLOSE=stop;
 })();

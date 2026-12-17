@@ -1,0 +1,22 @@
+MadBet v2.4.32 — Game activation, distinct game consoles, AviaD smooth coefficient
+
+Fichiers à remplacer :
+- index.html
+- app/index.html
+- app.js
+- app/app.js
+- styles.css
+- app/styles.css
+
+Modifications :
+- SkyMe MG, OriZ MG, ProteX et SpliX MG sont explicitement routés vers leur interface de jeu active.
+- Les quatre jeux disposent de layouts, palettes, panneaux de télémétrie et presets de mise différenciés.
+- Les deux positions de mise restent reliées au moteur de tour partagé et aux RPC v2.4.30.
+- AviaD rafraîchit maintenant son coefficient via requestAnimationFrame, avec horloge serveur synchronisée, comme JetAv.
+- Auth, portefeuille, dépôt/retrait, JetAv et les RPC ne sont pas modifiés.
+
+Aucune migration SQL n'est incluse ou nécessaire pour les changements frontend.
+Déploiement : remplacer les six fichiers, puis redéployer Cloudflare.
+
+Tests : node --check, contrôle de duplication des fichiers, assertions de routage et intégrité ZIP.
+À effectuer après déploiement : tests navigateur réels, multi-comptes, paris et cashout sur chaque jeu.
