@@ -417,10 +417,10 @@ $('#authForm').addEventListener('submit', async event => {
 const crashCatalogue = [
   {name:'JetX',provider:'SmartSoft',art:'jetx',mark:'✈'},
   {name:'Aviator',provider:'Spribe',key:'aviator',art:'aviator',mark:'➤'},
-  {name:'SplitX',provider:'SmartSoft',art:'splitx',mark:'✂'},
-  {name:'Skydot',provider:'Casino game',art:'skydot',mark:'✈'},
-  {name:'Orizon',provider:'Casino game',art:'orizon',mark:'☁'},
-  {name:'PropelX',provider:'Casino game',art:'propel',mark:'🚀'},
+  {name:'SpliX MG',key:'splix',provider:'MadBet',art:'splitx',mark:'✂'},
+  {name:'SkyMe MG',key:'skyme',provider:'MadBet',art:'skydot',mark:'☁'},
+  {name:'OriZ MG',key:'oriz',provider:'MadBet',art:'orizon',mark:'◎'},
+  {name:'ProteX',key:'protex',provider:'MadBet',art:'propel',mark:'🚀'},
   {name:'Infinity Crash',provider:'Casino game',art:'infinity',mark:'∞'},
   {name:'AviaShow',provider:'Casino game',art:'aviashow',mark:'✈'},
   {name:'Nebula Crash',provider:'Casino game',art:'nebula',mark:'✦'},
@@ -442,7 +442,7 @@ function renderCrashGames() {
   const visibleGames = crashCatalogue.slice(0, 6);
   crashGrid.innerHTML = visibleGames.map((game,localIndex)=>{
     const index = start + localIndex;
-    const active = game.key === 'aviator' || game.name === 'JetX';
+    const active = game.key === 'aviator' || game.name === 'JetX' || ['skyme','oriz','protex','splix'].includes(game.key);
     const displayName = game.name === 'JetX' ? 'JetAv MG' : game.key === 'aviator' ? 'AviaD MG' : game.name;
     return `<button type="button" class="crash-game-card art-${game.art} ${active?'is-active':'is-pending'}" data-crash-game="${index}" aria-label="${active?'Ouvrir':'Jeu en attente'} ${displayName}"><span class="crash-art-symbol" aria-hidden="true">${game.mark}</span><span class="crash-art-title">${displayName}</span><span class="crash-game-state">${active?'ACTIF':'EN ATTENTE'}</span></button>`;
   }).join('');
@@ -519,6 +519,7 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('[data-crash-game]'); if(!button)return;
   const game=crashCatalogue[Number(button.dataset.crashGame)]; if(!game)return;
   if(game.key==='aviator'){showView('game');return;} if(game.name==='JetX'){showView('jetx');return;}
+  if(['skyme','oriz','protex','splix'].includes(game.key)){window.MADBET_V29_OPEN?.(game.key);return;}
   showUnavailableCrash(game.name);
 });
 $('#casinoWalletShortcut')?.addEventListener('click',()=>{showView('profile');loadDemoWallet();setProfileTab('deposit');});
@@ -1891,3 +1892,42 @@ document.addEventListener('click',async event=>{
 });
 (function applySavedGamePreferences(){const p=readGamePrefs();document.body.classList.toggle('klsbet-reduced-motion',p.motion===false);if(p.sound===false&&typeof KLSBET_AUDIO!=='undefined')KLSBET_AUDIO.setEnabled(false);})();
 
+
+
+// MadBet v2.4.29 — quatre mécaniques distinctes, calculées et réglées par Supabase RPC.
+(()=>{
+ const $v=id=>document.getElementById(id);
+ const configs={
+  skyme:{title:'SkyMe MG',orb:'☁',desc:'Altitude progressive : encaissez avant la fin du vol.',status:'VOL EN ATTENTE'},
+  oriz:{title:'OriZ MG',orb:'◎',desc:'Choisissez une orbite parmi trois. Chaque orbite réussie augmente le multiplicateur.',status:'CHOISISSEZ UNE ORBITE'},
+  protex:{title:'ProteX',orb:'🚀',desc:'Gérez la poussée ECO, BOOST ou TURBO. Une poussée trop forte peut surcharger le moteur.',status:'MOTEUR À L’ARRÊT'},
+  splix:{title:'SpliX MG',orb:'✂',desc:'Choisissez LEFT ou RIGHT à chaque bifurcation. La bonne branche augmente le gain.',status:'CHOISISSEZ UNE BRANCHE'}
+ };
+ let game=null,session=null,startedAt=0,anim=null,busy=false;
+ const fmt=n=>Number(n||0).toLocaleString('fr-FR')+' MGA';
+ const rpc=async(name,args)=>{if(!sb)throw new Error('Connexion Supabase indisponible.');const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;};
+ async function balance(){try{const {data:{session:s}}=await sb.auth.getSession();if(!s)return;const {data,error}=await sb.from('cash_wallets').select('balance').eq('user_id',s.user.id).single();if(error)throw error;$v('v29Balance').textContent=fmt(data.balance);}catch(e){$v('v29Balance').textContent='Indisponible';}}
+ function message(text){$v('v29Message').textContent=text;}
+ function stopAnimation(){if(anim){cancelAnimationFrame(anim);anim=null;}}
+ function paint(mult,status){$v('v29Multiplier').textContent=Number(mult||1).toFixed(2)+'×';$v('v29Status').textContent=status;$v('v29Stage').dataset.game=game||'';}
+ function tick(){if(!session||game!=='skyme')return;const elapsed=Math.max(0,(Date.now()-startedAt)/1000);const mult=Math.exp(elapsed*.12);paint(mult,'SKYME · EN VOL');anim=requestAnimationFrame(tick);}
+ function actions(){const host=$v('v29Actions');host.hidden=false;
+  if(game==='skyme')host.innerHTML='<button type="button" data-v29-action="cashout" class="v29-cashout">ENCAISSER</button>';
+  if(game==='oriz')host.innerHTML='<div class="v29-action-label">CHOISIR UNE ORBITE</div>'+['1','2','3'].map(n=>`<button type="button" data-v29-action="orbit" data-v29-choice="${n}">ORBITE ${n}</button>`).join('')+'<button type="button" data-v29-action="cashout" class="v29-cashout">ENCAISSER</button>';
+  if(game==='protex')host.innerHTML='<div class="v29-action-label">RÉGLAGE DE POUSSÉE</div>'+[['eco','ECO'],['boost','BOOST'],['turbo','TURBO']].map(([v,t])=>`<button type="button" data-v29-action="thrust" data-v29-choice="${v}">${t}</button>`).join('')+'<button type="button" data-v29-action="cashout" class="v29-cashout">ENCAISSER</button>';
+  if(game==='splix')host.innerHTML='<div class="v29-action-label">CHOISIR LA BRANCHE</div><button type="button" data-v29-action="split" data-v29-choice="left">← LEFT</button><button type="button" data-v29-action="split" data-v29-choice="right">RIGHT →</button><button type="button" data-v29-action="cashout" class="v29-cashout">ENCAISSER</button>';
+ }
+ async function history(){try{const rows=await rpc('madbet_v29_history',{p_game:game,p_limit:30});$v('v29History').innerHTML=rows.length?rows.map((r,i)=>`<article class="v29-history-row"><div><b>${new Date(r.created_at).toLocaleString('fr-FR')}</b><small>${r.status==='cashed_out'?'ENCAISSÉ':r.status==='lost'?'PERDU':'EN COURS'} · ${fmt(r.stake)}</small></div><strong>${Number(r.multiplier||1).toFixed(2)}×</strong><button type="button" data-v29-proof="${i}">PREUVE</button></article>`).join(''):'Aucune partie terminée.';$v('v29History')._rows=rows;$v('v29History').querySelectorAll('[data-v29-proof]').forEach(b=>b.addEventListener('click',()=>{const r=rows[Number(b.dataset.v29Proof)];const p=$v('v29Proof');p.hidden=false;p.innerHTML=`<b>Preuve de la partie</b><p>Session : <code>${r.id}</code></p><p>SHA-256 : <code>${r.server_seed_hash||'—'}</code></p><p>Server seed : <code>${r.server_seed||'Non révélé pendant une partie active'}</code></p><p>Nonce : ${r.nonce}</p>`;}));}catch(e){$v('v29History').textContent='Historique indisponible. Appliquez la migration Supabase v2.4.29.';}}
+ async function settle(action,choice){if(!session||busy)return;busy=true;const buttons=$v('v29Actions').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);try{const result=await rpc('madbet_v29_action',{p_session_id:session.session_id,p_action:action,p_choice:choice||null});
+   if(result.lost){session=null;stopAnimation();$v('v29Actions').hidden=true;$v('v29Start').disabled=false;paint(1,'PARTIE TERMINÉE');message(result.message||'Partie perdue.');}
+   else if(result.payout!==undefined){session=null;stopAnimation();$v('v29Actions').hidden=true;$v('v29Start').disabled=false;paint(result.multiplier||1,'GAIN CONFIRMÉ');message(`Gain confirmé : ${fmt(result.payout)} · Solde : ${fmt(result.balance)}`);}
+   else if(result.won){session=null;stopAnimation();$v('v29Actions').hidden=true;$v('v29Start').disabled=false;paint(result.multiplier||1,'MISSION RÉUSSIE');message(`ProteX terminé · Gain : ${fmt(result.payout)} · Solde : ${fmt(result.balance)}`);}
+   else{paint(result.multiplier||1,`ÉTAPE ${result.step} VALIDÉE`);message(`${result.message} Gain potentiel : ${fmt(result.potential_payout)}`);buttons.forEach(b=>b.disabled=false);}
+   await balance();await history();
+  }catch(e){message(e.message||'Action impossible.');buttons.forEach(b=>b.disabled=false);}finally{busy=false;}}
+ async function start(){if(!game||session||busy)return;const stake=Number($v('v29Stake').value);if(!Number.isSafeInteger(stake)||stake<1000||stake>100000){message('La mise doit être comprise entre 1 000 et 100 000 MGA.');return;}busy=true;$v('v29Start').disabled=true;try{const data=await rpc('madbet_v29_start',{p_game:game,p_stake:stake});session=data;startedAt=new Date(data.started_at).getTime();$v('v29Actions').hidden=false;actions();$v('v29Proof').hidden=true;paint(1,'PARTIE EN COURS');message(`Partie créée · Mise ${fmt(stake)} · Hash : ${data.server_seed_hash}`);if(game==='skyme'){stopAnimation();tick();}await balance();await history();}catch(e){message(e.message||'Impossible de démarrer.');$v('v29Start').disabled=false;}finally{busy=false;}}
+ $v('v29Start')?.addEventListener('click',start);
+ $v('v29Actions')?.addEventListener('click',e=>{const b=e.target.closest('[data-v29-action]');if(!b)return;settle(b.dataset.v29Action,b.dataset.v29Choice||null);});
+ $v('v29Back')?.addEventListener('click',()=>{if(session&&!confirm('Une partie est encore en cours. Revenez après l’avoir terminée.'))return;if(session)return;stopAnimation();showView('games');});
+ window.MADBET_V29_OPEN=async key=>{if(!configs[key])return;game=key;session=null;stopAnimation();$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Actions').hidden=true;$v('v29Start').disabled=false;$v('v29Proof').hidden=true;message('Mise de 1 000 à 100 000 MGA. Les résultats sont calculés par le serveur.');showView('v29-game');await balance();try{const active=await rpc('madbet_v29_active',{p_game:key});if(active&&active.session_id){session=active;startedAt=new Date(active.started_at).getTime();$v('v29Start').disabled=true;actions();paint(active.multiplier||1,'PARTIE EN COURS · REPRISE');message('Partie en cours récupérée. Hash : '+active.server_seed_hash);if(game==='skyme')tick();}}catch(e){message(e.message||'Impossible de récupérer la partie en cours.');}await history();};
+})();

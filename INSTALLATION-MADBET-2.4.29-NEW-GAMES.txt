@@ -1,0 +1,45 @@
+MadBet v2.4.29 — SKYME MG / ORIZ MG / PROTEX / SPLIX MG
+=====================================================
+
+FICHIERS DU PATCH
+- app.js et app/app.js : ajout des quatre jeux et logique d'interface.
+- index.html et app/index.html : écran dédié aux quatre jeux + version 2.4.29.
+- styles.css et app/styles.css : styles des écrans.
+- package.json : version 2.4.29.
+- supabase/migrations/20261217_madbet_v29_distinct_games.sql : moteur serveur et règlements MGA.
+
+ORDRE D'INSTALLATION
+1. Faire une sauvegarde du projet et de la base Supabase.
+2. Dans Supabase > SQL Editor, exécuter entièrement la migration
+   20261217_madbet_v29_distinct_games.sql.
+3. Remplacer les fichiers du frontend par ceux du patch en respectant les chemins.
+4. Déployer le frontend Cloudflare.
+5. Tester avec un compte de test et de petites mises avant toute activation publique.
+
+MÉCANIQUES
+- SkyMe MG : multiplicateur d'altitude progressif ; cashout manuel. Le serveur calcule
+  l'instant de crash et le payout, indépendamment de l'animation du navigateur.
+- OriZ MG : choix d'une orbite parmi 3 à chaque étape ; une orbite correcte augmente
+  le multiplicateur ; une mauvaise orbite termine la partie.
+- ProteX : choix ECO / BOOST / TURBO à chaque poussée ; chaque mode a son risque et
+  son facteur de progression ; après 5 poussées réussies, le gain est réglé.
+- SpliX MG : choix LEFT / RIGHT à chaque bifurcation ; chaque branche correcte
+  augmente le multiplicateur ; une branche incorrecte termine la partie.
+
+SÉCURITÉ ET PREUVE
+Les mises sont débitées et les gains crédités dans des fonctions PostgreSQL
+SECURITY DEFINER, avec verrouillage de la session et du portefeuille. Les résultats
+ne sont pas générés côté navigateur. Le hash affiché est SHA-256(server_seed).
+Pour OriZ / ProteX / SpliX, chaque étape utilise HMAC-SHA256 avec le message
+"game:nonce:step" et la server_seed comme clé. SkyMe dérive son seuil de crash avec la fonction de crash déterministe déjà présente
+dans le moteur MadBet, en utilisant le client seed "MADBET-SKYME-MG" et le nonce.
+
+LIMITES À CONNAÎTRE
+- Mise autorisée actuellement : 1 000 à 100 000 MGA par partie.
+- Ces nouveaux jeux n'utilisent pas les RPC Aviator / JetX et ne modifient pas leurs
+  tables, leurs soldes, l'authentification ni les demandes de dépôt/retrait.
+- Le patch ne modifie pas Render : les nouvelles règles serveur sont des RPC Supabase
+  et sont appelées via la session utilisateur existante.
+- La migration SQL doit être appliquée avant le déploiement du frontend.
+- Faire un test réel contrôlé (start, perte, cashout, solde, historique, preuve) avant
+  d'ouvrir les jeux aux utilisateurs. Aucun déploiement n'est effectué depuis ChatGPT.
