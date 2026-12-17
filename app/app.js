@@ -1,5 +1,18 @@
 const $ = (selector) => document.querySelector(selector);
 const API = window.MadBet_API_URL || window.KLSBET_API_URL || `${location.origin}/api`;
+// Global network monitor: distinguishes device offline from API/network instability.
+(function installKlsbetNetworkStatus(){
+ if(document.getElementById('klsbet-network-status')) return;
+ const style=document.createElement('style');style.id='klsbet-network-style';style.textContent=`#klsbet-network-status{position:fixed;z-index:100000;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-14px);width:max-content;max-width:calc(100vw - 24px);padding:9px 15px;border-radius:999px;background:#8b2635;color:#fff;font:800 12px/1.25 system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 8px 28px #0008;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}#klsbet-network-status.visible{opacity:1;transform:translate(-50%,0)}#klsbet-network-status[data-state="unstable"]{background:#9a6515}#klsbet-network-status[data-state="stable"]{background:#176b48}`;document.head.appendChild(style);
+ const badge=document.createElement('div');badge.id='klsbet-network-status';badge.setAttribute('role','status');badge.setAttribute('aria-live','polite');document.body.appendChild(badge);
+ let last='stable',hideTimer=null,checking=false;
+ function show(state,message,autoHide=false){badge.dataset.state=state;badge.textContent=message;badge.classList.add('visible');if(hideTimer)clearTimeout(hideTimer);if(autoHide)hideTimer=setTimeout(()=>badge.classList.remove('visible'),3200);}
+ async function check(){if(checking)return;checking=true;try{if(!navigator.onLine){last='offline';show('offline','Connexion perdue');return;}const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),5000);const response=await fetch(`${API}/health?check=${Date.now()}`,{method:'GET',cache:'no-store',signal:controller.signal,headers:{'Accept':'application/json'}});clearTimeout(timer);if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();if(data.status!=='ok')throw new Error('API indisponible');if(last!=='stable'){last='stable';show('stable','Connexion rétablie',true);}else if(badge.classList.contains('visible')&&badge.dataset.state!=='stable'){show('stable','Connexion stable',true);}}catch(error){if(!navigator.onLine){last='offline';show('offline','Connexion perdue');}else{last='unstable';show('unstable','Connexion instable');}}finally{checking=false;}}
+ window.addEventListener('offline',()=>{last='offline';show('offline','Connexion perdue');});
+ window.addEventListener('online',()=>{last='unstable';show('unstable','Connexion en cours de rétablissement…');check();});
+ if(!navigator.onLine){last='offline';show('offline','Connexion perdue');}else{check();}
+ setInterval(check,15000);
+})();
 const sb = window.supabase?.createClient ? window.supabase.createClient((window.KLSBET_SUPABASE_URL || window.MadBet_SUPABASE_URL), (window.KLSBET_SUPABASE_KEY || window.MadBet_SUPABASE_KEY), {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'klsbet-auth-session'}}) : null;
 let token = localStorage.getItem('klsbet_token') || null;
 let refreshToken = localStorage.getItem('klsbet_refresh_token') || null;
@@ -209,11 +222,12 @@ async function refreshAccount() {
     const isSuspended=Boolean(access?.is_suspended ?? profile?.is_suspended);
     if (isSuspended) { await sb.auth.signOut(); token=null; refreshToken=null; localStorage.removeItem('klsbet_token'); localStorage.removeItem('klsbet_refresh_token'); localStorage.removeItem('klsbet_user'); throw new Error('Ce compte est temporairement suspendu. Contactez le service client.'); }
     const normalizedEmail=String(user.email||'').trim().toLowerCase();
-    const roleFromDatabase=String(access?.role || profile?.role || '').toLowerCase();
-    // L'accès administrateur exige le rôle admin confirmé en base
-    // ET l'adresse du compte administrateur MadBet désigné.
+    // Le profil personnel Supabase est la source de vérité du rôle MadBet.
+    // Le RPC historique peut renvoyer un rôle provenant d'un ancien schéma
+    // MadBet : il ne doit jamais écraser le rôle réellement stocké dans profiles.
+    const roleFromDatabase=String(profile?.role || '').trim().toLowerCase();
     const isDesignatedAdmin = normalizedEmail === 'madbet.mg@gmail.com';
-    const hasAdminRole = roleFromDatabase === 'admin';
+    const hasAdminRole = Boolean(profile) && roleFromDatabase === 'admin';
     const role = (hasAdminRole && isDesignatedAdmin) ? 'admin' : 'user';
     adminAccessVerified = !isSuspended && hasAdminRole && isDesignatedAdmin;
     currentUser={id:user.id,email:user.email,fullName:profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',role,isSuspended};
@@ -403,10 +417,10 @@ $('#authForm').addEventListener('submit', async event => {
 const crashCatalogue = [
   {name:'JetX',provider:'SmartSoft',art:'jetx',mark:'✈'},
   {name:'Aviator',provider:'Spribe',key:'aviator',art:'aviator',mark:'➤'},
-  {name:'SplitX',provider:'SmartSoft',art:'splitx',mark:'✂'},
-  {name:'Skydot',provider:'Casino game',art:'skydot',mark:'✈'},
-  {name:'Orizon',provider:'Casino game',art:'orizon',mark:'☁'},
-  {name:'PropelX',provider:'Casino game',art:'propel',mark:'🚀'},
+  {name:'SpliX MG',key:'splix',provider:'MadBet',art:'splitx',mark:'✂'},
+  {name:'SkyMe MG',key:'skyme',provider:'MadBet',art:'skydot',mark:'☁'},
+  {name:'OriZ MG',key:'oriz',provider:'MadBet',art:'orizon',mark:'◎'},
+  {name:'ProteX',key:'protex',provider:'MadBet',art:'propel',mark:'🚀'},
   {name:'Infinity Crash',provider:'Casino game',art:'infinity',mark:'∞'},
   {name:'AviaShow',provider:'Casino game',art:'aviashow',mark:'✈'},
   {name:'Nebula Crash',provider:'Casino game',art:'nebula',mark:'✦'},
@@ -428,7 +442,7 @@ function renderCrashGames() {
   const visibleGames = crashCatalogue.slice(0, 6);
   crashGrid.innerHTML = visibleGames.map((game,localIndex)=>{
     const index = start + localIndex;
-    const active = game.key === 'aviator' || game.name === 'JetX';
+    const active = game.key === 'aviator' || game.name === 'JetX' || ['skyme','oriz','protex','splix'].includes(game.key);
     const displayName = game.name === 'JetX' ? 'JetAv MG' : game.key === 'aviator' ? 'AviaD MG' : game.name;
     return `<button type="button" class="crash-game-card art-${game.art} ${active?'is-active':'is-pending'}" data-crash-game="${index}" aria-label="${active?'Ouvrir':'Jeu en attente'} ${displayName}"><span class="crash-art-symbol" aria-hidden="true">${game.mark}</span><span class="crash-art-title">${displayName}</span><span class="crash-game-state">${active?'ACTIF':'EN ATTENTE'}</span></button>`;
   }).join('');
@@ -505,6 +519,7 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('[data-crash-game]'); if(!button)return;
   const game=crashCatalogue[Number(button.dataset.crashGame)]; if(!game)return;
   if(game.key==='aviator'){showView('game');return;} if(game.name==='JetX'){showView('jetx');return;}
+  if(['skyme','oriz','protex','splix'].includes(game.key)){window.MADBET_V29_OPEN?.(game.key);return;}
   showUnavailableCrash(game.name);
 });
 $('#casinoWalletShortcut')?.addEventListener('click',()=>{showView('profile');loadDemoWallet();setProfileTab('deposit');});
@@ -1114,7 +1129,7 @@ function klsbetAnimateMoney(element, target){
 const aviatorCashGame = (() => {
   const fmt=n=>Math.round(Number(n)||0).toLocaleString('fr-FR');
   const el=id=>document.getElementById(id);
-  let round=null, bets={one:null,two:null}, placingBets={one:false,two:false}, phase='WAITING', currentMultiplier=1, pollTimer=null, tickTimer=null, busy=false, lastRoundId=null, lastCountdownSecond=null, publicActivity={current:[],previous:[],top:null,history:[],participants:0}, activityTab='current', activityPage=0, lastActivityRoundId=null, lastActivityAt=0, autoBetRound={one:null,two:null}, autoCashoutBusy={one:false,two:false};
+  let round=null, bets={one:null,two:null}, placingBets={one:false,two:false}, phase='WAITING', currentMultiplier=1, pollTimer=null, tickTimer=null, busy=false, lastRoundId=null, lastCountdownSecond=null, serverOffsetMs=0, publicActivity={current:[],previous:[],top:null,history:[],participants:0}, activityTab='current', activityPage=0, lastActivityRoundId=null, lastActivityAt=0, autoBetRound={one:null,two:null}, autoCashoutBusy={one:false,two:false};
   const setMessage=(msg)=>{if(el('gameMessage'))el('gameMessage').textContent=msg;};
   function updateWallet(){if(el('aviatorBalance'))el('aviatorBalance').textContent=`${fmt(cashBalance)} MGA`;}
   function setPlane(mult){const progress=Math.min(1,Math.max(0,(mult-1)/8));const plane=el('livePlane');if(!plane)return;plane.style.left=`${17+progress*68}%`;plane.style.top=`${60-progress*43}%`;plane.classList.add('plane-flying');el('aviatorCurve')?.classList.add('path-active');}
@@ -1139,10 +1154,11 @@ const aviatorCashGame = (() => {
   function applyState(data){
     if(!data)return;
     const previousPhase=phase;
+    if(data.serverTime)serverOffsetMs=new Date(data.serverTime).getTime()-Date.now();
     const changed=lastRoundId!==data.round_id;
     if(changed){lastRoundId=data.round_id;resetPlane();}
     round=data;bets={one:null,two:null};(data.bets||[]).forEach(b=>{bets[b.slot]=b;});
-    const now=Date.now(),starts=new Date(data.starts_at).getTime();
+    const now=Date.now()+serverOffsetMs,starts=new Date(data.starts_at).getTime();
     if(data.status==='crashed'){
       phase='CRASHED';currentMultiplier=Number(data.crash_at||1);
       if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
@@ -1150,12 +1166,22 @@ const aviatorCashGame = (() => {
       setMessage((data.bets||[]).some(b=>b.status==='lost')?'PERDU — votre mise est perdue. Attendez le prochain tour.':'Tour terminé. Le prochain tour va commencer automatiquement.');
       if(el('liveCommit'))el('liveCommit').textContent=`Tour #${data.round_no} · Résultat serveur : ${currentMultiplier.toFixed(2)}x · Horodatage : ${data.crashed_at||'—'}.`;
     }else if(now<starts){
-      phase='WAITING';currentMultiplier=1;
-      if(el('liveMultiplier'))el('liveMultiplier').textContent='1.00x';
-      if(el('liveStatus'))el('liveStatus').textContent='MISES OUVERTES';
-      const remaining=Math.max(0,Math.ceil((starts-now)/1000));
-      setMessage(remaining>0?`DÉCOLLAGE DANS ${remaining}`:'GO MG');
-      resetPlane();
+      const remaining=Math.max(0,(starts-now)/1000);
+      const previousResult=aviatorHistoryRows?.[0];
+      if(remaining>5.02 && previousResult){
+        phase='CRASHED';currentMultiplier=Number(previousResult.crash_at||1);
+        if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
+        if(el('liveStatus'))el('liveStatus').textContent='TOUR TERMINÉ';
+        setMessage('Résultat confirmé · prochain décollage dans 2 secondes.');
+        resetPlane();
+      }else{
+        phase='WAITING';currentMultiplier=1;
+        if(el('liveMultiplier'))el('liveMultiplier').textContent='1.00x';
+        if(el('liveStatus'))el('liveStatus').textContent='MISES OUVERTES';
+        const countdown=Math.max(0,Math.ceil(remaining));
+        setMessage(countdown>0?`DÉCOLLAGE DANS ${countdown}`:'GO MG');
+        resetPlane();
+      }
     }else{
       phase='FLYING';currentMultiplier=Math.exp(((now-starts)/1000)*0.115);
       if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
@@ -1163,7 +1189,7 @@ const aviatorCashGame = (() => {
       setMessage('Le tour continue. Vous pouvez encaisser vos mises actives.');setPlane(currentMultiplier);
     }
     if(el('liveRound'))el('liveRound').textContent=`#${String(data.round_no).padStart(8,'0')}`;
-    if(el('liveClock'))el('liveClock').textContent=new Date().toLocaleTimeString('fr-FR',{hour12:false});
+    if(el('liveClock'))el('liveClock').textContent=new Date(Date.now()+serverOffsetMs).toLocaleTimeString('fr-FR',{hour12:false});
     if(el('nextRound'))el('nextRound').textContent=`#${Number(data.round_no)+1}`;
     if(changed || previousPhase!==phase){KLSBET_AUDIO.play('aviator',phase);lastCountdownSecond=null;}
     updateWallet();updateCards();renderActivity();
@@ -1302,7 +1328,7 @@ const aviatorCashGame = (() => {
   });
   async function refreshState(){
     if(busy||!currentUser?.id||!sb)return;busy=true;
-    try{const data=await api('/aviator/state');applyState(data);const now=Date.now();const roundChanged=lastActivityRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
+    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){await loadAviatorHistory();cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
     catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
     finally{busy=false;}
   }
@@ -1344,7 +1370,7 @@ const aviatorCashGame = (() => {
   document.querySelectorAll('[data-demo-bet]').forEach(btn=>btn.addEventListener('click',()=>placeBet(btn.dataset.demoBet)));
   document.querySelectorAll('[data-demo-cashout]').forEach(btn=>btn.addEventListener('click',()=>cashout(btn.dataset.demoCashout)));
   ['demoStakeOne','demoStakeTwo'].forEach(id=>el(id)?.addEventListener('input',updateCards));
-  function start(){if(pollTimer){KLSBET_AUDIO.play('aviator',phase);return;}KLSBET_AUDIO.unlock();updateWallet();loadAviatorHistory();refreshState();pollTimer=setInterval(refreshState,700);tickTimer=setInterval(()=>{if(phase==='WAITING'&&round){const remaining=Math.max(0,Math.ceil((new Date(round.starts_at).getTime()-Date.now())/1000));if(remaining!==lastCountdownSecond){lastCountdownSecond=remaining;KLSBET_AUDIO.countdown('aviator',remaining);}setMessage(remaining>0?`DÉCOLLAGE DANS ${remaining}`:'GO MG');}else if(phase==='FLYING'&&round){lastCountdownSecond=null;const elapsed=(Date.now()-new Date(round.starts_at).getTime())/1000;currentMultiplier=Math.exp(Math.max(0,elapsed)*0.115);if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;setPlane(currentMultiplier);updateCards();
+  function start(){if(pollTimer){KLSBET_AUDIO.play('aviator',phase);return;}KLSBET_AUDIO.unlock();updateWallet();loadAviatorHistory();refreshState();pollTimer=setInterval(refreshState,700);tickTimer=setInterval(()=>{if(phase==='WAITING'&&round){const remaining=Math.max(0,Math.ceil((new Date(round.starts_at).getTime()-(Date.now()+serverOffsetMs))/1000));if(remaining!==lastCountdownSecond){lastCountdownSecond=remaining;KLSBET_AUDIO.countdown('aviator',remaining);}setMessage(remaining>0?`DÉCOLLAGE DANS ${remaining}`:'GO MG');}else if(phase==='FLYING'&&round){lastCountdownSecond=null;const elapsed=(Date.now()+serverOffsetMs-new Date(round.starts_at).getTime())/1000;currentMultiplier=Math.exp(Math.max(0,elapsed)*0.115);if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;setPlane(currentMultiplier);updateCards();
       ['one','two'].forEach(key=>{
         const target=Number(document.querySelector(`[data-auto-cashout="${key}"]`)?.value||0);
         const bet=bets[key];
@@ -1613,7 +1639,7 @@ if(!document.getElementById('klsbet-demo-players-style')){const st=document.crea
 if(!document.getElementById('klsbet-game-pagination-style')){const st=document.createElement('style');st.id='klsbet-game-pagination-style';st.textContent='.game-list-pagination{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 6px;color:#aebbd0;font-size:11px}.game-list-pagination button{border:1px solid #34465d;border-radius:8px;padding:7px 10px;background:#17263a;color:#eef5ff;font-weight:700}.game-list-pagination button:disabled{opacity:.35}.game-list-pagination span{white-space:nowrap}';document.head.appendChild(st);}
 
 // JetX — tours partagés et mises MGA réglées côté Supabase.
-let jetxTimer=null, jetxLive=null, jetxBets=[], jetxListMode='all', jetxActivityPage=0, jetxActivityStats={participants:0,active_players:0,total_payout:0}, jetxMyBet=null, jetxOwnRoundPayout=0, jetxOwnPayoutRound=null, jetxCashoutBusy=false, jetxLastBetsRefresh=0, jetxFrame=null, jetxSnapshot=null, jetxSoundPhase=null, jetxRefreshSeq=0, jetxLastRoundNo=0, jetxLastCountdownSecond=null, jetxServerOffsetMs=0;
+let jetxTimer=null, jetxLive=null, jetxBets=[], jetxListMode='all', jetxActivityPage=0, jetxActivityStats={participants:0,active_players:0,total_payout:0}, jetxMyBet=null, jetxOwnRoundPayout=0, jetxOwnPayoutRound=null, jetxCashoutBusy=false, jetxLastBetsRefresh=0, jetxFrame=null, jetxSnapshot=null, jetxSoundPhase=null, jetxRefreshInFlight=false, jetxLastRoundNo=0, jetxLastCountdownSecond=null, jetxServerOffsetMs=0;
 async function jetxRequest(path, options={}){
  if(!sb) throw new Error('Connexion Supabase indisponible. Rechargez la page et reconnectez-vous.');
  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
@@ -1642,70 +1668,136 @@ async function startJetX(){
  $('#jetxCloseHistory')?.addEventListener('click',closeJetXHistory);
  $('#jetxHistoryModal')?.addEventListener('click',e=>{if(e.target.matches('[data-jetx-close]')){closeJetXHistory();return;}const back=e.target.closest('#jetxProofBack');if(back){$('#jetxProofDetail').hidden=true;$('#jetxFullHistory').hidden=false;return;}const row=e.target.closest('[data-jetx-proof]');if(row){e.preventDefault();e.stopPropagation();showJetXProof(row.dataset.jetxProof);}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeJetXHistory();});
- await refreshJetX(); jetxTimer=setInterval(refreshJetX,750); if(!jetxFrame){const animate=()=>{paintJetXMultiplier();jetxFrame=requestAnimationFrame(animate);};jetxFrame=requestAnimationFrame(animate);}
+ jetxTimer=setInterval(refreshJetX,750); if(!jetxFrame){const animate=()=>{paintJetXMultiplier();jetxFrame=requestAnimationFrame(animate);};jetxFrame=requestAnimationFrame(animate);} await refreshJetX();
 }
 async function refreshJetX(){
- const refreshSeq=++jetxRefreshSeq;
+ // Ne lance jamais deux lectures live en parallèle : une réponse lente ne doit
+ // pas être invalidée par le tick suivant (ancien bug : toutes les réponses
+ // >750 ms pouvaient être ignorées et le jeu restait à 1.00x).
+ if(jetxRefreshInFlight)return;
+ jetxRefreshInFlight=true;
  try{
   const incoming=await jetxRequest('live');
-  if(refreshSeq!==jetxRefreshSeq)return; // ignore a late network response
-  const c=incoming.current,status=String(c.status||'').toUpperCase(),mult=Number(c.multiplier||1),roundNo=Number(c.no||0);
+  const c=(incoming&&incoming.current&&typeof incoming.current==='object')?incoming.current:(incoming||{});
+  const status=String(c.status??incoming?.status??'').toUpperCase();
+  if(!['WAITING','FLYING','CRASHED'].includes(status))throw new Error('État JetAv invalide reçu du serveur.');
+  const multRaw=Number(c.multiplier??incoming?.multiplier??1);
+  const mult=Number.isFinite(multRaw)?multRaw:1;
+  const roundNo=Number(c.no??c.roundNo??c.round_no??incoming?.round_no??0);
+  const startAtRaw=c.startAt??c.start_at??incoming?.starts_at??incoming?.startAt??null;
+  const parsedStart=startAtRaw?new Date(startAtRaw).getTime():NaN;
+  const serverTimeRaw=incoming?.serverTime??incoming?.server_time;
+  const parsedServer=serverTimeRaw?new Date(serverTimeRaw).getTime():NaN;
+  const serverNowMs=Number.isFinite(parsedServer)?parsedServer:Date.now()+jetxServerOffsetMs;
+  if(Number.isFinite(parsedServer))jetxServerOffsetMs=parsedServer-Date.now();
+  const startAtMs=Number.isFinite(parsedStart)?parsedStart:(status==='FLYING'?serverNowMs-Math.max(0,Number(c.elapsedMs??c.elapsed_ms??0)):NaN);
+  const roundId=String(c.id??c.round_id??incoming?.round_id??(roundNo||'')??(Number.isFinite(startAtMs)?startAtMs:''));
   if(roundNo&&roundNo<jetxLastRoundNo)return;
   if(roundNo>jetxLastRoundNo)jetxLastRoundNo=roundNo;
-  const roundId=String(c.id||c.no||''),sameRound=jetxSnapshot&&jetxSnapshot.roundId===roundId;
+  const sameRound=!!roundId&&!!jetxSnapshot&&jetxSnapshot.roundId===roundId;
   const rank={WAITING:0,FLYING:1,CRASHED:2};
+  // Ignore only a genuinely regressive state for the same round, not a slow
+  // but valid response from an overlapping poll (polls are now serialized).
   if(sameRound&&(rank[status]??0)<(rank[jetxSnapshot.status]??0))return;
   jetxLive=incoming;
-  jetxServerOffsetMs=new Date(jetxLive.serverTime).getTime()-Date.now();
-  let carried=mult;
-  if(sameRound&&jetxSnapshot.status==='FLYING'){
-    const elapsed=Math.max(0,(performance.now()-jetxSnapshot.receivedAt)/1000);
-    carried=Math.max(mult,Number(jetxSnapshot.baseMultiplier||1)*Math.exp(elapsed*0.06));
-  }
-  jetxSnapshot={roundId,status,baseMultiplier:status==='FLYING'?carried:mult,elapsedMs:Number(c.elapsedMs||0),receivedAt:performance.now(),crashAt:Number(c.crashAt||0),startAtMs:new Date(c.startAt).getTime()};
+  let elapsedMs=Number(c.elapsedMs??c.elapsed_ms??incoming?.elapsedMs??incoming?.elapsed_ms??0);
+  if(!Number.isFinite(elapsedMs)||elapsedMs<0)elapsedMs=0;
+  if(status==='FLYING'&&elapsedMs===0&&Number.isFinite(startAtMs))elapsedMs=Math.max(0,serverNowMs-startAtMs);
+  const crashRaw=Number(c.crashAt??c.crash_at??incoming?.crash_at??0);
+  const crashAt=Number.isFinite(crashRaw)&&crashRaw>=1?crashRaw:0;
+  jetxSnapshot={roundId:roundId||String(startAtRaw||'jetav-current'),status,serverStatus:status,baseMultiplier:mult,elapsedMs,receivedAt:performance.now(),crashAt,startAtMs:Number.isFinite(startAtMs)?startAtMs:serverNowMs};
   if(jetxSoundPhase!==status){jetxSoundPhase=status;KLSBET_AUDIO.play('jetx',status);}
   paintJetXMultiplier();
+  const waitMs=Math.max(0,jetxSnapshot.startAtMs-serverNowMs);
+  const previous=(incoming?.history||[])[0];
+  if(status==='WAITING'){
+    const remaining=waitMs/1000;
+    if(remaining>5.02&&previous){
+      jetxSnapshot.holdCrashAt=Number(previous.crashAt||1);
+      if($('#jetxStatus'))$('#jetxStatus').textContent=`TOUR TERMINÉ · ${jetxSnapshot.holdCrashAt.toFixed(2)}x`;
+      jetxLastCountdownSecond=null;
+    }else{
+      jetxSnapshot.holdCrashAt=0;
+      const countdown=Math.max(0,Math.ceil(remaining));
+      if($('#jetxStatus'))$('#jetxStatus').textContent=countdown>0?`DÉPART DANS ${countdown}s`:'DÉCOLLAGE…';
+      if(countdown!==jetxLastCountdownSecond){jetxLastCountdownSecond=countdown;KLSBET_AUDIO.countdown('jetx',countdown);}
+    }
+  }else{
+    jetxLastCountdownSecond=null;
+    if($('#jetxStatus'))$('#jetxStatus').textContent=status==='FLYING'?'JETAV EN VOL':'TOUR TERMINÉ · '+Number(jetxSnapshot.crashAt||mult).toFixed(2)+'x';
+  }
   $('#jetxMultiplier').className='jetx-multiplier '+(status==='CRASHED'?'crashed':'');
-  const waitMs=Math.max(0,new Date(c.startAt).getTime()-new Date(jetxLive.serverTime).getTime());
-  if(status==='WAITING'){const remaining=Math.max(0,Math.ceil(waitMs/1000));$('#jetxStatus').textContent=remaining>0?`DÉPART DANS ${remaining}s`:'GO JETX';if(remaining!==jetxLastCountdownSecond){jetxLastCountdownSecond=remaining;KLSBET_AUDIO.countdown('jetx',remaining);}}else{jetxLastCountdownSecond=null;$('#jetxStatus').textContent=status==='FLYING'?'JETX EN VOL':'TERMINÉ · '+Number(c.crashAt).toFixed(2)+'x';}
   $('#jetxStage')?.classList.toggle('is-flying',status==='FLYING');
   $('#jetxStage')?.classList.toggle('is-waiting',status==='WAITING');
   $('#jetxStage')?.classList.toggle('is-crashed',status==='CRASHED');
-  $('#jetxClock').textContent=new Date(jetxLive.serverTime).toLocaleTimeString('fr-FR',{hour12:false});
-  $('#jetxRoundTime').textContent=status==='FLYING'?`${Math.floor(c.elapsedMs/1000)} s`:status==='WAITING'?`${Math.ceil(waitMs/1000)}s`:'—';
-  const jetxRoundKey=jetxSnapshot?.roundId||c.no||c.id||'current';
-  if(jetxOwnPayoutRound!==jetxRoundKey){jetxOwnPayoutRound=jetxRoundKey;jetxOwnRoundPayout=0;}
-  if($('#jetxPlayers'))$('#jetxPlayers').textContent=klsbetSimulatedPlayerCount('jetx',jetxLive?.current?.id||jetxLive?.current?.no||jetxLive?.round_no||'current',jetxLive?.current?.status||jetxLive?.status);$('#jetxPlayers').title='Compteur de joueurs simulé';$('#jetxPlayers').setAttribute('aria-label','Compteur de joueurs simulé');
+  if($('#jetxClock'))$('#jetxClock').textContent=new Date(serverNowMs).toLocaleTimeString('fr-FR',{hour12:false});
+  if($('#jetxRoundTime'))$('#jetxRoundTime').textContent=status==='FLYING'?`${Math.floor(elapsedMs/1000)} s`:status==='WAITING'?`${Math.ceil(waitMs/1000)}s`:'—';
+  const roundKey=jetxSnapshot.roundId||roundNo||'current';
+  if(jetxOwnPayoutRound!==roundKey){jetxOwnPayoutRound=roundKey;jetxOwnRoundPayout=0;}
+  if($('#jetxPlayers')){$('#jetxPlayers').textContent=klsbetSimulatedPlayerCount('jetx',c.id||roundNo||incoming?.round_no||'current',status);$('#jetxPlayers').title='Compteur de joueurs simulé';$('#jetxPlayers').setAttribute('aria-label','Compteur de joueurs simulé');}
   klsbetAnimateMoney($('#jetxTotal'),jetxOwnRoundPayout);
-  renderJetXHistory(jetxLive.history||[]);
-  if(jetxMyBet&&Number(c.no)!==Number(jetxMyBet.round)){jetxMyBet=null;await restoreJetXBet();}
-  if(jetxMyBet&&status==='CRASHED'){jetxMyBet=null;$('#jetxBetFeedback').textContent='PERDU — votre mise est perdue. Attendez le prochain tour.';$('#jetxStatus').textContent='PERDU · ATTENDEZ LE PROCHAIN TOUR';showNotice('PERDU — votre mise a été réglée. Attendez le prochain tour.','error');await refreshJetXBalance();}
-  if(jetxMyBet&&$('#jetxAutoCash')?.checked&&status==='FLYING'&&mult>=Number($('#jetxAutoCashAt')?.value||0))await cashoutJetX(Number($('#jetxAutoCashAt').value));
+  renderJetXHistory(incoming?.history||[]);
+  if(jetxMyBet&&roundNo&&Number(jetxMyBet.round)!==roundNo){jetxMyBet=null;await restoreJetXBet();}
+  if(jetxMyBet&&status==='CRASHED'){
+    jetxMyBet=null;
+    if($('#jetxBetFeedback'))$('#jetxBetFeedback').textContent='PERDU — votre mise est perdue. Attendez le prochain tour.';
+    if($('#jetxStatus'))$('#jetxStatus').textContent='PERDU · ATTENDEZ LE PROCHAIN TOUR';
+    showNotice('PERDU — votre mise a été réglée. Attendez le prochain tour.','error');
+    await refreshJetXBalance();
+  }
+  const liveMultiplier=jetxCurrentMultiplier();
+  if(jetxMyBet&&$('#jetxAutoCash')?.checked&&status==='FLYING'&&liveMultiplier>=Number($('#jetxAutoCashAt')?.value||0))await cashoutJetX(Number($('#jetxAutoCashAt').value));
   const stake=Number($('#jetxStake')?.value||0);
-  $('#jetxBet').disabled=jetxCashoutBusy||(jetxMyBet?false:(status!=='WAITING'||!Number.isSafeInteger(stake)||stake<1000||stake>100000));
-  $('#jetxBet').textContent=jetxMyBet?'ENCAISSER':'PLACER MA MISE';
-  updateJetXBetPreview(Number(jetxSnapshot.baseMultiplier||mult));
-  $('#jetxBetFeedback').textContent=jetxMyBet?`Mise active : ${Number(jetxMyBet.stake).toLocaleString('fr-FR')} MGA · tour ${jetxMyBet.round}`:'Les mises sont enregistrées et débitées du portefeuille MGA.';
-  if($('#jetxAutoBet')?.checked&&status==='WAITING'&&!jetxMyBet&&!window.jetxAutoPlaced){window.jetxAutoPlaced=true;await placeJetXBet();}
-  if(status!=='WAITING')window.jetxAutoPlaced=false;
-  if(Date.now()-jetxLastBetsRefresh>3500){jetxLastBetsRefresh=Date.now();await refreshJetXBets();}
- }catch(e){$('#jetxStatus').textContent=e.message==='Failed to fetch'?'RECONNEXION…':e.message;$('#jetxBetFeedback').textContent=e.message;}
+  const beforeStart=status==='WAITING'&&Number.isFinite(startAtMs)&&serverNowMs<startAtMs;
+  if($('#jetxBet')){
+    $('#jetxBet').disabled=jetxCashoutBusy||(jetxMyBet?false:(!beforeStart||!Number.isSafeInteger(stake)||stake<1000||stake>100000));
+    $('#jetxBet').textContent=jetxMyBet?'ENCAISSER':'PLACER MA MISE';
+  }
+  updateJetXBetPreview(liveMultiplier||mult);
+  if($('#jetxBetFeedback'))$('#jetxBetFeedback').textContent=jetxMyBet?`Mise active : ${Number(jetxMyBet.stake).toLocaleString('fr-FR')} MGA · tour ${jetxMyBet.round}`:'Les mises sont enregistrées et débitées du portefeuille MGA.';
+  if($('#jetxAutoBet')?.checked&&beforeStart&&!jetxMyBet&&!window.jetxAutoPlaced){window.jetxAutoPlaced=true;await placeJetXBet();}
+  if(status!=='WAITING'||!beforeStart)window.jetxAutoPlaced=false;
+  if(Date.now()-jetxLastBetsRefresh>3500){jetxLastBetsRefresh=Date.now();void refreshJetXBets();}
+ }catch(e){
+  if($('#jetxStatus'))$('#jetxStatus').textContent=e.message==='Failed to fetch'?'RECONNEXION…':e.message;
+  if($('#jetxBetFeedback'))$('#jetxBetFeedback').textContent=e.message;
+  console.warn('JetAv live:',e);
+ }finally{jetxRefreshInFlight=false;}
+}
+function jetxElapsedSeconds(s=jetxSnapshot){
+ if(!s)return 0;
+ if(s.status==='FLYING')return Math.max(0,Number(s.elapsedMs||0)/1000+Math.max(0,(performance.now()-s.receivedAt)/1000));
+ if(s.status==='WAITING')return Math.max(0,(Date.now()+jetxServerOffsetMs-Number(s.startAtMs||0))/1000);
+ if(s.status==='CRASHED'&&s.crashAt>0)return Math.log(s.crashAt)/0.06;
+ return 0;
+}
+function jetxCurrentMultiplier(s=jetxSnapshot){
+ if(!s)return 1;
+ if(s.status==='CRASHED')return Number(s.crashAt||s.baseMultiplier||1);
+ if(s.status==='WAITING'&&jetxElapsedSeconds(s)<=0)return Number(s.holdCrashAt||1);
+ let value=Math.exp(jetxElapsedSeconds(s)*0.06);
+ if(s.crashAt>0)value=Math.min(value,s.crashAt);
+ return Math.max(1,value);
 }
 function paintJetXMultiplier(){
  if(!jetxSnapshot||!$('#jetxMultiplier'))return;
  const s=jetxSnapshot;
- if(s.status==='WAITING'){const remaining=Math.max(0,Math.ceil((Number(s.startAtMs||0)-(Date.now()+jetxServerOffsetMs))/1000));if(remaining!==jetxLastCountdownSecond){jetxLastCountdownSecond=remaining;KLSBET_AUDIO.countdown('jetx',remaining);}if($('#jetxStatus'))$('#jetxStatus').textContent=remaining>0?`DÉPART DANS ${remaining}s`:'GO JETX';}
+ const elapsed=jetxElapsedSeconds(s);
+ const crashElapsed=s.crashAt>1?Math.log(s.crashAt)/0.06:Infinity;
+ let displayStatus=s.status;
+ if(s.status==='WAITING'&&elapsed>0)displayStatus=elapsed>=crashElapsed?'CRASHED':'FLYING';
+ if(s.status==='FLYING'&&elapsed>=crashElapsed)displayStatus='CRASHED';
  let value=1;
- if(s.status==='FLYING'){
-   // Continue smoothly from the server-authoritative multiplier snapshot.
-   // The same 0.06 growth constant is used by the SQL live and cashout RPCs.
-   const deltaSeconds=Math.max(0,(performance.now()-s.receivedAt)/1000);
-   value=Number(s.baseMultiplier||1)*Math.exp(deltaSeconds*0.06);
-   if(s.crashAt>0)value=Math.min(value,s.crashAt);
- }else if(s.status==='CRASHED'){
-   value=Number(s.crashAt||s.baseMultiplier||1);
- }
+ if(s.status==='WAITING'&&elapsed<=0&&Number(s.holdCrashAt)>0)value=Number(s.holdCrashAt);
+ else if(displayStatus==='FLYING')value=jetxCurrentMultiplier(s);
+ else if(displayStatus==='CRASHED')value=Number(s.crashAt||s.baseMultiplier||1);
  $('#jetxMultiplier').textContent=value.toFixed(2)+'x';
+ $('#jetxMultiplier').className='jetx-multiplier '+(displayStatus==='CRASHED'?'crashed':'');
+ $('#jetxStage')?.classList.toggle('is-flying',displayStatus==='FLYING');
+ $('#jetxStage')?.classList.toggle('is-waiting',displayStatus==='WAITING');
+ $('#jetxStage')?.classList.toggle('is-crashed',displayStatus==='CRASHED');
+ if($('#jetxStatus')&&s.status==='WAITING'&&displayStatus!=='WAITING')$('#jetxStatus').textContent=displayStatus==='CRASHED'?`TOUR TERMINÉ · ${value.toFixed(2)}x`:'JETAV EN VOL';
+ if($('#jetxRoundTime'))$('#jetxRoundTime').textContent=displayStatus==='FLYING'||displayStatus==='CRASHED'?`${Math.floor(elapsed)} s`:$('#jetxRoundTime').textContent;
  updateJetXBetPreview(value);
 }
 function updateJetXBetPreview(multiplier){const el=$('#jetxPayoutPreview');if(!el)return;const stake=Number(jetxMyBet?.stake||$('#jetxStake')?.value||0);const active=!!jetxMyBet&&jetxSnapshot?.status==='FLYING';const amount=active?Math.floor(stake*Number(multiplier||1)):0;el.innerHTML=active?`<span>ENCAISSER MAINTENANT</span><strong>${amount.toLocaleString('fr-FR')} MGA</strong><small>${stake.toLocaleString('fr-FR')} MGA × ${Number(multiplier).toFixed(2)}x</small>`:'<span>GAIN POTENTIEL</span><strong>— MGA</strong><small>Placez une mise pour suivre le montant encaissable.</small>';el.classList.toggle('is-active',active);}
@@ -1800,3 +1892,42 @@ document.addEventListener('click',async event=>{
 });
 (function applySavedGamePreferences(){const p=readGamePrefs();document.body.classList.toggle('klsbet-reduced-motion',p.motion===false);if(p.sound===false&&typeof KLSBET_AUDIO!=='undefined')KLSBET_AUDIO.setEnabled(false);})();
 
+
+
+// MadBet v2.4.29 — quatre mécaniques distinctes, calculées et réglées par Supabase RPC.
+(()=>{
+ const $v=id=>document.getElementById(id);
+ const configs={
+  skyme:{title:'SkyMe MG',orb:'☁',desc:'Altitude progressive : encaissez avant la fin du vol.',status:'VOL EN ATTENTE'},
+  oriz:{title:'OriZ MG',orb:'◎',desc:'Choisissez une orbite parmi trois. Chaque orbite réussie augmente le multiplicateur.',status:'CHOISISSEZ UNE ORBITE'},
+  protex:{title:'ProteX',orb:'🚀',desc:'Gérez la poussée ECO, BOOST ou TURBO. Une poussée trop forte peut surcharger le moteur.',status:'MOTEUR À L’ARRÊT'},
+  splix:{title:'SpliX MG',orb:'✂',desc:'Choisissez LEFT ou RIGHT à chaque bifurcation. La bonne branche augmente le gain.',status:'CHOISISSEZ UNE BRANCHE'}
+ };
+ let game=null,session=null,startedAt=0,anim=null,busy=false;
+ const fmt=n=>Number(n||0).toLocaleString('fr-FR')+' MGA';
+ const rpc=async(name,args)=>{if(!sb)throw new Error('Connexion Supabase indisponible.');const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;};
+ async function balance(){try{const {data:{session:s}}=await sb.auth.getSession();if(!s)return;const {data,error}=await sb.from('cash_wallets').select('balance').eq('user_id',s.user.id).single();if(error)throw error;$v('v29Balance').textContent=fmt(data.balance);}catch(e){$v('v29Balance').textContent='Indisponible';}}
+ function message(text){$v('v29Message').textContent=text;}
+ function stopAnimation(){if(anim){cancelAnimationFrame(anim);anim=null;}}
+ function paint(mult,status){$v('v29Multiplier').textContent=Number(mult||1).toFixed(2)+'×';$v('v29Status').textContent=status;$v('v29Stage').dataset.game=game||'';}
+ function tick(){if(!session||game!=='skyme')return;const elapsed=Math.max(0,(Date.now()-startedAt)/1000);const mult=Math.exp(elapsed*.12);paint(mult,'SKYME · EN VOL');anim=requestAnimationFrame(tick);}
+ function actions(){const host=$v('v29Actions');host.hidden=false;
+  if(game==='skyme')host.innerHTML='<button type="button" data-v29-action="cashout" class="v29-cashout">ENCAISSER</button>';
+  if(game==='oriz')host.innerHTML='<div class="v29-action-label">CHOISIR UNE ORBITE</div>'+['1','2','3'].map(n=>`<button type="button" data-v29-action="orbit" data-v29-choice="${n}">ORBITE ${n}</button>`).join('')+'<button type="button" data-v29-action="cashout" class="v29-cashout">ENCAISSER</button>';
+  if(game==='protex')host.innerHTML='<div class="v29-action-label">RÉGLAGE DE POUSSÉE</div>'+[['eco','ECO'],['boost','BOOST'],['turbo','TURBO']].map(([v,t])=>`<button type="button" data-v29-action="thrust" data-v29-choice="${v}">${t}</button>`).join('')+'<button type="button" data-v29-action="cashout" class="v29-cashout">ENCAISSER</button>';
+  if(game==='splix')host.innerHTML='<div class="v29-action-label">CHOISIR LA BRANCHE</div><button type="button" data-v29-action="split" data-v29-choice="left">← LEFT</button><button type="button" data-v29-action="split" data-v29-choice="right">RIGHT →</button><button type="button" data-v29-action="cashout" class="v29-cashout">ENCAISSER</button>';
+ }
+ async function history(){try{const rows=await rpc('madbet_v29_history',{p_game:game,p_limit:30});$v('v29History').innerHTML=rows.length?rows.map((r,i)=>`<article class="v29-history-row"><div><b>${new Date(r.created_at).toLocaleString('fr-FR')}</b><small>${r.status==='cashed_out'?'ENCAISSÉ':r.status==='lost'?'PERDU':'EN COURS'} · ${fmt(r.stake)}</small></div><strong>${Number(r.multiplier||1).toFixed(2)}×</strong><button type="button" data-v29-proof="${i}">PREUVE</button></article>`).join(''):'Aucune partie terminée.';$v('v29History')._rows=rows;$v('v29History').querySelectorAll('[data-v29-proof]').forEach(b=>b.addEventListener('click',()=>{const r=rows[Number(b.dataset.v29Proof)];const p=$v('v29Proof');p.hidden=false;p.innerHTML=`<b>Preuve de la partie</b><p>Session : <code>${r.id}</code></p><p>SHA-256 : <code>${r.server_seed_hash||'—'}</code></p><p>Server seed : <code>${r.server_seed||'Non révélé pendant une partie active'}</code></p><p>Nonce : ${r.nonce}</p>`;}));}catch(e){$v('v29History').textContent='Historique indisponible. Appliquez la migration Supabase v2.4.29.';}}
+ async function settle(action,choice){if(!session||busy)return;busy=true;const buttons=$v('v29Actions').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);try{const result=await rpc('madbet_v29_action',{p_session_id:session.session_id,p_action:action,p_choice:choice||null});
+   if(result.lost){session=null;stopAnimation();$v('v29Actions').hidden=true;$v('v29Start').disabled=false;paint(1,'PARTIE TERMINÉE');message(result.message||'Partie perdue.');}
+   else if(result.payout!==undefined){session=null;stopAnimation();$v('v29Actions').hidden=true;$v('v29Start').disabled=false;paint(result.multiplier||1,'GAIN CONFIRMÉ');message(`Gain confirmé : ${fmt(result.payout)} · Solde : ${fmt(result.balance)}`);}
+   else if(result.won){session=null;stopAnimation();$v('v29Actions').hidden=true;$v('v29Start').disabled=false;paint(result.multiplier||1,'MISSION RÉUSSIE');message(`ProteX terminé · Gain : ${fmt(result.payout)} · Solde : ${fmt(result.balance)}`);}
+   else{paint(result.multiplier||1,`ÉTAPE ${result.step} VALIDÉE`);message(`${result.message} Gain potentiel : ${fmt(result.potential_payout)}`);buttons.forEach(b=>b.disabled=false);}
+   await balance();await history();
+  }catch(e){message(e.message||'Action impossible.');buttons.forEach(b=>b.disabled=false);}finally{busy=false;}}
+ async function start(){if(!game||session||busy)return;const stake=Number($v('v29Stake').value);if(!Number.isSafeInteger(stake)||stake<1000||stake>100000){message('La mise doit être comprise entre 1 000 et 100 000 MGA.');return;}busy=true;$v('v29Start').disabled=true;try{const data=await rpc('madbet_v29_start',{p_game:game,p_stake:stake});session=data;startedAt=new Date(data.started_at).getTime();$v('v29Actions').hidden=false;actions();$v('v29Proof').hidden=true;paint(1,'PARTIE EN COURS');message(`Partie créée · Mise ${fmt(stake)} · Hash : ${data.server_seed_hash}`);if(game==='skyme'){stopAnimation();tick();}await balance();await history();}catch(e){message(e.message||'Impossible de démarrer.');$v('v29Start').disabled=false;}finally{busy=false;}}
+ $v('v29Start')?.addEventListener('click',start);
+ $v('v29Actions')?.addEventListener('click',e=>{const b=e.target.closest('[data-v29-action]');if(!b)return;settle(b.dataset.v29Action,b.dataset.v29Choice||null);});
+ $v('v29Back')?.addEventListener('click',()=>{if(session&&!confirm('Une partie est encore en cours. Revenez après l’avoir terminée.'))return;if(session)return;stopAnimation();showView('games');});
+ window.MADBET_V29_OPEN=async key=>{if(!configs[key])return;game=key;session=null;stopAnimation();$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Actions').hidden=true;$v('v29Start').disabled=false;$v('v29Proof').hidden=true;message('Mise de 1 000 à 100 000 MGA. Les résultats sont calculés par le serveur.');showView('v29-game');await balance();try{const active=await rpc('madbet_v29_active',{p_game:key});if(active&&active.session_id){session=active;startedAt=new Date(active.started_at).getTime();$v('v29Start').disabled=true;actions();paint(active.multiplier||1,'PARTIE EN COURS · REPRISE');message('Partie en cours récupérée. Hash : '+active.server_seed_hash);if(game==='skyme')tick();}}catch(e){message(e.message||'Impossible de récupérer la partie en cours.');}await history();};
+})();
