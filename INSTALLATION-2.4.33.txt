@@ -1,0 +1,29 @@
+MadBet v2.4.33 — moteurs de progression différenciés
+
+CONTENU DU PATCH
+- index.html / app/index.html
+- app.js / app/app.js
+- styles.css / app/styles.css
+- package.json (version)
+- supabase/migrations/20261217_madbet_v33_distinct_engines.sql
+
+MODÈLES SERVEUR
+- SkyMe MG : montée aérienne exponentielle régulière.
+- OriZ MG : accélération orbitale quadratique.
+- ProteX : poussée exponentielle avec accélération thermique.
+- SpliX MG : progression de trajectoire avec modulation par portails.
+Les quatre conservent un tour partagé par jeu, un résultat secret commun au tour et deux emplacements de mise par joueur.
+
+INSTALLATION
+1. Faire une sauvegarde de la version actuellement déployée.
+2. Exécuter une seule fois la migration SQL dans Supabase SQL Editor.
+3. Remplacer les six fichiers frontend du ZIP. Mettre aussi à jour package.json si vous maintenez le dépôt complet.
+4. Redéployer le frontend sur Cloudflare.
+
+SÉCURITÉ ET LIMITES
+- Le placement de mise continue d'utiliser madbet_v30_place_bet sans modification.
+- Le cashout v2.4.33 reprend les verrous du tour et lit l'heure serveur après acquisition des verrous afin d'éviter un cashout validé avec une heure devenue ancienne.
+- La progression affichée et le cashout sont calculés côté serveur avec le même modèle par jeu.
+- Le moteur reste piloté par les appels d'état des clients; aucun worker indépendant n'est ajouté.
+- Aucun test live Supabase / multi-comptes n'a été exécuté dans cet environnement. Ne pas activer les mises en argent réel avant tests en préproduction : placements simultanés, cashout à la frontière du crash, reconnexion et rapprochement du portefeuille.
+- Auth, dépôt/retrait, JetAv et AviaD ne sont pas modifiés.
