@@ -1,0 +1,12 @@
+MadBet v2.4.28 — correctif JetAv uniquement
+
+Fichiers à remplacer à la racine du projet :
+- app.js
+- index.html
+- package.json
+
+Le fichier app/index.html est également fourni pour garder la copie secondaire cohérente.
+
+Correctifs : polling JetAv sérialisé (aucune réponse live invalidée par un tick concurrent), animation pilotée par elapsed serveur + horloge monotone, démarrage visuel au startAt même si le prochain poll est retardé, crash plafonné au crashAt serveur, cashout et placement de mise restent validés par le serveur, auto-cashout basé sur le multiplicateur courant.
+
+Déploiement : remplacer les fichiers correspondants dans le projet complet puis redéployer Cloudflare. Le backend et les RPC Supabase ne sont pas modifiés.

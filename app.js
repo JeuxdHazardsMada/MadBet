@@ -1638,7 +1638,7 @@ if(!document.getElementById('klsbet-demo-players-style')){const st=document.crea
 if(!document.getElementById('klsbet-game-pagination-style')){const st=document.createElement('style');st.id='klsbet-game-pagination-style';st.textContent='.game-list-pagination{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 6px;color:#aebbd0;font-size:11px}.game-list-pagination button{border:1px solid #34465d;border-radius:8px;padding:7px 10px;background:#17263a;color:#eef5ff;font-weight:700}.game-list-pagination button:disabled{opacity:.35}.game-list-pagination span{white-space:nowrap}';document.head.appendChild(st);}
 
 // JetX — tours partagés et mises MGA réglées côté Supabase.
-let jetxTimer=null, jetxLive=null, jetxBets=[], jetxListMode='all', jetxActivityPage=0, jetxActivityStats={participants:0,active_players:0,total_payout:0}, jetxMyBet=null, jetxOwnRoundPayout=0, jetxOwnPayoutRound=null, jetxCashoutBusy=false, jetxLastBetsRefresh=0, jetxFrame=null, jetxSnapshot=null, jetxSoundPhase=null, jetxRefreshSeq=0, jetxLastRoundNo=0, jetxLastCountdownSecond=null, jetxServerOffsetMs=0;
+let jetxTimer=null, jetxLive=null, jetxBets=[], jetxListMode='all', jetxActivityPage=0, jetxActivityStats={participants:0,active_players:0,total_payout:0}, jetxMyBet=null, jetxOwnRoundPayout=0, jetxOwnPayoutRound=null, jetxCashoutBusy=false, jetxLastBetsRefresh=0, jetxFrame=null, jetxSnapshot=null, jetxSoundPhase=null, jetxRefreshInFlight=false, jetxLastRoundNo=0, jetxLastCountdownSecond=null, jetxServerOffsetMs=0;
 async function jetxRequest(path, options={}){
  if(!sb) throw new Error('Connexion Supabase indisponible. Rechargez la page et reconnectez-vous.');
  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
@@ -1667,96 +1667,136 @@ async function startJetX(){
  $('#jetxCloseHistory')?.addEventListener('click',closeJetXHistory);
  $('#jetxHistoryModal')?.addEventListener('click',e=>{if(e.target.matches('[data-jetx-close]')){closeJetXHistory();return;}const back=e.target.closest('#jetxProofBack');if(back){$('#jetxProofDetail').hidden=true;$('#jetxFullHistory').hidden=false;return;}const row=e.target.closest('[data-jetx-proof]');if(row){e.preventDefault();e.stopPropagation();showJetXProof(row.dataset.jetxProof);}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeJetXHistory();});
- await refreshJetX(); jetxTimer=setInterval(refreshJetX,750); if(!jetxFrame){const animate=()=>{paintJetXMultiplier();jetxFrame=requestAnimationFrame(animate);};jetxFrame=requestAnimationFrame(animate);}
+ jetxTimer=setInterval(refreshJetX,750); if(!jetxFrame){const animate=()=>{paintJetXMultiplier();jetxFrame=requestAnimationFrame(animate);};jetxFrame=requestAnimationFrame(animate);} await refreshJetX();
 }
 async function refreshJetX(){
- const refreshSeq=++jetxRefreshSeq;
+ // Ne lance jamais deux lectures live en parallèle : une réponse lente ne doit
+ // pas être invalidée par le tick suivant (ancien bug : toutes les réponses
+ // >750 ms pouvaient être ignorées et le jeu restait à 1.00x).
+ if(jetxRefreshInFlight)return;
+ jetxRefreshInFlight=true;
  try{
   const incoming=await jetxRequest('live');
-  if(refreshSeq!==jetxRefreshSeq)return; // ignore a late network response
-  // Accepte les deux formes RPC possibles : {current:{...}} ou l'objet live direct.
   const c=(incoming&&incoming.current&&typeof incoming.current==='object')?incoming.current:(incoming||{});
-  const rawStatus=c.status??incoming?.status??'';
-  const status=String(rawStatus).toUpperCase();
-  if(!['WAITING','FLYING','CRASHED'].includes(status))throw new Error('État JetX invalide reçu du serveur.');
-  const mult=Number(c.multiplier??incoming?.multiplier??1);
+  const status=String(c.status??incoming?.status??'').toUpperCase();
+  if(!['WAITING','FLYING','CRASHED'].includes(status))throw new Error('État JetAv invalide reçu du serveur.');
+  const multRaw=Number(c.multiplier??incoming?.multiplier??1);
+  const mult=Number.isFinite(multRaw)?multRaw:1;
   const roundNo=Number(c.no??c.roundNo??c.round_no??incoming?.round_no??0);
   const startAtRaw=c.startAt??c.start_at??incoming?.starts_at??incoming?.startAt??null;
-  const startAtMs=startAtRaw?new Date(startAtRaw).getTime():NaN;
+  const parsedStart=startAtRaw?new Date(startAtRaw).getTime():NaN;
+  const serverTimeRaw=incoming?.serverTime??incoming?.server_time;
+  const parsedServer=serverTimeRaw?new Date(serverTimeRaw).getTime():NaN;
+  const serverNowMs=Number.isFinite(parsedServer)?parsedServer:Date.now()+jetxServerOffsetMs;
+  if(Number.isFinite(parsedServer))jetxServerOffsetMs=parsedServer-Date.now();
+  const startAtMs=Number.isFinite(parsedStart)?parsedStart:(status==='FLYING'?serverNowMs-Math.max(0,Number(c.elapsedMs??c.elapsed_ms??0)):NaN);
   const roundId=String(c.id??c.round_id??incoming?.round_id??(roundNo||'')??(Number.isFinite(startAtMs)?startAtMs:''));
   if(roundNo&&roundNo<jetxLastRoundNo)return;
   if(roundNo>jetxLastRoundNo)jetxLastRoundNo=roundNo;
   const sameRound=!!roundId&&!!jetxSnapshot&&jetxSnapshot.roundId===roundId;
   const rank={WAITING:0,FLYING:1,CRASHED:2};
+  // Ignore only a genuinely regressive state for the same round, not a slow
+  // but valid response from an overlapping poll (polls are now serialized).
   if(sameRound&&(rank[status]??0)<(rank[jetxSnapshot.status]??0))return;
   jetxLive=incoming;
-  const serverTimeRaw=incoming?.serverTime??incoming?.server_time;
-  const serverNowMs=serverTimeRaw?new Date(serverTimeRaw).getTime():Date.now();
-  if(Number.isFinite(serverNowMs))jetxServerOffsetMs=serverNowMs-Date.now();
   let elapsedMs=Number(c.elapsedMs??c.elapsed_ms??incoming?.elapsedMs??incoming?.elapsed_ms??0);
-  if(status==='FLYING'&&(!Number.isFinite(elapsedMs)||elapsedMs<=0)&&Number.isFinite(startAtMs))elapsedMs=Math.max(0,serverNowMs-startAtMs);
-  const crashAt=Number(c.crashAt??c.crash_at??incoming?.crash_at??0);
-  jetxSnapshot={roundId:roundId||String(startAtRaw||'jetx-current'),status,baseMultiplier:mult,elapsedMs:Math.max(0,elapsedMs),receivedAt:performance.now(),crashAt:Number.isFinite(crashAt)?crashAt:0,startAtMs:Number.isFinite(startAtMs)?startAtMs:serverNowMs-Math.max(0,elapsedMs)};
+  if(!Number.isFinite(elapsedMs)||elapsedMs<0)elapsedMs=0;
+  if(status==='FLYING'&&elapsedMs===0&&Number.isFinite(startAtMs))elapsedMs=Math.max(0,serverNowMs-startAtMs);
+  const crashRaw=Number(c.crashAt??c.crash_at??incoming?.crash_at??0);
+  const crashAt=Number.isFinite(crashRaw)&&crashRaw>=1?crashRaw:0;
+  jetxSnapshot={roundId:roundId||String(startAtRaw||'jetav-current'),status,serverStatus:status,baseMultiplier:mult,elapsedMs,receivedAt:performance.now(),crashAt,startAtMs:Number.isFinite(startAtMs)?startAtMs:serverNowMs};
   if(jetxSoundPhase!==status){jetxSoundPhase=status;KLSBET_AUDIO.play('jetx',status);}
   paintJetXMultiplier();
-  $('#jetxMultiplier').className='jetx-multiplier '+(status==='CRASHED'?'crashed':'');
-  const waitMs=Math.max(0,jetxSnapshot.startAtMs-serverNowMs),previous=(incoming?.history||[])[0];
+  const waitMs=Math.max(0,jetxSnapshot.startAtMs-serverNowMs);
+  const previous=(incoming?.history||[])[0];
   if(status==='WAITING'){
     const remaining=waitMs/1000;
     if(remaining>5.02&&previous){
       jetxSnapshot.holdCrashAt=Number(previous.crashAt||1);
-      $('#jetxStatus').textContent=`TOUR TERMINÉ · ${jetxSnapshot.holdCrashAt.toFixed(2)}x`;
+      if($('#jetxStatus'))$('#jetxStatus').textContent=`TOUR TERMINÉ · ${jetxSnapshot.holdCrashAt.toFixed(2)}x`;
       jetxLastCountdownSecond=null;
     }else{
-      jetxSnapshot.holdCrashAt=0;const countdown=Math.max(0,Math.ceil(remaining));$('#jetxStatus').textContent=countdown>0?`DÉPART DANS ${countdown}s`:'GO JETX';
+      jetxSnapshot.holdCrashAt=0;
+      const countdown=Math.max(0,Math.ceil(remaining));
+      if($('#jetxStatus'))$('#jetxStatus').textContent=countdown>0?`DÉPART DANS ${countdown}s`:'DÉCOLLAGE…';
       if(countdown!==jetxLastCountdownSecond){jetxLastCountdownSecond=countdown;KLSBET_AUDIO.countdown('jetx',countdown);}
     }
-  }else{jetxLastCountdownSecond=null;$('#jetxStatus').textContent=status==='FLYING'?'JETX EN VOL':'TERMINÉ · '+Number(jetxSnapshot.crashAt||mult).toFixed(2)+'x';}
+  }else{
+    jetxLastCountdownSecond=null;
+    if($('#jetxStatus'))$('#jetxStatus').textContent=status==='FLYING'?'JETAV EN VOL':'TOUR TERMINÉ · '+Number(jetxSnapshot.crashAt||mult).toFixed(2)+'x';
+  }
+  $('#jetxMultiplier').className='jetx-multiplier '+(status==='CRASHED'?'crashed':'');
   $('#jetxStage')?.classList.toggle('is-flying',status==='FLYING');
   $('#jetxStage')?.classList.toggle('is-waiting',status==='WAITING');
   $('#jetxStage')?.classList.toggle('is-crashed',status==='CRASHED');
   if($('#jetxClock'))$('#jetxClock').textContent=new Date(serverNowMs).toLocaleTimeString('fr-FR',{hour12:false});
-  if($('#jetxRoundTime'))$('#jetxRoundTime').textContent=status==='FLYING'?`${Math.floor(jetxSnapshot.elapsedMs/1000)} s`:status==='WAITING'?`${Math.ceil(waitMs/1000)}s`:'—';
-  const jetxRoundKey=jetxSnapshot.roundId||roundNo||'current';
-  if(jetxOwnPayoutRound!==jetxRoundKey){jetxOwnPayoutRound=jetxRoundKey;jetxOwnRoundPayout=0;}
-  if($('#jetxPlayers')){$('#jetxPlayers').textContent=klsbetSimulatedPlayerCount('jetx',c.id||roundNo||incoming?.round_no||'current',c.status||incoming?.status);$('#jetxPlayers').title='Compteur de joueurs simulé';$('#jetxPlayers').setAttribute('aria-label','Compteur de joueurs simulé');}
+  if($('#jetxRoundTime'))$('#jetxRoundTime').textContent=status==='FLYING'?`${Math.floor(elapsedMs/1000)} s`:status==='WAITING'?`${Math.ceil(waitMs/1000)}s`:'—';
+  const roundKey=jetxSnapshot.roundId||roundNo||'current';
+  if(jetxOwnPayoutRound!==roundKey){jetxOwnPayoutRound=roundKey;jetxOwnRoundPayout=0;}
+  if($('#jetxPlayers')){$('#jetxPlayers').textContent=klsbetSimulatedPlayerCount('jetx',c.id||roundNo||incoming?.round_no||'current',status);$('#jetxPlayers').title='Compteur de joueurs simulé';$('#jetxPlayers').setAttribute('aria-label','Compteur de joueurs simulé');}
   klsbetAnimateMoney($('#jetxTotal'),jetxOwnRoundPayout);
   renderJetXHistory(incoming?.history||[]);
   if(jetxMyBet&&roundNo&&Number(jetxMyBet.round)!==roundNo){jetxMyBet=null;await restoreJetXBet();}
-  if(jetxMyBet&&status==='CRASHED'){jetxMyBet=null;$('#jetxBetFeedback').textContent='PERDU — votre mise est perdue. Attendez le prochain tour.';$('#jetxStatus').textContent='PERDU · ATTENDEZ LE PROCHAIN TOUR';showNotice('PERDU — votre mise a été réglée. Attendez le prochain tour.','error');await refreshJetXBalance();}
-  if(jetxMyBet&&$('#jetxAutoCash')?.checked&&status==='FLYING'&&mult>=Number($('#jetxAutoCashAt')?.value||0))await cashoutJetX(Number($('#jetxAutoCashAt').value));
+  if(jetxMyBet&&status==='CRASHED'){
+    jetxMyBet=null;
+    if($('#jetxBetFeedback'))$('#jetxBetFeedback').textContent='PERDU — votre mise est perdue. Attendez le prochain tour.';
+    if($('#jetxStatus'))$('#jetxStatus').textContent='PERDU · ATTENDEZ LE PROCHAIN TOUR';
+    showNotice('PERDU — votre mise a été réglée. Attendez le prochain tour.','error');
+    await refreshJetXBalance();
+  }
+  const liveMultiplier=jetxCurrentMultiplier();
+  if(jetxMyBet&&$('#jetxAutoCash')?.checked&&status==='FLYING'&&liveMultiplier>=Number($('#jetxAutoCashAt')?.value||0))await cashoutJetX(Number($('#jetxAutoCashAt').value));
   const stake=Number($('#jetxStake')?.value||0);
-  $('#jetxBet').disabled=jetxCashoutBusy||(jetxMyBet?false:(status!=='WAITING'||!Number.isSafeInteger(stake)||stake<1000||stake>100000));
-  $('#jetxBet').textContent=jetxMyBet?'ENCAISSER':'PLACER MA MISE';
-  updateJetXBetPreview(Number(jetxSnapshot.baseMultiplier||mult));
-  $('#jetxBetFeedback').textContent=jetxMyBet?`Mise active : ${Number(jetxMyBet.stake).toLocaleString('fr-FR')} MGA · tour ${jetxMyBet.round}`:'Les mises sont enregistrées et débitées du portefeuille MGA.';
-  if($('#jetxAutoBet')?.checked&&status==='WAITING'&&!jetxMyBet&&!window.jetxAutoPlaced){window.jetxAutoPlaced=true;await placeJetXBet();}
-  if(status!=='WAITING')window.jetxAutoPlaced=false;
-  if(Date.now()-jetxLastBetsRefresh>3500){jetxLastBetsRefresh=Date.now();await refreshJetXBets();}
- }catch(e){if($('#jetxStatus'))$('#jetxStatus').textContent=e.message==='Failed to fetch'?'RECONNEXION…':e.message;if($('#jetxBetFeedback'))$('#jetxBetFeedback').textContent=e.message;console.warn('JetX live:',e);}
+  const beforeStart=status==='WAITING'&&Number.isFinite(startAtMs)&&serverNowMs<startAtMs;
+  if($('#jetxBet')){
+    $('#jetxBet').disabled=jetxCashoutBusy||(jetxMyBet?false:(!beforeStart||!Number.isSafeInteger(stake)||stake<1000||stake>100000));
+    $('#jetxBet').textContent=jetxMyBet?'ENCAISSER':'PLACER MA MISE';
+  }
+  updateJetXBetPreview(liveMultiplier||mult);
+  if($('#jetxBetFeedback'))$('#jetxBetFeedback').textContent=jetxMyBet?`Mise active : ${Number(jetxMyBet.stake).toLocaleString('fr-FR')} MGA · tour ${jetxMyBet.round}`:'Les mises sont enregistrées et débitées du portefeuille MGA.';
+  if($('#jetxAutoBet')?.checked&&beforeStart&&!jetxMyBet&&!window.jetxAutoPlaced){window.jetxAutoPlaced=true;await placeJetXBet();}
+  if(status!=='WAITING'||!beforeStart)window.jetxAutoPlaced=false;
+  if(Date.now()-jetxLastBetsRefresh>3500){jetxLastBetsRefresh=Date.now();void refreshJetXBets();}
+ }catch(e){
+  if($('#jetxStatus'))$('#jetxStatus').textContent=e.message==='Failed to fetch'?'RECONNEXION…':e.message;
+  if($('#jetxBetFeedback'))$('#jetxBetFeedback').textContent=e.message;
+  console.warn('JetAv live:',e);
+ }finally{jetxRefreshInFlight=false;}
+}
+function jetxElapsedSeconds(s=jetxSnapshot){
+ if(!s)return 0;
+ if(s.status==='FLYING')return Math.max(0,Number(s.elapsedMs||0)/1000+Math.max(0,(performance.now()-s.receivedAt)/1000));
+ if(s.status==='WAITING')return Math.max(0,(Date.now()+jetxServerOffsetMs-Number(s.startAtMs||0))/1000);
+ if(s.status==='CRASHED'&&s.crashAt>0)return Math.log(s.crashAt)/0.06;
+ return 0;
+}
+function jetxCurrentMultiplier(s=jetxSnapshot){
+ if(!s)return 1;
+ if(s.status==='CRASHED')return Number(s.crashAt||s.baseMultiplier||1);
+ if(s.status==='WAITING'&&jetxElapsedSeconds(s)<=0)return Number(s.holdCrashAt||1);
+ let value=Math.exp(jetxElapsedSeconds(s)*0.06);
+ if(s.crashAt>0)value=Math.min(value,s.crashAt);
+ return Math.max(1,value);
 }
 function paintJetXMultiplier(){
  if(!jetxSnapshot||!$('#jetxMultiplier'))return;
  const s=jetxSnapshot;
- let waitingRemaining=0;
- if(s.status==='WAITING'){
-   waitingRemaining=Math.max(0,(Number(s.startAtMs||0)-(Date.now()+jetxServerOffsetMs))/1000);
-   if(waitingRemaining<=5.02){const remaining=Math.max(0,Math.ceil(waitingRemaining));if(remaining!==jetxLastCountdownSecond){jetxLastCountdownSecond=remaining;KLSBET_AUDIO.countdown('jetx',remaining);}if($('#jetxStatus'))$('#jetxStatus').textContent=remaining>0?`DÉPART DANS ${remaining}s`:'GO JETX';}
- }
+ const elapsed=jetxElapsedSeconds(s);
+ const crashElapsed=s.crashAt>1?Math.log(s.crashAt)/0.06:Infinity;
+ let displayStatus=s.status;
+ if(s.status==='WAITING'&&elapsed>0)displayStatus=elapsed>=crashElapsed?'CRASHED':'FLYING';
+ if(s.status==='FLYING'&&elapsed>=crashElapsed)displayStatus='CRASHED';
  let value=1;
- if(s.status==='WAITING'&&waitingRemaining>5.02&&Number(s.holdCrashAt)>0){
-   value=Number(s.holdCrashAt);
- }else if(s.status==='FLYING'){
-   // Repart de l'elapsed serveur, puis avance avec l'horloge monotone du navigateur.
-   // Cela évite de rester à 1.00x si le multiplicateur arrondi reçu vaut encore 1.00.
-   const deltaSeconds=Math.max(0,(performance.now()-s.receivedAt)/1000);
-   const elapsedSeconds=Math.max(0,Number(s.elapsedMs||0)/1000)+deltaSeconds;
-   value=Math.exp(elapsedSeconds*0.06);
-   if(s.crashAt>0)value=Math.min(value,s.crashAt);
- }else if(s.status==='CRASHED'){
-   value=Number(s.crashAt||s.baseMultiplier||1);
- }
+ if(s.status==='WAITING'&&elapsed<=0&&Number(s.holdCrashAt)>0)value=Number(s.holdCrashAt);
+ else if(displayStatus==='FLYING')value=jetxCurrentMultiplier(s);
+ else if(displayStatus==='CRASHED')value=Number(s.crashAt||s.baseMultiplier||1);
  $('#jetxMultiplier').textContent=value.toFixed(2)+'x';
+ $('#jetxMultiplier').className='jetx-multiplier '+(displayStatus==='CRASHED'?'crashed':'');
+ $('#jetxStage')?.classList.toggle('is-flying',displayStatus==='FLYING');
+ $('#jetxStage')?.classList.toggle('is-waiting',displayStatus==='WAITING');
+ $('#jetxStage')?.classList.toggle('is-crashed',displayStatus==='CRASHED');
+ if($('#jetxStatus')&&s.status==='WAITING'&&displayStatus!=='WAITING')$('#jetxStatus').textContent=displayStatus==='CRASHED'?`TOUR TERMINÉ · ${value.toFixed(2)}x`:'JETAV EN VOL';
+ if($('#jetxRoundTime'))$('#jetxRoundTime').textContent=displayStatus==='FLYING'||displayStatus==='CRASHED'?`${Math.floor(elapsed)} s`:$('#jetxRoundTime').textContent;
  updateJetXBetPreview(value);
 }
 function updateJetXBetPreview(multiplier){const el=$('#jetxPayoutPreview');if(!el)return;const stake=Number(jetxMyBet?.stake||$('#jetxStake')?.value||0);const active=!!jetxMyBet&&jetxSnapshot?.status==='FLYING';const amount=active?Math.floor(stake*Number(multiplier||1)):0;el.innerHTML=active?`<span>ENCAISSER MAINTENANT</span><strong>${amount.toLocaleString('fr-FR')} MGA</strong><small>${stake.toLocaleString('fr-FR')} MGA × ${Number(multiplier).toFixed(2)}x</small>`:'<span>GAIN POTENTIEL</span><strong>— MGA</strong><small>Placez une mise pour suivre le montant encaissable.</small>';el.classList.toggle('is-active',active);}
