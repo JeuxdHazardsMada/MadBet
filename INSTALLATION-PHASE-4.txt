@@ -1,0 +1,29 @@
+MADBET MG — PHASE 4 : HISTORIQUE & PROVABLY FAIR SHA-256
+
+FICHIERS MODIFIÉS
+- app.js
+- app/app.js
+- styles.css
+- app/styles.css
+
+INSTALLATION
+1. Décompresser ce ZIP à la racine du dépôt MadBet.
+2. Remplacer les quatre fichiers en conservant exactement leurs chemins.
+3. Commit/push vers GitHub puis attendre le déploiement du site.
+4. Ouvrir l’un des quatre jeux et toucher un coefficient dans « 30 derniers coefficients ».
+5. Appuyer sur « VÉRIFIER LA PREUVE ».
+
+FONCTIONNEMENT
+- Réutilise l’historique de 30 tours déjà fourni par madbet_v33_state.
+- Après clôture, le navigateur recalcule SHA-256 du server seed et compare avec seed_hash.
+- Il recalcule aussi le crash point selon la formule existante madbet_v30_crash_point :
+  u = premiers 32 bits du SHA-256 / 2^32 ; si u < 0,01 alors 1,00x ; sinon floor(0,99/(1-u)*100)/100, plafonné à 1000x.
+- Aucune migration SQL n’est nécessaire pour cette amélioration de l’interface.
+- Aucun changement aux mises, cashout, wallet, dépôts/retraits ou ordonnanceur.
+
+LIMITES / SÉCURITÉ
+- La preuve est vérifiable pour les tours créés avec le mécanisme actuel qui publie seed_hash avant le tour et révèle seed après clôture.
+- Les anciens tours sans seed ou hash valide ne peuvent pas être vérifiés.
+- La vérification côté navigateur suppose HTTPS et Web Crypto.
+- Cette preuve vérifie la cohérence hash/seed/coefficient ; elle ne constitue pas un audit indépendant du RNG, de l’équité statistique ou des paiements.
+- Pas d’accès à votre instance Supabase : le déploiement et les tests réels restent à effectuer.
