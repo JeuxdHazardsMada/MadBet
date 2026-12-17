@@ -1,13 +1,7 @@
-MADBET v2.4.24 – FIX CONNEXION INSTABLE
-Cause: the UI defines window.MadBet_API_URL but the network monitor and app were reading only window.KLSBET_API_URL, then falling back to the Cloudflare origin /api. This generated false "Connexion instable" states even while Render /api/health was OK.
+MADBET v2.4.25 – AUTH STARTUP FIX
 
-Deploy these files to the Cloudflare frontend, preserving their paths:
-- index.html
-- app/index.html
-- app.js
-- app/app.js
-- network-status.js
-- app/network-status.js
-- package.json (version 2.4.24)
+Cause: the page published MadBet_SUPABASE_URL / MadBet_SUPABASE_KEY, while app.js initialized Supabase using only KLSBET_SUPABASE_URL / KLSBET_SUPABASE_KEY. That made the Supabase client null and left the application at the authentication screen.
 
-No Supabase migration and no Render backend change are required for this URL-variable correction. Clear browser cache / hard refresh after deployment.
+Deploy preserving paths: index.html, app/index.html, app.js, app/app.js, package.json. This patch keeps both MadBet and legacy KLSBET config aliases for compatibility. No Supabase schema change and no Render deployment are required.
+
+After deployment, clear Cloudflare cache and reload. Confirm login/register buttons work and the app proceeds after successful authentication.
