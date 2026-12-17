@@ -413,7 +413,7 @@ $('#authForm').addEventListener('submit', async event => {
   }
 });
 
-// Catalogue unique des 17 crash games : seul Aviator GM est activé.
+// Catalogue unique des crash games : JetAv, AviaD et les quatre jeux MadBet sont actifs.
 const crashCatalogue = [
   {name:'JetX',provider:'SmartSoft',art:'jetx',mark:'✈'},
   {name:'Aviator',provider:'Spribe',key:'aviator',art:'aviator',mark:'➤'},
@@ -501,31 +501,21 @@ if(crashGrid&&!crashGrid.querySelector('[data-open-minos]'))crashGrid.insertAdja
 const crashExtraGrid = $('#crashExtraGrid');
 if (crashExtraGrid) crashExtraGrid.innerHTML = crashCatalogue.slice(6).map((game, offset) => {
   const index = offset + 6;
-  const active = game.key === 'aviator' || game.name === 'JetX';
+  const active = game.key === 'aviator' || game.name === 'JetX' || ['skyme','oriz','protex','splix'].includes(String(game.key||'').toLowerCase());
   const displayName = game.name === 'JetX' ? 'JetAv MG' : game.key === 'aviator' ? 'AviaD MG' : game.name;
   return `<button type="button" class="crash-game-card art-${game.art} ${active?'is-active':'is-pending'}" data-crash-game="${index}" aria-label="${active?'Ouvrir':'Jeu en attente'} ${displayName}"><span class="crash-art-symbol" aria-hidden="true">${game.mark}</span><span class="crash-art-title">${displayName}</span><span class="crash-game-state">${active?'ACTIF':'EN ATTENTE'}</span></button>`;
 }).join('');
 crashMoreToggle?.addEventListener('click', () => showView('crash-more'));
 $('#crashMoreBack')?.addEventListener('click', () => showView('games'));
 function showUnavailableCrash(name) {
+  // Route every legacy entry point for the four MadBet crash games to the shared engine.
+  // This guard prevents older data-game buttons from reopening the obsolete pending screen.
+  if (openMadbetCrashGame(name)) return;
   const content=$('#categoryDetailContent');
   const oldBack=document.querySelector('.category-detail-page > [data-back-menu]'); if(oldBack) oldBack.hidden=true;
   content.innerHTML=`<button type="button" class="category-back" data-back-games>← Retour aux Crash games</button><section class="crash-unavailable"><span class="pending-game-icon">◷</span><h1>${escapeHtml(name)}</h1><strong>EN ATTENTE DE VÉRIFICATION ET DE MISE À JOUR</strong><p>Ce jeu reste fermé jusqu’à la fin des vérifications et de son activation officielle.</p></section>`;
   showView('category');
   $('#categoryDetailContent [data-back-games]')?.addEventListener('click',()=>showView('games'));
-}
-function openMadbetCrashGame(key) {
-  const normalized=String(key||'').toLowerCase().replace(/[^a-z]/g,'');
-  const aliases={skyme:'skyme',skymemg:'skyme',oriz:'oriz',orizmg:'oriz',protex:'protex',splix:'splix',splitx:'splix',splixmg:'splix'};
-  const gameKey=aliases[normalized];
-  if(!gameKey)return false;
-  if(typeof window.MADBET_V30_OPEN!=='function'){
-    console.error('MadBet shared-game engine is not initialized for',gameKey);
-    showNotice('Le moteur du jeu ne s’est pas chargé. Rechargez la page ; aucune mise n’a été envoyée.','error');
-    return true;
-  }
-  window.MADBET_V30_OPEN(gameKey);
-  return true;
 }
 document.addEventListener('click',event=>{
   const keno=event.target.closest('[data-open-keno]');if(keno){window.KLSBET_KENO_OPEN?.();return;}const minos=event.target.closest('[data-open-minos]');if(minos){window.KLSBET_MINOS_OPEN?.();return;}
@@ -533,7 +523,10 @@ document.addEventListener('click',event=>{
   const game=crashCatalogue[Number(button.dataset.crashGame)]; if(!game)return;
   const gameKey=String(game.key||'').toLowerCase();
   if(gameKey==='aviator'){showView('game');return;} if(game.name==='JetX'){showView('jetx');return;}
-  if(openMadbetCrashGame(gameKey))return;
+  if(['skyme','oriz','protex','splix'].includes(gameKey)){window.MADBET_V30_OPEN?.(gameKey);return;}
+  const visibleName=String(game.name||'').toLowerCase();
+  const activeAlias=visibleName.includes('skyme')?'skyme':visibleName.includes('oriz')?'oriz':visibleName.includes('protex')?'protex':visibleName.includes('splix')?'splix':null;
+  if(activeAlias){window.MADBET_V30_OPEN?.(activeAlias);return;}
   showUnavailableCrash(game.name);
 });
 $('#casinoWalletShortcut')?.addEventListener('click',()=>{showView('profile');loadDemoWallet();setProfileTab('deposit');});
@@ -752,7 +745,7 @@ document.querySelectorAll('[data-open-apk]').forEach(button => button.addEventLi
   rail.addEventListener('touchend', start, {passive:true});
   new MutationObserver(start).observe(rail, {childList:true});
 })();
-document.querySelectorAll('[data-game]').forEach(button => button.addEventListener('click', () => { if(openMadbetCrashGame(button.dataset.game))return; showUnavailableCrash(button.dataset.game); }));
+document.querySelectorAll('[data-game]').forEach(button => button.addEventListener('click', () => showUnavailableCrash(button.dataset.game)));
 document.querySelectorAll('[data-category="favorites"]').forEach(button => button.addEventListener('click', () => showNotice('Vos jeux favoris apparaîtront ici lorsque vous les aurez ajoutés.')));
 document.querySelectorAll('[data-category="tournaments"]').forEach(button => button.addEventListener('click', () => showNotice('Aucun tournoi actif pour le moment.')));
 

@@ -1,0 +1,24 @@
+MADBET v2.4.35 — ROUTING GUARD FIX
+
+Objectif : empêcher les anciens boutons data-game de réafficher l'écran
+« EN ATTENTE DE VÉRIFICATION » pour SkyMe MG, OriZ MG, ProteX et SpliX MG.
+
+Fichiers à remplacer :
+- index.html
+- app/index.html
+- app.js
+- app/app.js
+
+Le correctif ajoute un garde-fou directement dans showUnavailableCrash() :
+si le nom correspond à l'un des quatre jeux MadBet, la fonction ouvre le
+moteur partagé MADBET_V30_OPEN au lieu d'afficher l'écran d'attente.
+Les alias Split X / SpliX MG sont pris en charge.
+
+Aucun SQL n'est requis. Aucun changement n'est fait aux RPC, au wallet,
+à l'authentification, aux dépôts/retraits, à JetAv ou à AviaD.
+
+Après remplacement, redéployer le site Cloudflare puis recharger sans cache.
+Tests réalisés : node --check sur les deux JS, contrôle des doublons,
+recherche statique des appels au fallback et intégrité ZIP.
+Non testé : navigateur Cloudflare en production et disponibilité réelle
+des RPC Supabase.
