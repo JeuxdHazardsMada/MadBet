@@ -1,19 +1,13 @@
-KLSBET — Correctif erreur API 404 — Version 2.4.19
+MADBET v2.4.24 – FIX CONNEXION INSTABLE
+Cause: the UI defines window.MadBet_API_URL but the network monitor and app were reading only window.KLSBET_API_URL, then falling back to the Cloudflare origin /api. This generated false "Connexion instable" states even while Render /api/health was OK.
 
-Cause corrigée:
-Le frontend appelait par défaut https://<domaine-cloudflare>/api, alors que l'API est hébergée sur Render.
-
-Fichiers à remplacer:
-- index.html (racine du frontend Cloudflare)
+Deploy these files to the Cloudflare frontend, preserving their paths:
+- index.html
 - app/index.html
-- package.json (version backend 2.4.19)
+- app.js
+- app/app.js
+- network-status.js
+- app/network-status.js
+- package.json (version 2.4.24)
 
-La configuration frontend pointe maintenant vers:
-https://madbet-1.onrender.com/api
-
-Déploiement:
-1. Remplacer les deux fichiers HTML dans le projet frontend puis redéployer sur Cloudflare.
-2. Mettre à jour package.json dans le projet backend si le dépôt Render est également mis à jour.
-3. Vider le cache navigateur / recharger l'application.
-
-Ne pas modifier Auth, Supabase, portefeuille, dépôt ou retrait.
+No Supabase migration and no Render backend change are required for this URL-variable correction. Clear browser cache / hard refresh after deployment.

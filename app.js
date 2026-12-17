@@ -1,5 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
-const API = window.KLSBET_API_URL || `${location.origin}/api`;
+const API = window.MadBet_API_URL || window.KLSBET_API_URL || `${location.origin}/api`;
 // Global network monitor: distinguishes device offline from API/network instability.
 (function installKlsbetNetworkStatus(){
  if(document.getElementById('klsbet-network-status')) return;
