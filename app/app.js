@@ -1,6 +1,6 @@
 const $ = (selector) => document.querySelector(selector);
 const API = window.MadBet_API_URL || window.KLSBET_API_URL || `${location.origin}/api`;
-const sb = window.supabase?.createClient ? window.supabase.createClient(window.KLSBET_SUPABASE_URL, window.KLSBET_SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'klsbet-auth-session'}}) : null;
+const sb = window.supabase?.createClient ? window.supabase.createClient((window.KLSBET_SUPABASE_URL || window.MadBet_SUPABASE_URL), (window.KLSBET_SUPABASE_KEY || window.MadBet_SUPABASE_KEY), {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'klsbet-auth-session'}}) : null;
 let token = localStorage.getItem('klsbet_token') || null;
 let refreshToken = localStorage.getItem('klsbet_refresh_token') || null;
 let cachedUser = null;
@@ -135,7 +135,7 @@ async function startPresence() {
   if (!currentUser?.id || !window.supabase?.createClient) return;
   try {
     if (presenceChannel) await presenceClient.removeChannel(presenceChannel);
-    presenceClient = window.supabase.createClient(window.KLSBET_SUPABASE_URL, window.KLSBET_SUPABASE_KEY, {auth:{persistSession:false,autoRefreshToken:false}});
+    presenceClient = window.supabase.createClient((window.KLSBET_SUPABASE_URL || window.MadBet_SUPABASE_URL), (window.KLSBET_SUPABASE_KEY || window.MadBet_SUPABASE_KEY), {auth:{persistSession:false,autoRefreshToken:false}});
     if (token) presenceClient.realtime.setAuth(token);
     presenceChannel = presenceClient.channel('klsbet-online-presence', {config:{presence:{key:currentUser.id}}});
     presenceChannel.on('presence', {event:'sync'}, () => { const count=Object.keys(presenceChannel.presenceState()).length; $('#onlineCount').textContent=String(count); if($('#jetxOnline')) $('#jetxOnline').textContent=count.toLocaleString('fr-FR'); });
