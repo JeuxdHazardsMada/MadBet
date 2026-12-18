@@ -1,7 +1,13 @@
-MADBET v2.4.25 – AUTH STARTUP FIX
+MADBET 2.4.42 — KenoD MG + MinoS MG Premium UI
 
-Cause: the page published MadBet_SUPABASE_URL / MadBet_SUPABASE_KEY, while app.js initialized Supabase using only KLSBET_SUPABASE_URL / KLSBET_SUPABASE_KEY. That made the Supabase client null and left the application at the authentication screen.
+Contenu : app/styles.css uniquement.
 
-Deploy preserving paths: index.html, app/index.html, app.js, app/app.js, package.json. This patch keeps both MadBet and legacy KLSBET config aliases for compatibility. No Supabase schema change and no Render deployment are required.
+Installation :
+1. Faites une copie de sauvegarde du fichier app/styles.css actuellement déployé.
+2. Remplacez app/styles.css par celui de ce patch.
+3. Redéployez le dossier app selon votre procédure habituelle.
 
-After deployment, clear Cloudflare cache and reload. Confirm login/register buttons work and the app proceeds after successful authentication.
+Portée : styles visuels KenoD MG et MinoS MG uniquement.
+Aucun HTML, JavaScript, RPC, table Supabase, solde, authentification,
+dépôt/retrait ou règle de jeu n'est modifié.
+Les sélecteurs et identifiants existants sont conservés.
