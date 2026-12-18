@@ -1,18 +1,19 @@
-MADBET 2.4.43 — KENOD MG & MINOS MG PREMIUM LAYOUT PATCH
+MADBET 2.4.44 — KenoD / MinoS REAL UI FIX
 
-CONTENU
-- app/styles.css : règles CSS à AJOUTER à la fin du fichier app/styles.css existant.
+Fichiers inclus :
+- app/index.html
+- index.html
+- app/styles.css
+- styles.css
 
-INSTALLATION
-1. Ouvrir le dépôt GitHub JeudHazardsMada/MadBet.
-2. Ouvrir app/styles.css.
-3. Ajouter le contenu du fichier fourni à la TOUTE FIN du fichier existant.
-4. Enregistrer / commit puis laisser Cloudflare Pages/Workers reconstruire selon la configuration déjà utilisée.
-5. Sur le téléphone, actualiser le site en vidant le cache si nécessaire.
+Correctifs :
+- Retrait du faux bloc de tirage KenoD avec numéros codés en dur.
+- Retrait du bloc décoratif MinoS qui affichait des glyphes incorrects et des titres collés.
+- Espacement responsive des grilles, cartes, titres et statistiques.
+- Ajout de marge basse compatible avec la navigation fixe pour éviter qu'elle recouvre les cases/actions.
+- Styles premium sobres pour KenoD et MinoS.
 
-IMPORTANT
-- Ne pas remplacer tout le fichier app/styles.css : ajouter seulement le contenu à la fin.
-- Ne pas modifier app.js, index.html, les RPC Supabase, les tables, le portefeuille, l'authentification ou les dépôts/retraits.
-- Les blocs décoratifs Keno live placeholder et MinoS preview sont masqués pour supprimer le texte redondant et les glyphes cassés.
-- Les règles de jeu, la génération des résultats et les appels RPC ne sont pas modifiés.
-- Patch CSS uniquement. Vérification locale du contenu/ZIP effectuée; le déploiement Cloudflare et l'affichage sur le site doivent être confirmés après installation.
+Installation : remplacez les quatre fichiers correspondants dans le dépôt source puis commit/push. Si le projet déploie uniquement le dossier app/, les fichiers app/ sont prioritaires; gardez les copies racine synchronisées.
+
+Aucune modification du JavaScript, des RPC, du schéma Supabase, des soldes, de l'authentification, des dépôts/retraits ou des moteurs de jeu.
+Tests : vérification de la structure HTML, des sélecteurs CSS, de l'archive ZIP; aucun déploiement Cloudflare ni test Supabase distant effectué.

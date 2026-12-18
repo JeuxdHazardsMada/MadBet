@@ -2527,3 +2527,87 @@ body.klsbet-reduced-motion .v29-stage *{animation:none!important}
 /* Preserve the orbit/scene motion without the old enclosing panel. */
 .v29-game-page .v29-stage:before,
 .v29-game-page .v29-stage:after{pointer-events:none}
+
+
+/* MadBet 2.4.44 — KenoD / MinoS clean premium mobile layout */
+.keno-page,
+.minos-page{
+  box-sizing:border-box;
+  width:100%;
+  max-width:760px;
+  margin-inline:auto;
+  padding-bottom:calc(148px + env(safe-area-inset-bottom)) !important;
+  overflow-x:clip;
+}
+.keno-header,.minos-header{
+  display:grid !important;
+  grid-template-columns:42px minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  margin:0 0 18px !important;
+  padding:12px 0 16px !important;
+}
+.keno-header>div,.minos-header>div{min-width:0;overflow:hidden}
+.keno-header .game-logo-title,.minos-header .game-logo-title{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-width:0;margin:4px 0 0 !important;
+}
+.keno-header .game-logo-title img,.minos-header .game-logo-title img{
+  display:block;width:100%;height:auto;max-height:76px;object-fit:contain;
+}
+.keno-header>strong,.minos-header>strong{white-space:nowrap;font-size:12px}
+.keno-summary,.minos-panel,.game-analytics,.keno-history,.minos-history{
+  box-sizing:border-box;width:100%;min-width:0;margin-top:16px !important;
+  border-radius:20px !important;
+  box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035);
+}
+.keno-summary{gap:14px;padding:16px !important;background:linear-gradient(145deg,#182334,#101722) !important;border-color:rgba(111,150,203,.25) !important}
+.keno-summary label,.keno-summary>div{min-width:0;gap:9px}
+.keno-summary input,.minos-controls input,.minos-controls select{box-sizing:border-box;min-height:48px;border-radius:12px !important;font-size:14px}
+.keno-instructions{align-items:center;flex-wrap:wrap;row-gap:6px;margin:20px 2px 14px !important;line-height:1.45}
+.keno-instructions span{white-space:nowrap}
+.keno-grid{gap:8px !important;width:100%;}
+.keno-grid button{min-width:0;border-radius:12px !important;font-size:clamp(12px,3.5vw,16px);box-shadow:inset 0 1px rgba(255,255,255,.06),0 3px 9px rgba(0,0,0,.18);transition:background .18s,border-color .18s,transform .18s}
+.keno-grid button:active,.minos-cell:active{transform:scale(.96)}
+.keno-grid button.selected{background:linear-gradient(145deg,#20bd82,#08764f) !important;border-color:#79f2bd !important;box-shadow:0 0 0 2px rgba(53,189,130,.22),0 0 18px rgba(32,212,139,.18) !important}
+.keno-actions{gap:9px !important;margin:18px 0 !important}
+.keno-actions button,.minos-actions button{min-height:48px;border-radius:13px !important;letter-spacing:.25px}
+.keno-result,.keno-history{margin-top:14px !important;padding:16px !important}
+.minos-panel{padding:16px !important;background:linear-gradient(145deg,#111d19,#0b1512) !important;border-color:rgba(88,173,132,.28) !important}
+.minos-controls{gap:12px !important}
+.minos-stats{gap:9px !important;margin:16px 0 !important}
+.minos-stats>div{padding:12px 10px !important;border:1px solid rgba(255,255,255,.055);border-radius:13px !important}
+.minos-board{width:100%;max-width:460px;gap:9px !important;margin:18px auto !important}
+.minos-cell{min-width:0;border-radius:14px !important;background:linear-gradient(145deg,#203c30,#12271e) !important;border-color:#426b55 !important;box-shadow:inset 0 1px rgba(255,255,255,.09),0 5px 12px rgba(0,0,0,.2) !important}
+.minos-cell.is-open,.minos-cell.is-gem{background:linear-gradient(145deg,#176d45,#10472f) !important;border-color:#57d99a !important}
+.minos-cell.is-mine{background:linear-gradient(145deg,#762b3b,#3c1724) !important;border-color:#db7182 !important}
+.minos-actions{gap:10px !important;margin-top:16px}
+.minos-result{line-height:1.5;padding:14px !important;border-radius:13px !important}
+.minos-fair{line-height:1.5;padding-top:8px}
+.game-analytics{padding:16px !important}
+.analytics-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.analytics-heading>div{min-width:0}
+.analytics-heading h2{line-height:1.25;margin:7px 0 0;overflow-wrap:anywhere}
+.analytics-cards{gap:10px !important}
+.analytics-cards article{min-width:0;border-radius:14px !important;padding:13px !important}
+.number-frequency{overflow-wrap:anywhere}
+.bottom-nav{z-index:60;padding-bottom:calc(10px + env(safe-area-inset-bottom)) !important}
+@media(max-width:420px){
+  .keno-page,.minos-page{padding-left:14px;padding-right:14px}
+  .keno-header,.minos-header{gap:9px}
+  .keno-header>button,.minos-header>button{width:40px;height:40px}
+  .keno-grid{gap:6px !important}
+  .keno-grid button{border-radius:9px !important}
+  .minos-board{gap:6px !important}
+  .minos-cell{border-radius:10px !important}
+  .minos-panel,.game-analytics,.keno-history{padding:12px !important}
+  .analytics-cards{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+}
+@media(max-width:340px){
+  .keno-summary{grid-template-columns:1fr !important}
+  .minos-controls{grid-template-columns:1fr !important}
+  .minos-stats{grid-template-columns:1fr !important}
+  .keno-actions{grid-template-columns:1fr 1fr !important}
+  .keno-actions #kenoStart{grid-column:1/-1}
+}
