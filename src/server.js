@@ -30,7 +30,7 @@ let schedulerTimer = null;
 const schedulerLastErrorAt = new Map();
 let schedulerLastSuccessAt = null;
 let schedulerLastError = null;
-const schedulerGames = { aviator: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, jetx: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, splix: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, oriz: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, protex: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, skyme: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 } };
+const schedulerGames = { aviator: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, jetx: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, skyme: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, oriz: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, protex: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 }, splix: { lastSuccessAt:null, lastError:null, consecutiveFailures:0 } };
 if (gameSchedulerEnabled) {
   const adminSupabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
@@ -41,31 +41,14 @@ if (gameSchedulerEnabled) {
     try {
       // The SQL RPC is idempotent and serializes round creation with an advisory lock.
       let tickFailed = false;
-      const schedulerTasks = [
-        ['aviator', () => adminSupabase.rpc('klsbet_aviator_state')],
-        ['jetx', () => adminSupabase.rpc('klsbet_jetx_live')],
-        ...['splix', 'oriz', 'protex', 'skyme'].map(game => [game, () => adminSupabase.rpc('madbet_v34_scheduler_tick')])
-      ];
-      // Le tick partagé des quatre jeux est appelé une seule fois par seconde.
-      // Les verrous advisory SQL rendent l'appel idempotent en cas de redémarrage ou de concurrence.
-      const completed = new Set();
-      for (const [game, run] of schedulerTasks) {
-        if (['splix','oriz','protex','skyme'].includes(game) && completed.has('shared-crash')) {
-          const stamp = new Date().toISOString();
-          schedulerGames[game].lastSuccessAt = stamp;
-          schedulerGames[game].lastError = null;
-          schedulerGames[game].consecutiveFailures = 0;
-          continue;
-        }
-        const { error } = await run();
-        if (['splix','oriz','protex','skyme'].includes(game)) completed.add('shared-crash');
+      for (const game of ['aviator', 'jetx', 'skyme', 'oriz', 'protex', 'splix']) {
+        const rpc = game === 'aviator' ? 'klsbet_aviator_state' : game === 'jetx' ? 'klsbet_jetx_live' : 'madbet_v30_tick';
+        const args = ['skyme','oriz','protex','splix'].includes(game) ? { p_game: game } : undefined;
+        const { error } = await adminSupabase.rpc(rpc, args);
         if (error) {
           tickFailed = true;
-          const affected = ['splix','oriz','protex','skyme'].includes(game) ? ['splix','oriz','protex','skyme'] : [game];
-          for (const name of affected) {
-            schedulerGames[name].lastError = error.message;
-            schedulerGames[name].consecutiveFailures += 1;
-          }
+          schedulerGames[game].lastError = error.message;
+          schedulerGames[game].consecutiveFailures += 1;
           schedulerLastError = `${game}: ${error.message}`;
           const lastLogged = schedulerLastErrorAt.get(game) || 0;
           if (Date.now() - lastLogged >= 30000) {
@@ -73,13 +56,10 @@ if (gameSchedulerEnabled) {
             schedulerLastErrorAt.set(game, Date.now());
           }
         } else {
-          const affected = ['splix','oriz','protex','skyme'].includes(game) ? ['splix','oriz','protex','skyme'] : [game];
           schedulerLastErrorAt.delete(game);
-          for (const name of affected) {
-            schedulerGames[name].lastSuccessAt = new Date().toISOString();
-            schedulerGames[name].lastError = null;
-            schedulerGames[name].consecutiveFailures = 0;
-          }
+          schedulerGames[game].lastSuccessAt = new Date().toISOString();
+          schedulerGames[game].lastError = null;
+          schedulerGames[game].consecutiveFailures = 0;
         }
       }
       if (!tickFailed) { schedulerLastSuccessAt = new Date().toISOString(); schedulerLastError = null; }
@@ -93,7 +73,7 @@ if (gameSchedulerEnabled) {
   schedulerTimer = setInterval(advanceSharedRounds, 1000);
   schedulerTimer.unref?.();
   void advanceSharedRounds();
-  console.log('[game-scheduler] AviaD + JetAv + SpliX + OriZ + ProteX + SkyMe continuous rounds enabled');
+  console.log('[game-scheduler] AviaD + JetAv + SkyMe + OriZ + ProteX + SpliX continuous rounds enabled');
 } else {
   console.warn('[game-scheduler] disabled: configure SUPABASE_SERVICE_ROLE_KEY on the backend');
 }
