@@ -1136,7 +1136,7 @@ function klsbetAnimateMoney(element, target){
 const aviatorCashGame = (() => {
   const fmt=n=>Math.round(Number(n)||0).toLocaleString('fr-FR');
   const el=id=>document.getElementById(id);
-  let round=null, bets={one:null,two:null}, placingBets={one:false,two:false}, phase='WAITING', currentMultiplier=1, pollTimer=null, tickTimer=null, aviatorFrame=null, busy=false, lastRoundId=null, lastCountdownSecond=null, serverOffsetMs=0, publicActivity={current:[],previous:[],top:null,history:[],participants:0}, activityTab='current', activityPage=0, lastActivityRoundId=null, lastActivityAt=0, autoBetRound={one:null,two:null}, autoCashoutBusy={one:false,two:false};
+  let round=null, bets={one:null,two:null}, placingBets={one:false,two:false}, cashoutBusy={one:false,two:false}, phase='WAITING', currentMultiplier=1, pollTimer=null, tickTimer=null, aviatorFrame=null, busy=false, lastRoundId=null, lastCountdownSecond=null, serverOffsetMs=0, publicActivity={current:[],previous:[],top:null,history:[],participants:0}, activityTab='current', activityPage=0, lastActivityRoundId=null, lastActivityAt=0, lastBalanceAt=0, lastHistoryAt=0, lastPaintedMultiplier='', autoBetRound={one:null,two:null}, autoCashoutBusy={one:false,two:false};
   const setMessage=(msg)=>{if(el('gameMessage'))el('gameMessage').textContent=msg;};
   function updateWallet(){if(el('aviatorBalance'))el('aviatorBalance').textContent=`${fmt(cashBalance)} MGA`;}
   function setPlane(mult){const progress=Math.min(1,Math.max(0,(mult-1)/8));const plane=el('livePlane');if(!plane)return;plane.style.left=`${17+progress*68}%`;plane.style.top=`${60-progress*43}%`;plane.classList.add('plane-flying');el('aviatorCurve')?.classList.add('path-active');}
@@ -1158,12 +1158,23 @@ const aviatorCashGame = (() => {
     const active=Object.values(bets).filter(b=>b?.status==='active');
     if(el('aviatorCurrentWin'))el('aviatorCurrentWin').textContent=`Gain potentiel : ${fmt(active.reduce((a,b)=>a+b.stake*currentMultiplier,0))} MGA`;
   }
+  function updateLivePayouts(){
+    const shown=currentMultiplier.toFixed(2);
+    if(shown===lastPaintedMultiplier)return;
+    lastPaintedMultiplier=shown;
+    ['one','two'].forEach(key=>{
+      const bet=bets[key],cash=document.querySelector(`[data-demo-cashout="${key}"]`);
+      if(cash&&bet?.status==='active')cash.innerHTML=`Cashout <b>${fmt((bet.stake||0)*currentMultiplier)} MGA</b>`;
+    });
+    const active=Object.values(bets).filter(b=>b?.status==='active');
+    if(el('aviatorCurrentWin'))el('aviatorCurrentWin').textContent=`Gain potentiel : ${fmt(active.reduce((a,b)=>a+b.stake*currentMultiplier,0))} MGA`;
+  }
   function applyState(data){
     if(!data)return;
     const previousPhase=phase;
     if(data.serverTime)serverOffsetMs=new Date(data.serverTime).getTime()-Date.now();
     const changed=lastRoundId!==data.round_id;
-    if(changed){lastRoundId=data.round_id;resetPlane();}
+    if(changed){lastRoundId=data.round_id;lastPaintedMultiplier='';resetPlane();}
     round=data;bets={one:null,two:null};(data.bets||[]).forEach(b=>{bets[b.slot]=b;});
     const now=Date.now()+serverOffsetMs,starts=new Date(data.starts_at).getTime();
     if(data.status==='crashed'){
@@ -1223,7 +1234,6 @@ const aviatorCashGame = (() => {
   }
   async function refreshPublicActivity(){
     if(!sb||!currentUser?.id)return;
-    loadAviatorHistory();
     if(!round?.round_id)return;
     const data=await api(`/aviator/round/${encodeURIComponent(round.round_id)}/activity`);
     publicActivity=data||publicActivity;
@@ -1335,8 +1345,26 @@ const aviatorCashGame = (() => {
   });
   async function refreshState(){
     if(busy||!currentUser?.id||!sb)return;busy=true;
-    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){await loadAviatorHistory();cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
-    catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
+    try{
+      const data=await api('/aviator/state');
+      const previousRoundId=lastActivityRoundId;
+      applyState(data);
+      const now=Date.now(),roundChanged=previousRoundId!==data.round_id;
+      if(roundChanged||now-lastActivityAt>5000){
+        lastActivityRoundId=data.round_id;lastActivityAt=now;
+        refreshPublicActivity().catch(()=>{});
+      }
+      if(roundChanged){
+        cachedProof=null;
+        if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true;
+        if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;
+        loadAviatorHistory().catch(()=>{});
+        loadAviatorProof().catch(()=>{});
+        refreshCashBalance().catch(()=>{});
+      }else if(now-lastBalanceAt>15000){
+        refreshCashBalance().catch(()=>{});
+      }
+    }catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
     finally{busy=false;}
   }
   window.addEventListener('online',()=>{refreshState();loadAviatorHistory();});
@@ -1344,7 +1372,7 @@ const aviatorCashGame = (() => {
   async function refreshCashBalance(){
     if(!currentUser?.id||!sb)return;
     const {data,error}=await sb.from('cash_wallets').select('balance').eq('user_id',currentUser.id).maybeSingle();
-    if(!error){cashBalance=Number(data?.balance||0);updateWallet();}
+    if(!error){cashBalance=Number(data?.balance||0);lastBalanceAt=Date.now();updateWallet();}
   }
   async function placeBet(key){
     if(!['one','two'].includes(key)||phase!=='WAITING'||bets[key]||placingBets[key])return;
@@ -1363,24 +1391,25 @@ const aviatorCashGame = (() => {
     finally{placingBets[key]=false;updateCards();}
   }
   async function cashout(key){
-    const bet=bets[key];if(phase!=='FLYING'||!bet||bet.status!=='active')return;
+    const bet=bets[key];if(!['one','two'].includes(key)||cashoutBusy[key]||phase!=='FLYING'||!bet||bet.status!=='active')return;
+    cashoutBusy[key]=true;
     try{
       const data=await api('/aviator/cashout',{method:'POST',body:JSON.stringify({betId:bet.id})});
       cashBalance=Number(data.balance);bet.status='cashed_out';bet.payout=Number(data.payout||0);bet.cashout_multiplier=Number(data.multiplier||0);
       updateWallet();updateCards();showNotice(data.payout_capped?`Plafond de gains de 25 000 000 MGA atteint pour ce tour. Versement : ${fmt(data.payout)} MGA.`:`Cashout réussi : ${fmt(data.payout)} MGA à ${Number(data.multiplier).toFixed(2)}x.`,'success');
       // Rafraîchissement immédiat : le cashout enregistré par Supabase apparaît aussitôt dans Toutes les mises.
-      await refreshPublicActivity();
       await refreshState();
-      await refreshPublicActivity();
+      refreshPublicActivity().catch(()=>{});
     }catch(e){showNotice(e.message||'Cashout refusé.','error');await refreshState();}
+    finally{cashoutBusy[key]=false;updateCards();}
   }
   document.querySelectorAll('[data-demo-bet]').forEach(btn=>btn.addEventListener('click',()=>placeBet(btn.dataset.demoBet)));
   document.querySelectorAll('[data-demo-cashout]').forEach(btn=>btn.addEventListener('click',()=>cashout(btn.dataset.demoCashout)));
   ['demoStakeOne','demoStakeTwo'].forEach(id=>el(id)?.addEventListener('input',updateCards));
   function start(){
     if(pollTimer){KLSBET_AUDIO.play('aviator',phase);return;}
-    KLSBET_AUDIO.unlock();updateWallet();loadAviatorHistory();refreshState();
-    pollTimer=setInterval(refreshState,700);
+    KLSBET_AUDIO.unlock();updateWallet();loadAviatorHistory();refreshCashBalance();refreshState();
+    pollTimer=setInterval(refreshState,1100);
     const animate=()=>{
       if(phase==='WAITING'&&round){
         const remaining=Math.max(0,Math.ceil((new Date(round.starts_at).getTime()-(Date.now()+serverOffsetMs))/1000));
@@ -1393,7 +1422,7 @@ const aviatorCashGame = (() => {
         // smooth repaint every animation frame, no dependency on the 700ms poll.
         currentMultiplier=Math.exp(Math.max(0,elapsed)*0.115);
         if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
-        setPlane(currentMultiplier);updateCards();
+        setPlane(currentMultiplier);updateLivePayouts();
         ['one','two'].forEach(key=>{
           const target=Number(document.querySelector(`[data-auto-cashout="${key}"]`)?.value||0);
           const bet=bets[key];
