@@ -82,6 +82,8 @@
       </section>
       <div class="keno-summary"><label>MISE (MGA)<input id="kenoStake" type="number" min="100" step="100" value="1000"></label><div><small>GAIN POTENTIEL</small><b id="kenoPotential">—</b></div></div>
       <div class="keno-instructions"><b>Choisissez 1 à 10 numéros</b><span id="kenoSelectedCount">0 / 10 sélectionnés</span></div>
+      <p class="keno-rules-note">Grille 1–40 · tirage de 10 numéros · RTP théorique cible 95 % avant arrondi MGA. Le multiplicateur dépend du nombre choisi et des correspondances.</p>
+      <div id="kenoPayoutTable" class="keno-payout-table" aria-live="polite"><small>Sélectionnez des numéros pour afficher le barème.</small></div>
       <div class="keno-grid" id="kenoGrid" aria-label="Choisir des numéros de 1 à 40"></div>
       <div class="keno-actions"><button type="button" id="kenoAuto">AUTO PICK</button><button type="button" id="kenoClear">CLEAR</button><button type="button" id="kenoStart">START GAME</button></div>
       <div class="keno-result" id="kenoResult" aria-live="polite">Le tirage de 10 numéros apparaîtra ici.</div>
@@ -95,7 +97,7 @@
         <div class="minos-preview-grid" aria-hidden="true"><i>◆</i><i>◆</i><i>?</i><i>◆</i><i>?</i><i>◆</i><i>?</i><i>◆</i><i>◆</i><i>?</i></div>
         <p>Aperçu animé du jeu. Chaque partie conserve son propre résultat vérifiable.</p>
       </section>
-      <div class="minos-panel"><div class="minos-controls"><label>MISE (MGA)<input id="minosStake" type="number" min="100" step="100" value="1000"></label><label>NOMBRE DE MINES<select id="minosMines"><option value="1">1 mines</option><option value="2">2 mines</option><option value="3" selected>3 mines</option><option value="4">4 mines</option><option value="5">5 mines</option><option value="6">6 mines</option><option value="7">7 mines</option><option value="8">8 mines</option><option value="9">9 mines</option><option value="10">10 mines</option><option value="11">11 mines</option><option value="12">12 mines</option><option value="13">13 mines</option><option value="14">14 mines</option><option value="15">15 mines</option><option value="16">16 mines</option><option value="17">17 mines</option><option value="18">18 mines</option><option value="19">19 mines</option><option value="20">20 mines</option><option value="21">21 mines</option><option value="22">22 mines</option><option value="23">23 mines</option><option value="24">24 mines</option></select></label></div>
+      <div class="minos-panel"><div class="minos-controls"><label>MISE (MGA)<input id="minosStake" type="number" min="100" step="100" value="1000"></label><label>NOMBRE DE MINES<select id="minosMines"><option value="3" selected>3 mines</option><option value="4">4 mines</option><option value="5">5 mines</option><option value="6">6 mines</option><option value="7">7 mines</option><option value="8">8 mines</option><option value="9">9 mines</option><option value="10">10 mines</option></select></label></div>
       <div class="minos-stats"><div><small>MULTIPLICATEUR</small><b id="minosMultiplier">1.00×</b></div><div><small>GAIN POTENTIEL</small><b id="minosPotential">0 MGA</b></div><div><small>CASES OUVERTES</small><b id="minosOpened">0</b></div></div>
       <div class="minos-board" id="minosBoard" aria-label="Grille Mines 5 par 5"></div>
       <div class="minos-actions"><button type="button" id="minosStart">START GAME</button><button type="button" id="minosCashout" disabled>CASH OUT</button></div>
