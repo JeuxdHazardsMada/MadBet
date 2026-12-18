@@ -1,0 +1,16 @@
+MadBet v2.4.40 — Synchronisation AviaD / historique
+
+Correctif :
+- L'historique AviaD n'est plus rechargé à chaque actualisation de l'activité publique.
+- Le résultat/coefficient du tour est d'abord appliqué à l'écran.
+- L'historique des tours terminés est ensuite actualisé avec un léger délai pour éviter de précéder l'affichage du résultat.
+- Les appels d'historique sont sérialisés pour éviter les réponses concurrentes.
+- Les autres fonctions et les RPC de jeu ne sont pas modifiés.
+
+Installation :
+1. Décompresser le ZIP.
+2. Remplacer app.js à la racine et app/app.js par les versions fournies.
+3. Remplacer index.html et app/index.html pour le cache-busting/version 2.4.40.
+4. Déployer le frontend sur Cloudflare Pages.
+
+Note : correctif frontend. Le résultat de round et le cashout restent décidés par le serveur. Vérifier en conditions réelles après déploiement.
