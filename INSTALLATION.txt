@@ -1,13 +1,18 @@
-MADBET 2.4.42 — KenoD MG + MinoS MG Premium UI
+MADBET 2.4.43 — KENOD MG & MINOS MG PREMIUM LAYOUT PATCH
 
-Contenu : app/styles.css uniquement.
+CONTENU
+- app/styles.css : règles CSS à AJOUTER à la fin du fichier app/styles.css existant.
 
-Installation :
-1. Faites une copie de sauvegarde du fichier app/styles.css actuellement déployé.
-2. Remplacez app/styles.css par celui de ce patch.
-3. Redéployez le dossier app selon votre procédure habituelle.
+INSTALLATION
+1. Ouvrir le dépôt GitHub JeudHazardsMada/MadBet.
+2. Ouvrir app/styles.css.
+3. Ajouter le contenu du fichier fourni à la TOUTE FIN du fichier existant.
+4. Enregistrer / commit puis laisser Cloudflare Pages/Workers reconstruire selon la configuration déjà utilisée.
+5. Sur le téléphone, actualiser le site en vidant le cache si nécessaire.
 
-Portée : styles visuels KenoD MG et MinoS MG uniquement.
-Aucun HTML, JavaScript, RPC, table Supabase, solde, authentification,
-dépôt/retrait ou règle de jeu n'est modifié.
-Les sélecteurs et identifiants existants sont conservés.
+IMPORTANT
+- Ne pas remplacer tout le fichier app/styles.css : ajouter seulement le contenu à la fin.
+- Ne pas modifier app.js, index.html, les RPC Supabase, les tables, le portefeuille, l'authentification ou les dépôts/retraits.
+- Les blocs décoratifs Keno live placeholder et MinoS preview sont masqués pour supprimer le texte redondant et les glyphes cassés.
+- Les règles de jeu, la génération des résultats et les appels RPC ne sont pas modifiés.
+- Patch CSS uniquement. Vérification locale du contenu/ZIP effectuée; le déploiement Cloudflare et l'affichage sur le site doivent être confirmés après installation.
