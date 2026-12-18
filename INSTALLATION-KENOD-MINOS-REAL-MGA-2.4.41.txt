@@ -1,0 +1,37 @@
+MADBET 2.4.41 — KENOD MG + MINOS MG (REAL MGA)
+
+FICHIERS
+- app.js et app/app.js : grille KenoD 1..40.
+- index.html et app/index.html : choix MinoS limité à 3..10 mines.
+- supabase/migrations/20261218_madbet_kenod_minos_real_mga.sql : tables et RPC serveur.
+
+INSTALLATION
+1. Faites une sauvegarde de votre base Supabase.
+2. Ouvrez Supabase > SQL Editor.
+3. Exécutez intégralement le fichier SQL ci-dessus, en une seule fois.
+4. Redéployez le frontend avec les quatre fichiers HTML/JS du patch.
+5. Connectez-vous avec un compte de test et vérifiez d'abord les soldes et historiques avec de petites mises.
+
+REGLES
+- KenoD MG : 40 numéros (1..40), tirage de 10, sélection de 1 à 10 numéros.
+  Le multiplicateur est calculé depuis la probabilité hypergéométrique exacte pour
+  chaque taille de sélection et chaque nombre de correspondances. Le RTP théorique
+  visé est 95% avant arrondi des gains en MGA; les résultats sans correspondance
+  ne sont pas payés.
+- MinoS MG : grille 5x5 et choix de 3 à 10 mines. Cash Out possible après au moins
+  une case sûre. Le multiplicateur est calculé à partir de la probabilité exacte
+  de survivre au nombre de cases ouvertes, avec un facteur théorique de 95%.
+- Les mises sont débitées et les gains crédités par RPC SECURITY DEFINER dans une
+  transaction PostgreSQL. Les tables de partie ne sont pas accessibles directement
+  aux rôles anon/authenticated. Les mines restent masquées pendant une partie active.
+- Les seeds sont dérivés côté serveur avec pgcrypto/HMAC; le hash est affiché avant
+  le jeu et le seed serveur est révélé à la fin pour vérification.
+
+IMPORTANT
+- Cette migration suppose que public.cash_wallets(user_id,balance,updated_at) existe,
+  comme dans le schéma diagnostiqué. Elle ne modifie ni Auth, ni dépôt/retrait, ni les
+  moteurs AviaD/JetAv/SkyMe/OriZ/ProteX/SpliX.
+- Le RTP de 95% est théorique avant arrondi à l'unité MGA; les arrondis peuvent le
+  réduire légèrement. Faites une revue indépendante et des tests en environnement
+  de préproduction avant d'activer les mises réelles. L'assistant n'a pas accès à
+  votre instance Supabase et ne peut pas confirmer l'exécution en production.

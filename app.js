@@ -461,9 +461,11 @@ if(crashGrid&&!crashGrid.querySelector('[data-open-minos]'))crashGrid.insertAdja
  let selected=new Set(),page=0,historyRows=[];
  const fmt=n=>Number(n||0).toLocaleString('fr-FR')+' MGA';
  const balance=async()=>{try{const {data:{session}}=await sb.auth.getSession();if(!session)return;const {data,error}=await sb.from('cash_wallets').select('balance').eq('user_id',session.user.id).single();if(error)throw error;$('#kenoBalance').textContent=fmt(data.balance);}catch(e){$('#kenoBalance').textContent='Indisponible';}};
- const paint=()=>{grid.innerHTML=Array.from({length:100},(_,i)=>i+1).map(n=>`<button type="button" data-keno-number="${n}" class="${selected.has(n)?'selected':''}" aria-pressed="${selected.has(n)}">${n}</button>`).join('');$('#kenoSelectedCount').textContent=`${selected.size} / 10 sélectionnés`;$('#kenoPotential').textContent='Selon le tableau de paiement';};
+ const choose=(n,r)=>{if(r<0||r>n)return 0;let v=1;for(let i=1;i<=Math.min(r,n-r);i++)v=v*(n-i+1)/i;return v;};
+ const renderPayoutTable=()=>{const el=$('#kenoPayoutTable');if(!el)return;if(!selected.size){el.innerHTML='<small>Sélectionnez des numéros pour afficher le barème.</small>';return;}const k=selected.size;const rows=Array.from({length:k+1},(_,j)=>{const probability=j===0?choose(30,k)/choose(40,k):choose(10,j)*choose(30,k-j)/choose(40,k);const mult=j===0?0:0.95/(k*probability);return `<tr><td>${j}</td><td>${mult.toFixed(2)}×</td></tr>`;});el.innerHTML=`<b>Barème indicatif · ${k} numéro(s) choisi(s)</b><table><thead><tr><th>Correspondances</th><th>Multiplicateur</th></tr></thead><tbody>${rows.join('')}</tbody></table><small>RTP théorique cible 95 % avant arrondi MGA.</small>`;};
+ const paint=()=>{grid.innerHTML=Array.from({length:40},(_,i)=>i+1).map(n=>`<button type="button" data-keno-number="${n}" class="${selected.has(n)?'selected':''}" aria-pressed="${selected.has(n)}">${n}</button>`).join('');$('#kenoSelectedCount').textContent=`${selected.size} / 10 sélectionnés`;renderPayoutTable();};
  grid.addEventListener('click',e=>{const b=e.target.closest('[data-keno-number]');if(!b)return;const n=Number(b.dataset.kenoNumber);if(selected.has(n))selected.delete(n);else if(selected.size<10)selected.add(n);paint();});
- $('#kenoAuto')?.addEventListener('click',()=>{selected=new Set();const nums=Array.from({length:100},(_,i)=>i+1);for(let i=nums.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[nums[i],nums[j]]=[nums[j],nums[i]];}selected=new Set(nums.slice(0,5));paint();});
+ $('#kenoAuto')?.addEventListener('click',()=>{selected=new Set();const nums=Array.from({length:40},(_,i)=>i+1);for(let i=nums.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[nums[i],nums[j]]=[nums[j],nums[i]];}selected=new Set(nums.slice(0,5));paint();});
  $('#kenoClear')?.addEventListener('click',()=>{selected.clear();paint();});
  async function loadHistory(){try{const {data,error}=await sb.rpc('klsbet_keno_history',{p_limit:10,p_offset:page*10});if(error)throw error;historyRows=data||[];$('#kenoHistory').innerHTML=historyRows.length?historyRows.map((r,i)=>`<article class="history-row"><b>${new Date(r.created_at).toLocaleString('fr-FR')}</b><p>Choisis : ${(r.selected_numbers||[]).join(', ')}</p><p>Tirage : ${(r.drawn_numbers||[]).join(', ')}</p><small>${r.matches} correspondance(s) · Mise ${fmt(r.stake)} · Multiplicateur ×${Number(r.multiplier||0).toFixed(2)} · Gain ${fmt(r.payout)}</small><button type="button" data-keno-detail="${i}">Détails & preuve</button></article>`).join(''):'Aucun tirage pour le moment.';$('#kenoHistory').querySelectorAll('[data-keno-detail]').forEach(b=>b.addEventListener('click',()=>{const r=historyRows[Number(b.dataset.kenoDetail)];const d=$('#kenoHistoryDetail');d.hidden=false;d.innerHTML=`<b>Détail du tirage</b><p>ID : <code>${r.id}</code></p><p>Solde après : ${fmt(r.balance_after)}</p><p>Client seed : <code>${r.client_seed||''}</code></p><p>Server seed : <code>${r.server_seed||''}</code></p><p>SHA-256 : <code>${r.server_seed_hash||''}</code></p><p>Nonce : ${r.nonce} · Algorithme : ${r.algorithm||'—'}</p>`;}));$('#kenoPage').textContent=String(page+1);$('#kenoPrev').disabled=page===0;$('#kenoNext').disabled=historyRows.length<10;}catch(e){$('#kenoHistory').textContent='Historique indisponible. Vérifiez la migration Supabase.';}}
  $('#kenoPrev')?.addEventListener('click',()=>{if(page>0){page--;loadHistory();}});$('#kenoNext')?.addEventListener('click',()=>{if(historyRows.length===10){page++;loadHistory();}});
@@ -485,7 +487,7 @@ if(crashGrid&&!crashGrid.querySelector('[data-open-minos]'))crashGrid.insertAdja
  const getBalance=async()=>{try{const {data:{session}}=await sb.auth.getSession();if(!session)return;const {data,error}=await sb.from('cash_wallets').select('balance').eq('user_id',session.user.id).single();if(error)throw error;$m('minosBalance').textContent=fmt(data.balance);}catch(e){$m('minosBalance').textContent='Indisponible';}};
  const render=()=>{board.innerHTML=Array.from({length:25},(_,i)=>{const n=i+1,done=opened.has(n);return `<button type="button" data-minos-cell="${n}" class="minos-cell ${done?'is-open':''}" ${!active||done?'disabled':''} aria-label="Case ${n}">${done?'✓':'?'}</button>`}).join('');$m('minosOpened').textContent=String(opened.size);$m('minosMultiplier').textContent=currentMultiplier.toFixed(2)+'×';$m('minosPotential').textContent=fmt(Math.floor(stakeNow*currentMultiplier));};
  async function history(){try{rows=await call('klsbet_minos_history',{p_limit:10,p_offset:page*10})||[];$m('minosHistory').innerHTML=rows.length?rows.map((r,i)=>`<article class="history-row"><b>${new Date(r.created_at).toLocaleString('fr-FR')}</b><p>${r.mine_count} mines · ${r.opened_count} cases ouvertes · ${r.status==='won'?'Gagné':r.status==='lost'?'Perdu':'En cours'}</p><small>Mise ${fmt(r.stake)} · ×${Number(r.multiplier).toFixed(2)} · Gain ${fmt(r.payout)}</small><button type="button" data-minos-detail="${i}">Détails & preuve</button></article>`).join(''):'Aucune partie pour le moment.';$m('minosPage').textContent=String(page+1);$m('minosPrev').disabled=page===0;$m('minosNext').disabled=rows.length<10;$m('minosHistory').querySelectorAll('[data-minos-detail]').forEach(b=>b.addEventListener('click',()=>{const r=rows[Number(b.dataset.minosDetail)];const d=$m('minosHistoryDetail');d.hidden=false;d.innerHTML=`<b>Détail de la partie</b><p>ID : <code>${r.id}</code></p><p>Cases ouvertes : ${(r.opened_cells||[]).join(', ')||'—'}</p><p>Cases mines révélées : ${(r.mine_cells||[]).join(', ')||'—'}</p><p>Solde après : ${fmt(r.balance_after)}</p><p>Client seed : <code>${r.client_seed||''}</code></p><p>Server seed : <code>${r.server_seed||''}</code></p><p>Hash : <code>${r.server_seed_hash||''}</code> · Nonce : ${r.nonce}</p>`;}));}catch(e){$m('minosHistory').textContent='Historique indisponible. Appliquez la migration Supabase.';}}
- board.addEventListener('click',async e=>{const b=e.target.closest('[data-minos-cell]');if(!b||!active)return;const cell=Number(b.dataset.minosCell);b.disabled=true;try{const d=await call('klsbet_minos_pick',{p_game_id:gameId,p_cell:cell});if(d.hit_mine){active=false;opened=new Set(d.opened_cells||[]);$m('minosResult').textContent='💣 Mine ! Partie terminée, mise perdue.';$m('minosCashout').disabled=true;}else{opened=new Set(d.opened_cells||[]);currentMultiplier=Number(d.multiplier||1);$m('minosResult').textContent=`💎 Diamant trouvé ! Multiplicateur ${currentMultiplier.toFixed(2)}×`;$m('minosCashout').disabled=false;}render();if(!active){reveal(d);$m('minosMines').disabled=false;$m('minosStake').disabled=false;}await getBalance();if(!active){page=0;await history();await loadMinosAnalytics();}}catch(err){b.disabled=false;notice(err.message||'Erreur de jeu.');}});
+ board.addEventListener('click',async e=>{const b=e.target.closest('[data-minos-cell]');if(!b||!active)return;const cell=Number(b.dataset.minosCell);b.disabled=true;try{const d=await call('klsbet_minos_pick',{p_game_id:gameId,p_cell:cell});if(d.hit_mine){active=false;opened=new Set(d.opened_cells||[]);$m('minosResult').textContent='💣 Mine ! Partie terminée, mise perdue.';$m('minosCashout').disabled=true;}else{opened=new Set(d.opened_cells||[]);currentMultiplier=Number(d.multiplier||1);if(d.completed){active=false;$m('minosResult').textContent=`🏆 Toutes les cases sûres ouvertes ! Gain ${fmt(d.payout)}.`;$m('minosCashout').disabled=true;}else{$m('minosResult').textContent=`💎 Diamant trouvé ! Multiplicateur ${currentMultiplier.toFixed(2)}×`;$m('minosCashout').disabled=false;}}render();if(!active){reveal(d);$m('minosMines').disabled=false;$m('minosStake').disabled=false;}await getBalance();if(!active){page=0;await history();await loadMinosAnalytics();}}catch(err){b.disabled=false;notice(err.message||'Erreur de jeu.');}});
  function reveal(d){const mines=new Set(d.mine_cells||[]);board.querySelectorAll('[data-minos-cell]').forEach(b=>{const n=Number(b.dataset.minosCell);if(mines.has(n)){b.textContent='💣';b.classList.add('is-mine');}else if((d.opened_cells||[]).includes(n)){b.textContent='💎';b.classList.add('is-gem');}b.disabled=true;});}
  function notice(msg){if(typeof showNotice==='function')showNotice(msg,'error');else $m('minosResult').textContent=msg;}
  $m('minosStart').addEventListener('click',async()=>{const amount=Number($m('minosStake').value),mines=Number($m('minosMines').value);if(!Number.isSafeInteger(amount)||amount<100){notice('Mise minimale : 100 MGA.');return;}const btn=$m('minosStart');btn.disabled=true;try{const d=await call('klsbet_minos_start',{p_stake:amount,p_mine_count:mines,p_client_seed:crypto.randomUUID()});gameId=d.game_id;opened=new Set();stakeNow=amount;currentMultiplier=1;active=true;$m('minosFair').innerHTML=`Hash avant partie : <code>${d.server_seed_hash}</code>`;$m('minosResult').textContent='Partie commencée. Ouvrez les cases !';$m('minosCashout').disabled=true;$m('minosMines').disabled=true;$m('minosStake').disabled=true;render();await getBalance();}catch(e){notice(e.message||'Impossible de démarrer MINOS MG.');}finally{btn.disabled=false;}});
@@ -1223,6 +1225,7 @@ const aviatorCashGame = (() => {
   }
   async function refreshPublicActivity(){
     if(!sb||!currentUser?.id)return;
+    loadAviatorHistory();
     if(!round?.round_id)return;
     const data=await api(`/aviator/round/${encodeURIComponent(round.round_id)}/activity`);
     publicActivity=data||publicActivity;
@@ -1232,17 +1235,6 @@ const aviatorCashGame = (() => {
   }
   let aviatorHistoryRows=[];
   let aviatorHistorySignature='';
-  let aviatorHistoryRefreshTimer=null,aviatorHistoryLoading=false,aviatorHistoryLastRound=null;
-  function queueAviatorHistoryAfterRound(roundId){
-    if(aviatorHistoryRefreshTimer)clearTimeout(aviatorHistoryRefreshTimer);
-    aviatorHistoryRefreshTimer=setTimeout(async()=>{
-      aviatorHistoryRefreshTimer=null;
-      // Only publish the finished round after the result coefficient has been painted.
-      if(!roundId||aviatorHistoryLastRound===roundId)return;
-      aviatorHistoryLastRound=roundId;
-      await loadAviatorHistory();
-    },850);
-  }
   function aviatorHistoryButton(x){
     const mult=Number(x.crash_at||0),tone=mult<2?'mult-yellow':mult<10?'mult-green':'mult-red';
     return `<button type="button" class="aviator-history-item ${tone}" data-aviator-proof-round="${escapeHtml(x.round_id)}"><b>${mult.toFixed(2)}x</b><small>#${escapeHtml(x.round_no)}</small></button>`;
@@ -1260,8 +1252,7 @@ const aviatorCashGame = (() => {
     if(more){const rest=aviatorHistoryRows.slice(10,30);const moreHtml=rest.length?rest.map(aviatorHistoryButton).join(''):'<p class="aviator-history-empty">Aucun autre tour disponible.</p>';if(more.dataset.rendered!==moreHtml){more.innerHTML=moreHtml;more.dataset.rendered=moreHtml;}}
   }
   async function loadAviatorHistory(){
-    const list=el('aviatorHistoryStrip');if(!list||!sb||aviatorHistoryLoading)return;
-    aviatorHistoryLoading=true;
+    const list=el('aviatorHistoryStrip');if(!list||!sb)return;
     if(!list.dataset.rendered)list.innerHTML='<p class="aviator-history-empty">Chargement des tours clôturés…</p>';
     try{
       const data=await api('/aviator/proofs?limit=30');
@@ -1270,7 +1261,6 @@ const aviatorCashGame = (() => {
       if(signature!==aviatorHistorySignature){aviatorHistorySignature=signature;aviatorHistoryRows=rows;renderAviatorHistory();}
       else if(!list.dataset.rendered){renderAviatorHistory();}
     }catch(error){if(!list.dataset.rendered)list.innerHTML=`<p class="aviator-history-empty">Historique indisponible : ${escapeHtml(error.message||'erreur de chargement')}</p>`;}
-    finally{aviatorHistoryLoading=false;}
   }
   function closeAviatorHistory(){const modal=el('aviatorHistoryModal');if(modal){modal.hidden=true;document.body.classList.remove('aviator-history-open');}}
   el('aviatorHistoryPageToggle')?.addEventListener('click',()=>{const modal=el('aviatorHistoryModal');if(modal){renderAviatorHistory();modal.hidden=false;document.body.classList.add('aviator-history-open');}});
@@ -1347,27 +1337,7 @@ const aviatorCashGame = (() => {
   });
   async function refreshState(){
     if(busy||!currentUser?.id||!sb)return;busy=true;
-    try{
-      const data=await api('/aviator/state');
-      const previousRoundId=lastActivityRoundId;
-      applyState(data);
-      const now=Date.now(),roundChanged=previousRoundId!==data.round_id;
-      if(roundChanged||now-lastActivityAt>3000){
-        lastActivityRoundId=data.round_id;lastActivityAt=now;
-        await refreshPublicActivity();
-        if(roundChanged){
-          // Reset proof UI for the new round, but publish history only after the
-          // final coefficient/result has been painted for the completed round.
-          cachedProof=null;
-          if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true;
-          if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;
-          queueAviatorHistoryAfterRound(data.round_id);
-        }
-        if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed))await loadAviatorProof();
-      }
-      if(data.status==='crashed')queueAviatorHistoryAfterRound(data.round_id);
-      await refreshCashBalance();
-    }
+    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){await loadAviatorHistory();cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
     catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
     finally{busy=false;}
   }
@@ -1438,7 +1408,7 @@ const aviatorCashGame = (() => {
     };
     aviatorFrame=requestAnimationFrame(animate);
   }
-  return {start,stop(){clearInterval(pollTimer);clearInterval(tickTimer);if(aviatorFrame)cancelAnimationFrame(aviatorFrame);if(aviatorHistoryRefreshTimer)clearTimeout(aviatorHistoryRefreshTimer);aviatorHistoryRefreshTimer=null;pollTimer=tickTimer=aviatorFrame=null;}};
+  return {start,stop(){clearInterval(pollTimer);clearInterval(tickTimer);if(aviatorFrame)cancelAnimationFrame(aviatorFrame);pollTimer=tickTimer=aviatorFrame=null;}};
 })();
 function startLive() { KLSBET_AUDIO.unlock(); aviatorCashGame.start(); }
 $('#backGames').addEventListener('click', () => showView('games'));
