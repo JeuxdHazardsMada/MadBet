@@ -2485,7 +2485,7 @@ body.klsbet-reduced-motion .v29-stage *{animation:none!important}
 @media(max-width:620px){.v29-game-page{display:flex;flex-direction:column;gap:10px;padding:10px}.v29-game-header,.v31-game-identity,.v30-round-strip,.v30-round-history,.v29-actions,.v29-stage,.v30-live-panel,.v29-message,.v29-history{width:100%;max-width:none;margin:0}.v29-game-header{min-height:58px;padding:8px 10px}.v29-game-header h1{font-size:19px}.v29-stage,.v29-game-page[data-game] .v29-stage{min-height:310px;height:310px;order:2;border-radius:20px}.v29-actions{order:3;grid-template-columns:1fr 1fr}.v32-console{grid-column:1/-1}.v30-bet-slot{min-width:0}.v30-round-history{order:4}.v30-round-strip{order:5;flex-wrap:wrap}.v31-game-identity{order:1}.v30-live-panel{order:6}.v29-message{order:7}.v29-history{order:8}#v30RoundHistory{grid-template-columns:repeat(4,minmax(0,1fr));max-height:180px}.v30-round-history>header{display:flex;justify-content:space-between;align-items:center}.v30-round-history>header b{font-size:10px}.v30-round-history>header span{font-size:7px}.v29-actions .v30-bet-slot{padding:9px}.v30-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.v30-place,.v30-cashout{font-size:9px}.v30-round-strip{gap:7px;padding:10px}.v30-round-strip>*{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.v29-game-page .v29-stage *,.v29-game-page .v31-live-pill i{animation:none!important;transition:none!important}}
 
-/* MadBet v2.4.37 — historique premium plein écran */
+/* MadBet v2.5.0 — historique premium plein écran */
 .v37-history-modal[hidden]{display:none!important}.v37-history-modal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:clamp(8px,2vw,24px)}
 .v37-history-backdrop{position:absolute;inset:0;background:rgba(3,7,18,.88);backdrop-filter:blur(16px)}
 .v37-history-shell{position:relative;display:flex;flex-direction:column;width:min(1180px,100%);height:min(900px,94dvh);overflow:hidden;border:1px solid rgba(112,164,255,.28);border-radius:24px;background:linear-gradient(145deg,#111c31,#080d18 70%);box-shadow:0 30px 100px rgba(0,0,0,.65);color:#eef5ff}
@@ -2611,3 +2611,10 @@ body.klsbet-reduced-motion .v29-stage *{animation:none!important}
   .keno-actions{grid-template-columns:1fr 1fr !important}
   .keno-actions #kenoStart{grid-column:1/-1}
 }
+
+/* MadBet v2.5.0 — disclosure et pagination historique */
+.game-abandon-disclosure{margin:10px 0;padding:10px 12px;border:1px solid rgba(220,170,75,.38);border-radius:10px;background:rgba(80,53,15,.18);color:#e8cf9b;font-size:11px;line-height:1.55}
+.v30-history-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.v30-history-pager button{border:1px solid #365a43;border-radius:9px;padding:8px 12px;background:#142219;color:#e9f8eb;font-weight:700}
+.v30-history-pager button:disabled{opacity:.35}
+.v30-history-pager span{color:#b7d4bd;font-size:12px;font-weight:800}
