@@ -29,14 +29,14 @@
 
   let ready = false;
   let financePage = 1, financeTotal = 0, financeRows = [], financeFilters = {};
-  let usersPage = 1, usersTotal = 0, lastPendingCount = null;
+  let usersPage = 1, usersTotal = 0, lastPendingCount = null, gameControlPage = 1, gameControlRows = [];
   let alertTimer = null, refreshTimer = null;
 
   function addStyles() {
     if ($('#klsbetAdminCompleteStyles')) return;
     const style = node('style'); style.id = 'klsbetAdminCompleteStyles';
     style.textContent = `
-      .admin-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:15px 0 18px;position:sticky;top:4px;z-index:5;background:#0d1711;padding:7px;border:1px solid #294638;border-radius:14px}
+      .admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:15px 0 18px;position:sticky;top:4px;z-index:5;background:#0d1711;padding:7px;border:1px solid #294638;border-radius:14px}
       .admin-tabs button{min-width:0;border:1px solid #315b49;background:#14221b;color:#c5d9ce;border-radius:10px;padding:11px 3px;font-size:11px;font-weight:800}
       .admin-tabs button.is-active{background:#08764e;color:#fff;border-color:#22b77b}
       .admin-module[hidden],.admin-extra-panel[hidden]{display:none!important}
@@ -55,7 +55,7 @@
       .admin-game-stat h3{margin:0 0 9px;color:#78e1ae}
       .admin-game-stat-line,.admin-user-detail-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #2a3c32;font-size:12px}
       .admin-game-stat-line span,.admin-user-detail-line span{color:#a9bdb1}
-      .admin-alert-card{padding:13px;border:1px solid #8a6c31;border-radius:11px;background:#292316;color:#ffe2a0;font-size:13px;margin:8px 0}
+      .admin-game-control{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #315b49;border-radius:12px;background:#111a15;margin:8px 0}.admin-game-control b{display:block;color:#eef8f1}.admin-game-control small{display:block;color:#a9bdb1;margin-top:3px}.admin-game-toggle{border:1px solid #3c745b;border-radius:999px;padding:9px 13px;background:#173b2a;color:#b9f3d1;font-weight:800}.admin-game-toggle.is-off{background:#422020;border-color:#8d4545;color:#ffd0d0}.admin-alert-card{padding:13px;border:1px solid #8a6c31;border-radius:11px;background:#292316;color:#ffe2a0;font-size:13px;margin:8px 0}
       .admin-user-dialog{border:1px solid #315b49;border-radius:16px;background:#101a14;color:#fff;width:min(94vw,560px);max-height:88vh;overflow:auto}
       .admin-user-dialog::backdrop{background:#000b}.admin-user-dialog-card{display:grid;gap:9px}
       .admin-user-dialog-card h2{margin:0}.admin-user-dialog-card p{margin:0;color:#a9bdb1;overflow-wrap:anywhere}
@@ -115,7 +115,7 @@
     const heading = $('.admin-heading', root); if (!heading) return;
 
     const tabs = node('nav', 'admin-tabs'); tabs.setAttribute('aria-label', 'Navigation administrateur');
-    [['dashboard','Dashboard'],['users','Utilisateurs'],['finance','Finance'],['games','Jeux'],['security','Sécurité']].forEach(([key,label], i) => {
+    [['dashboard','Dashboard'],['users','Utilisateurs'],['finance','Finance'],['games','Statistiques'],['controls','Contrôle jeux'],['security','Sécurité']].forEach(([key,label], i) => {
       const b = node('button', i === 0 ? 'is-active' : '', label); b.type = 'button'; b.dataset.adminTab = key;
       b.addEventListener('click', () => selectTab(key)); tabs.append(b);
     });
@@ -146,12 +146,17 @@
     games.append(node('p','admin-extra-note','Consultation uniquement : les statistiques proviennent des paris réellement enregistrés. Aucun moteur de jeu, résultat, solde ou paramètre de mise n’est modifié.'));
     const gameStats = node('div','admin-game-grid'); gameStats.id = 'adminGameStats'; games.append(gameStats);
 
+    const controls = panel('Activation et maintenance des jeux', 'adminGameControlsPanel', 'JEUX · CONTRÔLE SERVEUR');
+    controls.append(node('p','admin-extra-note','Désactiver un jeu bloque les nouvelles mises prises en charge côté serveur. Les moteurs de tours partagés continuent de fonctionner; la réactivation permet de rejoindre le tour en cours. Les jeux indiqués « catalogue seulement » nécessitent encore leur propre moteur avant de devenir jouables.'));
+    const controlRows = node('div',''); controlRows.id = 'adminGameControlsRows'; controls.append(controlRows);
+    const controlPager = node('div',''); controlPager.id = 'adminGameControlsPager'; controls.append(controlPager);
+
     const security = panel('Centre de sécurité', 'adminSecurityPanel', 'SÉCURITÉ · SURVEILLANCE');
     const alerts = node('div','admin-alerts'); alerts.id = 'adminAlerts'; security.append(node('h3','','Notifications et alertes'), alerts);
     security.append(node('p','admin-extra-note','Le journal d’administration existant est conservé ci-dessous. Les alertes signalent les nouvelles demandes de dépôt et de retrait en attente.'));
     const exportAudit = node('button','admin-action','Exporter le journal visible (CSV)'); exportAudit.type = 'button'; exportAudit.addEventListener('click', () => exportVisible('#adminAudit','klsbet-journal-admin.csv')); security.append(exportAudit);
 
-    const back = $('#adminBack', root); [finance,games,security].forEach(s => root.insertBefore(s, back || null));
+    const back = $('#adminBack', root); [finance,games,controls,security].forEach(s => root.insertBefore(s, back || null));
     const userModule = $('#adminUsersModule',root);
     if (userModule) {
       const exportUsers = node('button','admin-action','Exporter les utilisateurs CSV'); exportUsers.type = 'button'; exportUsers.addEventListener('click', exportUsersCsv);
@@ -166,7 +171,7 @@
 
     selectTab('dashboard');
     clientPagination($('#adminCashRequests',root),5); clientPagination($('#adminAudit',root),5);
-    loadFinanceSummary(); loadFinance(); loadGames(); checkAlerts();
+    loadFinanceSummary(); loadFinance(); loadGames(); loadGameControls(); checkAlerts();
     if (!refreshTimer) refreshTimer = setInterval(() => {
       if (!isAdmin() || root.hidden || !root.isConnected || document.hidden) return;
       loadFinanceSummary(); loadFinance(); checkAlerts();
@@ -182,15 +187,17 @@
       users: ['#adminUsersModule'],
       finance: ['#adminCashModule','#adminFinancePanel'],
       games: ['#adminGamesPanel'],
+      controls: ['#adminGameControlsPanel'],
       security: ['#adminSecurityPanel','#adminAuditModule']
     };
-    ['#adminFeedback','#adminStats','#adminPlatformNote','#adminUsersModule','#adminCashModule','#adminAuditModule','#adminFinancePanel','#adminGamesPanel','#adminSecurityPanel'].forEach(sel => {
+    ['#adminFeedback','#adminStats','#adminPlatformNote','#adminUsersModule','#adminCashModule','#adminAuditModule','#adminFinancePanel','#adminGamesPanel','#adminGameControlsPanel','#adminSecurityPanel'].forEach(sel => {
       const item = $(sel,root); if (item) item.hidden = !(groups[key] || []).includes(sel);
     });
     const note = $('.admin-platform-note',root); if (note) note.hidden = key !== 'dashboard';
     if (key === 'users') loadUsersPage();
     if (key === 'finance') { loadFinance(); loadFinanceSummary(); }
     if (key === 'games') loadGames();
+    if (key === 'controls') loadGameControls();
     if (key === 'security') checkAlerts();
   }
 
@@ -280,6 +287,34 @@
       do { const d = await rpc('klsbet_admin_users_page',{p_page:page,p_page_size:50,p_search:($('#adminSearch')?.value || '').trim() || null}); total = Number(d.totalCount || 0); all.push(...(d.users || [])); page++; } while (all.length < total && page <= 200);
       csvDownload([['ID','Nom','Email','Rôle','Statut','Solde démo MGA','Inscription'],...all.map(u => [u.user_id,u.full_name,u.email,u.role,u.is_suspended?'Suspendu':'Actif',u.balance,u.created_at])],'klsbet-utilisateurs.csv');
     } catch (e) { window.alert(`Export impossible : ${e.message}`); }
+  }
+
+  async function loadGameControls() {
+    if (!isAdmin()) return;
+    const box = $('#adminGameControlsRows'); if (!box) return;
+    box.replaceChildren(node('p','empty','Chargement des contrôles…'));
+    try {
+      gameControlRows = await rpc('madbet_admin_game_controls') || [];
+      renderGameControls();
+    } catch (e) { box.replaceChildren(node('p','empty',`Contrôle des jeux indisponible : ${e.message}. Exécutez la migration 2.5.0.`)); }
+  }
+
+  function renderGameControls() {
+    const box = $('#adminGameControlsRows'), host = $('#adminGameControlsPager'); if (!box || !host) return;
+    box.replaceChildren(); host.replaceChildren();
+    const pages = Math.max(1,Math.ceil(gameControlRows.length/5)); gameControlPage=Math.min(gameControlPage,pages);
+    gameControlRows.slice((gameControlPage-1)*5,gameControlPage*5).forEach(row => {
+      const card=node('article','admin-game-control');
+      const copy=node('div'); copy.append(node('b','',row.game_label),node('small','',`${row.engine_ready?'Moteur intégré':'Catalogue seulement · moteur à intégrer'} · ${row.server_guarded?'Contrôle serveur actif':'Contrôle serveur à compléter'} · ${row.is_active?'Disponible':'Maintenance / désactivé'}`));
+      const toggle=node('button',`admin-game-toggle${row.is_active?'':' is-off'}`,row.is_active?'ACTIF':'DÉSACTIVÉ');
+      toggle.type='button'; toggle.addEventListener('click',async()=>{
+        toggle.disabled=true;
+        try { await rpc('madbet_admin_set_game_active',{p_game:row.game_key,p_active:!row.is_active}); row.is_active=!row.is_active; renderGameControls(); }
+        catch(e){toggle.disabled=false; if(typeof window.showNotice==='function')window.showNotice(e.message||'Modification impossible.','error');}
+      });
+      card.append(copy,toggle); box.append(card);
+    });
+    pager(host,gameControlPage,gameControlRows.length,5,p=>{gameControlPage=p;renderGameControls();});
   }
 
   async function loadGames() {
