@@ -2527,3 +2527,84 @@ body.klsbet-reduced-motion .v29-stage *{animation:none!important}
 /* Preserve the orbit/scene motion without the old enclosing panel. */
 .v29-game-page .v29-stage:before,
 .v29-game-page .v29-stage:after{pointer-events:none}
+
+/* =========================================================
+   MADBET 2.4.42 — KenoD MG + MinoS MG premium interface
+   UI-only overrides: game IDs, RPC calls and gameplay logic unchanged.
+   ========================================================= */
+.keno-page{
+  --k-emerald:#18d889;--k-gold:#f4c96b;--k-ink:#07130f;--k-panel:#101d19;
+  max-width:780px;padding:16px 14px 110px;color:#f4fff9;
+  background:radial-gradient(ellipse at 50% 0%,#073b26 0%,#061b13 36%,#030906 78%);
+}
+.keno-page .keno-header{position:relative;margin:0 0 16px;padding:12px;border:1px solid #2e8c5b;border-radius:20px;background:linear-gradient(120deg,#10291d,#07130e 65%,#14251a);box-shadow:0 10px 28px #0008,inset 0 1px #ffffff12}
+.keno-page .keno-header>button{background:linear-gradient(145deg,#29364a,#151e2c);border:1px solid #46566d;box-shadow:0 4px 12px #0006}
+.keno-page .keno-header>strong{padding:9px 11px;border-radius:12px;background:#09291b;border:1px solid #23794e;color:#7fffc0;white-space:nowrap}
+.keno-page .keno-live-stage{position:relative;overflow:hidden;margin:0 0 16px;padding:17px;border:1px solid #236a49;border-radius:20px;background:radial-gradient(circle at 50% 0%,#124a30,#0b2117 65%,#09140f);box-shadow:0 12px 28px #0007,inset 0 1px #ffffff12}
+.keno-page .keno-live-stage:after{content:"";position:absolute;inset:auto -25% -70% 35%;height:150px;background:#1bd98522;filter:blur(38px);pointer-events:none}
+.keno-page .keno-live-balls{display:flex;justify-content:center;gap:clamp(5px,2vw,12px);margin:20px 0 14px}
+.keno-page .keno-live-balls i{display:grid;place-items:center;width:clamp(38px,10vw,56px);aspect-ratio:1;border-radius:50%;font-style:normal;font-weight:900;color:#173323;background:radial-gradient(circle at 32% 25%,#fff7d7,#f5d47b 45%,#b9812c 100%);border:2px solid #ffe8a7;box-shadow:0 5px 12px #0008,inset 0 2px 5px #fff9}
+.keno-page .keno-live-stage p{margin:0;color:#c1d9ca;font-size:12px;line-height:1.65}
+.keno-page .game-analytics,.keno-page .keno-history{border:1px solid #2a493a;border-radius:20px;background:linear-gradient(145deg,#14221d,#0c1511 75%);box-shadow:0 12px 28px #0007,inset 0 1px #ffffff0b}
+.keno-page .analytics-heading h2{color:#f3fff8}.keno-page .analytics-heading small{color:#c9a65b;letter-spacing:1.4px}
+.keno-page .analytics-cards article{border:1px solid #2c4037;border-radius:14px;background:linear-gradient(145deg,#1a2a23,#101a15);box-shadow:inset 0 1px #ffffff0b}
+.keno-page .analytics-cards article b{color:#f4d58b}
+.keno-page .keno-summary{margin:16px 0;border:1px solid #315440;border-radius:18px;background:linear-gradient(135deg,#172a21,#101b16);box-shadow:0 9px 22px #0006}
+.keno-page .keno-summary input{background:#09130f;border:1px solid #3c5949;border-radius:12px;min-height:44px;outline:none}
+.keno-page .keno-summary input:focus{border-color:var(--k-emerald);box-shadow:0 0 0 3px #18d88925}
+.keno-page .keno-instructions{align-items:center;color:#f4fff8;font-weight:800}
+.keno-page .keno-instructions span{padding:6px 10px;border:1px solid #28553d;border-radius:999px;background:#0d261a;color:#83eeb6;font-size:11px}
+.keno-page .keno-grid{gap:clamp(5px,1.8vw,9px);padding:12px;border:1px solid #244a35;border-radius:20px;background:linear-gradient(145deg,#10251a,#09140e);box-shadow:inset 0 2px 12px #0007,0 12px 24px #0006}
+.keno-page .keno-grid button{position:relative;overflow:hidden;aspect-ratio:1;border:1px solid #3a4c43;border-radius:13px;background:linear-gradient(150deg,#26352f,#141f19 72%);color:#e8f7ed;font-size:clamp(12px,3.5vw,15px);font-weight:900;text-shadow:0 1px 2px #000;box-shadow:0 4px 0 #080f0b,0 6px 10px #0006,inset 0 1px #ffffff19;transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.keno-page .keno-grid button:active{transform:translateY(2px);box-shadow:0 2px 0 #080f0b,inset 0 1px #ffffff15}
+.keno-page .keno-grid button.selected{border:1px solid #9affc9;background:radial-gradient(circle at 35% 22%,#37efaa,#07965d 58%,#075238);color:#fff;box-shadow:0 0 0 2px #1ee28b45,0 0 18px #19df8c70,0 4px 0 #06472d,inset 0 1px #ffffff75}
+.keno-page .keno-actions button{border:1px solid #3a5145;border-radius:13px;background:linear-gradient(145deg,#2b3c33,#17241c);box-shadow:0 5px 12px #0005;color:#eaf8ef;letter-spacing:.35px}
+.keno-page .keno-actions #kenoStart{border:1px solid #ffe08a;background:linear-gradient(135deg,#ffe18a,#d99a28 75%);color:#241804;box-shadow:0 5px 15px #d99a2840}
+.keno-page .keno-result{border:1px solid #2e6245;border-radius:16px;background:linear-gradient(135deg,#10271b,#0a1710);color:#e9fff1;box-shadow:inset 0 1px #ffffff0b}
+.keno-page .keno-history{margin-top:16px;padding:16px}
+.keno-page .keno-history article{border-color:#2b4437}
+.keno-page .keno-history article button{padding:8px 12px;border:1px solid #3c7654;border-radius:10px;background:#153b28;color:#b9ffd5}
+.keno-page .keno-pages button{border:1px solid #355c45;background:#172b20}
+
+.minos-page{
+  --m-blue:#54c7ff;--m-violet:#8c7cff;--m-panel:#111a2b;
+  max-width:780px;padding:16px 14px 110px;color:#f5f7ff;
+  background:radial-gradient(ellipse at 50% 0%,#142e55 0%,#0a1428 40%,#030711 82%);
+}
+.minos-page .minos-header{padding:12px;border:1px solid #356d9b;border-radius:20px;background:linear-gradient(120deg,#142a48,#0b1426 70%,#1b2141);box-shadow:0 10px 28px #0008,inset 0 1px #ffffff14}
+.minos-page .minos-header>button{border-color:#3e6b91;background:linear-gradient(145deg,#233b59,#121d32);box-shadow:0 4px 12px #0006}
+.minos-page .minos-header>strong{padding:9px 11px;border:1px solid #356b9a;border-radius:12px;background:#0c2038;color:#8bd8ff;white-space:nowrap}
+.minos-page .minos-live-preview{position:relative;overflow:hidden;margin:0 0 16px;padding:17px;border:1px solid #345b91;border-radius:20px;background:radial-gradient(circle at 50% 0%,#1c3c69,#111a30 72%);box-shadow:0 12px 28px #0008,inset 0 1px #ffffff12}
+.minos-page .minos-live-preview:after{content:"";position:absolute;inset:auto -20% -80% 35%;height:160px;background:#5d8bff25;filter:blur(40px);pointer-events:none}
+.minos-page .minos-live-preview p{margin:12px 0 0;color:#c5d5f1;font-size:12px;line-height:1.6}
+.minos-page .minos-preview-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:320px;margin:18px auto 8px}
+.minos-page .minos-preview-grid i{display:grid;place-items:center;aspect-ratio:1;border:1px solid #4c76a7;border-radius:12px;background:linear-gradient(145deg,#27496e,#172943);color:#a6dcff;font-style:normal;font-size:20px;box-shadow:0 4px 0 #0b1729,inset 0 1px #ffffff24;animation:minosPreviewGlow 3s ease-in-out infinite}
+.minos-page .minos-preview-grid i:nth-child(3n){animation-delay:.5s}.minos-page .minos-preview-grid i:nth-child(2n){animation-delay:1s}
+@keyframes minosPreviewGlow{0%,100%{filter:brightness(.9);transform:translateY(0)}50%{filter:brightness(1.35);transform:translateY(-2px)}}
+.minos-page .minos-panel{padding:15px;border:1px solid #35527b;border-radius:22px;background:linear-gradient(145deg,#17243b,#0c1425 78%);box-shadow:0 14px 30px #0008,inset 0 1px #ffffff13}
+.minos-page .minos-controls label{color:#b8c9e6;font-size:10px;letter-spacing:.65px}
+.minos-page .minos-controls input,.minos-page .minos-controls select{min-height:46px;border:1px solid #405778;border-radius:13px;background:linear-gradient(145deg,#0b1425,#111e33);color:#f7fbff;font-weight:800;box-shadow:inset 0 2px 7px #0006}
+.minos-page .minos-controls input:focus,.minos-page .minos-controls select:focus{outline:none;border-color:#67caff;box-shadow:0 0 0 3px #54c7ff25}
+.minos-page .minos-stats>div{padding:12px;border:1px solid #344968;border-radius:14px;background:linear-gradient(145deg,#1c2d49,#101b30);box-shadow:inset 0 1px #ffffff0d}
+.minos-page .minos-stats small{color:#9db4d5;letter-spacing:.5px}
+.minos-page .minos-stats b{color:#f4f7ff;font-size:clamp(12px,3.2vw,16px)}
+.minos-page .minos-board{gap:clamp(6px,2vw,10px);max-width:500px;margin:18px auto;padding:12px;border:1px solid #34527a;border-radius:20px;background:linear-gradient(145deg,#101c31,#0a1221);box-shadow:inset 0 2px 14px #0008,0 10px 24px #0006}
+.minos-page .minos-cell{position:relative;overflow:hidden;aspect-ratio:1;border:1px solid #4a7096;border-radius:clamp(9px,2.7vw,15px);background:linear-gradient(145deg,#294c70 0%,#1c3555 55%,#142641 100%);color:#bceaff;font-size:clamp(18px,5vw,29px);font-weight:900;text-shadow:0 2px 5px #071323;box-shadow:0 5px 0 #091526,0 8px 12px #0006,inset 0 1px #ffffff35,inset 0 -5px 9px #07132355;transition:transform .15s ease,filter .15s ease,border-color .15s ease,box-shadow .15s ease}
+.minos-page .minos-cell:not(:disabled){cursor:pointer}.minos-page .minos-cell:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 #091526,inset 0 1px #ffffff25}
+.minos-page .minos-cell.is-open,.minos-page .minos-cell.is-gem{border-color:#8cf5ff;background:radial-gradient(circle at 35% 22%,#a4f9ff,#36aee9 48%,#2055a0 100%);color:#fff;box-shadow:0 0 0 2px #55caff45,0 0 20px #42caff80,0 4px 0 #123c71,inset 0 1px #ffffffa0}
+.minos-page .minos-cell.is-mine{border-color:#ff9cae;background:radial-gradient(circle at 35% 22%,#ffb3a8,#d94765 50%,#76254a);color:#fff;box-shadow:0 0 0 2px #ff557544,0 0 20px #ff456a70,0 4px 0 #4d1835,inset 0 1px #ffffff70}
+.minos-page .minos-actions{gap:10px;margin-top:12px}.minos-page .minos-actions button{min-height:50px;border:1px solid #79f5bd;border-radius:14px;background:linear-gradient(135deg,#3bf0a1,#08a96d);color:#052719;box-shadow:0 6px 15px #08c77b35;letter-spacing:.4px}
+.minos-page .minos-actions button+button{border-color:#f4d27b;background:linear-gradient(135deg,#ffe08a,#d79b31);color:#291b05;box-shadow:0 6px 15px #d79b3135}
+.minos-page .minos-actions button:disabled{filter:saturate(.45);opacity:.42;box-shadow:none}
+.minos-page .minos-result{padding:13px;border:1px solid #344e70;border-radius:13px;background:linear-gradient(145deg,#0b1729,#101f35);color:#dceaff;line-height:1.5}
+.minos-page .minos-fair{padding:12px;border:1px solid #344d70;border-radius:13px;background:#0d192b;color:#b8cdec}
+.minos-page .minos-fair summary{color:#8ed8ff;font-weight:800}
+.minos-page .game-analytics,.minos-page .minos-history{padding:16px;border:1px solid #344d70;border-radius:20px;background:linear-gradient(145deg,#151f34,#0b1323 80%);box-shadow:0 12px 28px #0007,inset 0 1px #ffffff0c}
+.minos-page .analytics-heading h2{color:#f5f8ff}.minos-page .analytics-heading small{color:#83cfff;letter-spacing:1.3px}
+.minos-page .analytics-cards article{border:1px solid #34445f;border-radius:14px;background:linear-gradient(145deg,#1b2940,#111b2e);box-shadow:inset 0 1px #ffffff0c}
+.minos-page .analytics-cards article b{color:#dcecff}
+.minos-page .minos-history article{border:1px solid #344d70;border-radius:14px;background:linear-gradient(145deg,#17243a,#101a2c);box-shadow:0 5px 12px #0004}
+.minos-page .minos-history article button{padding:8px 12px;border:1px solid #4775a2;border-radius:10px;background:#172f4c;color:#bce6ff}
+.minos-page .minos-pages button{border:1px solid #3d5e85;border-radius:9px;background:#1b2e49;color:#e9f5ff}
+@media(max-width:420px){.keno-page .keno-grid{padding:9px;gap:5px}.keno-page .keno-grid button{border-radius:9px}.minos-page .minos-panel{padding:11px}.minos-page .minos-board{padding:9px;gap:5px}.minos-page .minos-cell{border-radius:9px}.minos-page .minos-stats{gap:6px}}
+@media(prefers-reduced-motion:reduce){.minos-page .minos-preview-grid i{animation:none!important}.keno-page .keno-grid button,.minos-page .minos-cell{transition:none}}
