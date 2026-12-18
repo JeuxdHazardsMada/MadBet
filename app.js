@@ -1922,7 +1922,7 @@ document.addEventListener('click',async event=>{
 
 
 
-// MadBet v2.4.30 — tours communs serveur, deux emplacements de mise par joueur.
+// MadBet v2.4.37 — tours partagés, animation fluide et historique premium.
 (()=>{
  const $v=id=>document.getElementById(id);
  const configs={
@@ -1931,11 +1931,44 @@ document.addEventListener('click',async event=>{
   protex:{title:'ProteX',orb:'🚀',desc:'Mission control : surveillance de la poussée et de la température pendant le lancement.',status:'MISSION CONTROL · READY',mark:'🚀',kicker:'PROPULSION LAB / 03',identity:'MISSION CONTROL',identityDesc:'Console de lancement · poussée, température et télémétrie.',presets:[1600,4000,8000,40000],betTitle:'MISSION PAYLOAD',metric:'CORE TEMP',metricUnit:'°'},
   splix:{title:'SpliX MG',orb:'⟷',desc:'Dual lane arena : deux emplacements de mise indépendants sur une trajectoire commune.',status:'DUAL PATH · READY',mark:'⟷',kicker:'SPLIT ROUTE ARENA / 04',identity:'DUAL PATH SYSTEM',identityDesc:'Arène double voie · deux mises, un seul tour partagé.',presets:[1600,4000,8000,40000],betTitle:'DUAL LANE ENTRY',metric:'GATE',metricUnit:''}
  };
- let game=null,round=null,ownBets=[],busy=false,pollTimer=null,polling=false,serverOffset=0,lastHistoryAt=0;
+ let game=null,round=null,ownBets=[],busy=false,pollTimer=null,polling=false,serverOffset=0,lastHistoryAt=0,visualTimer=null,visualMultiplier=1;
  const fmt=n=>Number(n||0).toLocaleString('fr-FR')+' MGA';
  const rpc=async(name,args)=>{if(!sb)throw new Error('Connexion Supabase indisponible.');const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;};
  async function balance(){try{const {data:{session:s}}=await sb.auth.getSession();if(!s)return;const {data,error}=await sb.from('cash_wallets').select('balance').eq('user_id',s.user.id).single();if(error)throw error;$v('v29Balance').textContent=fmt(data.balance);}catch(e){$v('v29Balance').textContent='Indisponible';}}
  function message(t){$v('v29Message').textContent=t;}
+ const rates={skyme:0.105,oriz:0.095,protex:0.115,splix:0.125};
+ function smoothMultiplier(){
+  if(!round||round.phase!=='running'||!round.started_at)return Number(round?.multiplier||1);
+  const elapsed=Math.max(0,(Date.now()+serverOffset-new Date(round.started_at).getTime())/1000);
+  return Math.min(1000,Math.floor(Math.exp(elapsed*(rates[game]||0.1))*100)/100);
+ }
+ function startVisualTicker(){
+  if(visualTimer)clearInterval(visualTimer);
+  visualTimer=setInterval(()=>{
+   if(!game||!round)return;
+   const target=smoothMultiplier();
+   visualMultiplier+=(target-visualMultiplier)*0.38;
+   if(Math.abs(target-visualMultiplier)<0.008)visualMultiplier=target;
+   if(round.phase==='running')paint(visualMultiplier,phaseLabel(round.phase));
+   else paint(Number(round.multiplier||1),phaseLabel(round.phase));
+   if(round.phase==='running')renderControls();
+  },50);
+ }
+ function closePremiumHistory(){
+  const modal=$v('v37HistoryModal');if(modal){modal.hidden=true;document.body.classList.remove('v37-history-open');}
+ }
+ function showPremiumProof(rows,index){
+  const r=rows[index],proof=$v('v37HistoryProof');if(!r||!proof)return;
+  proof.innerHTML=`<div class="v37-proof-heading"><small>PROVABLY FAIR · ROUND PROOF</small><b>TOUR #${r.round_no}</b></div><div class="v37-proof-multiplier">${Number(r.crash_multiplier||1).toFixed(2)}×</div><dl><dt>SHA-256 du seed</dt><dd><code>${escapeHtml(r.seed_hash||'—')}</code></dd><dt>Server seed révélé</dt><dd><code>${escapeHtml(r.seed||'Révélation indisponible')}</code></dd><dt>Heure de clôture</dt><dd>${r.finished_at?new Date(r.finished_at).toLocaleString('fr-FR'):'—'}</dd></dl>`;
+  $v('v37HistoryList')?.querySelectorAll('[data-v37-history-row]').forEach(b=>b.classList.toggle('is-selected',Number(b.dataset.v37HistoryRow)===index));
+ }
+ function openPremiumHistory(rows,selectedIndex=0){
+  const modal=$v('v37HistoryModal'),list=$v('v37HistoryList'),proof=$v('v37HistoryProof');if(!modal||!list||!proof)return;
+  const data=(rows||[]).slice(0,30);
+  list.innerHTML=data.length?data.map((r,i)=>`<button type="button" class="v37-history-row" data-v37-history-row="${i}"><span><b>TOUR #${r.round_no}</b><small>${r.finished_at?new Date(r.finished_at).toLocaleString('fr-FR'):'Clôturé'}</small></span><strong>${Number(r.crash_multiplier||1).toFixed(2)}×</strong><i>Voir la preuve</i></button>`).join(''):'<p class="v37-history-empty">Aucun tour clôturé pour le moment.</p>';
+  modal._rows=data;modal.hidden=false;document.body.classList.add('v37-history-open');
+  if(data.length)showPremiumProof(data,Math.min(Math.max(0,selectedIndex),data.length-1));else proof.innerHTML='<p>Les preuves apparaîtront après la clôture des premiers tours.</p>';
+ }
  function paint(mult,status){$v('v29Multiplier').textContent=Number(mult||1).toFixed(2)+'×';$v('v29Status').textContent=status;$v('v29Stage').dataset.game=game||'';
   if(game==='skyme'){$v('skymeAltitude').textContent=Math.round(Math.max(0,(Number(mult||1)-1)*8200)).toLocaleString('fr-FR')+' m';}
   if(game==='oriz')$v('orizStep').textContent=round?'TOUR '+round.round_no:'EN ATTENTE';
@@ -1964,51 +1997,31 @@ document.addEventListener('click',async event=>{
   ownBets.filter(b=>b.status==='pending').forEach(b=>{const card=host.querySelector(`[data-v30-cashout="${b.id}"]`);if(card){const amount=Math.floor(Number(b.stake)*Number(round?.multiplier||1));card.textContent='ENCAISSER '+fmt(amount);card.disabled=round?.phase!=='running';const estimate=card.parentElement.querySelector('[data-v30-estimate]');if(estimate)estimate.textContent='Gain actuel estimé : '+fmt(amount);}});
   host.querySelectorAll('[data-v30-cashout]').forEach(b=>{const bet=ownBets.find(x=>x.id===b.dataset.v30Cashout);if(bet&&bet.status!=='pending')b.disabled=true;});
  }
- async function verifyRoundProof(roundRow, proofHost){
-  const seed=String(roundRow?.seed??'');
-  const expectedHash=String(roundRow?.seed_hash??'').toLowerCase();
-  const expectedCrash=Number(roundRow?.crash_multiplier);
-  const result=proofHost.querySelector('[data-v30-proof-result]');
-  if(!seed||!expectedHash||!Number.isFinite(expectedCrash)){if(result)result.textContent='Preuve incomplète : données manquantes.';return;}
-  if(!globalThis.crypto?.subtle){if(result)result.textContent='Vérification indisponible sur ce navigateur. Ouvrez MadBet via HTTPS.';return;}
-  try{
-    const bytes=new TextEncoder().encode(seed);
-    const digest=await crypto.subtle.digest('SHA-256',bytes);
-    const actualHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-    const view=new DataView(digest);
-    const u=view.getUint32(0,false)/4294967296;
-    const raw=u<0.01?1:Math.floor((0.99/(1-u))*100)/100;
-    const actualCrash=Math.max(1,Math.min(1000,raw));
-    const hashOK=actualHash===expectedHash;
-    const crashOK=Math.round(actualCrash*100)===Math.round(expectedCrash*100);
-    if(result){
-      result.dataset.status=hashOK&&crashOK?'valid':'invalid';
-      result.textContent=hashOK&&crashOK
-        ?'✓ PREUVE VALIDÉE — hash SHA-256 et coefficient conformes.'
-        :`✕ ÉCHEC — Hash ${hashOK?'conforme':'différent'} · Coefficient ${crashOK?'conforme':'différent'} (calcul ${actualCrash.toFixed(2)}× / enregistré ${expectedCrash.toFixed(2)}×).`;
-    }
-    const actual=proofHost.querySelector('[data-v30-actual-hash]');if(actual)actual.textContent=actualHash;
-    const calc=proofHost.querySelector('[data-v30-calculated-crash]');if(calc)calc.textContent=actualCrash.toFixed(2)+'×';
-  }catch(error){if(result){result.dataset.status='invalid';result.textContent='Impossible de vérifier cette preuve sur cet appareil.';}}
- }
- function renderRoundHistory(rows){const host=$v('v30RoundHistory');if(!host)return;host._roundRows=rows||[];host.innerHTML=host._roundRows.length?host._roundRows.map((r,i)=>`<button type="button" class="v30-coef-chip ${Number(r.crash_multiplier)>=2?'hot':''}" data-v30-round-proof="${i}" aria-label="Voir la preuve du tour ${r.round_no}" title="Voir la preuve du tour ${r.round_no}"><small>#${r.round_no}</small><b>${Number(r.crash_multiplier).toFixed(2)}×</b></button>`).join(''):'<span class="v30-empty">En attente des résultats…</span>'; }
- function renderLive(){const host=$v('v30LiveBets');if(!host)return;const rows=[...(round?.live_bets||[])].sort((a,b)=>Number(b.stake||0)-Number(a.stake||0));host.innerHTML=rows.length?rows.slice(0,24).map((b,i)=>`<div class="v30-live-row"><span>#${i+1} · Position ${b.slot}</span><b>${fmt(b.stake)}</b><small>${b.status==='cashed_out'?'encaissée':b.status==='lost'?'perdue':'en jeu'}</small></div>`).join(''):'<p class="v30-empty">Les mises du tour apparaîtront ici.</p>'; }
+ function renderRoundHistory(rows){const host=$v('v30RoundHistory');if(!host)return;host._roundRows=(rows||[]).slice(0,30);host.innerHTML=host._roundRows.length?host._roundRows.slice(0,10).map((r,i)=>`<button type="button" class="v30-coef-chip ${Number(r.crash_multiplier)>=2?'hot':''}" data-v30-round-proof="${i}" aria-label="Voir la preuve du tour ${r.round_no}" title="Ouvrir l'historique complet"><small>#${r.round_no}</small><b>${Number(r.crash_multiplier).toFixed(2)}×</b></button>`).join(''):'<span class="v30-empty">En attente des résultats…</span>';}
+ function renderLive(){const host=$v('v30LiveBets');if(!host)return;const rows=round?.live_bets||[];host.innerHTML=rows.length?rows.slice(0,24).map(b=>`<div class="v30-live-row"><span>Joueur · Mise ${b.slot}</span><b>${fmt(b.stake)}</b><small>${b.status==='cashed_out'?'encaissée':b.status==='lost'?'perdue':'en jeu'}</small></div>`).join(''):'<p class="v30-empty">Les mises du tour apparaîtront ici.</p>';}
  function renderHistory(rows){const host=$v('v29History');host.innerHTML=rows?.length?rows.map((r,i)=>`<article class="v29-history-row"><div><b>TOUR ${r.round_no} · MISE ${r.slot}</b><small>${new Date(r.placed_at).toLocaleString('fr-FR')} · ${r.status==='cashed_out'?'ENCAISSÉE':r.status==='lost'?'PERDUE':'EN COURS'} · ${fmt(r.stake)}</small></div><strong>${Number(r.multiplier||1).toFixed(2)}×</strong><button type="button" data-v30-proof="${i}">PREUVE</button></article>`).join(''):'Aucune mise terminée.';host._rows=rows||[];host.querySelectorAll('[data-v30-proof]').forEach(btn=>btn.addEventListener('click',()=>{const r=host._rows[Number(btn.dataset.v30Proof)];const proof=$v('v29Proof');proof.hidden=false;proof.innerHTML=`<b>Preuve du tour partagé ${r.round_no}</b><p>SHA-256 : <code>${r.seed_hash||'—'}</code></p><p>Server seed : <code>${r.server_seed||'Non révélé avant la clôture du tour'}</code></p><p>Nonce / numéro : ${r.seed_nonce}</p>`;}));}
- function renderState(data){round=data;ownBets=data.own_bets||[];serverOffset=new Date(data.server_now).getTime()-Date.now();$v('v29Stage').dataset.phase=String(data.phase||'betting');const mult=Number(data.multiplier||1);paint(mult,phaseLabel(data.phase));$v('v29RoundNo').textContent=`TOUR #${data.round_no}`;$v('v29RoundPhase').textContent=phaseLabel(data.phase);$v('v29Countdown').textContent=data.phase==='betting'?Math.max(0,Math.ceil((new Date(data.betting_ends_at).getTime()-(Date.now()+serverOffset))/1000))+'s':data.phase==='running'?'LIVE':data.phase==='crashed'?'FIN': '—';
+ function renderState(data){round=data;ownBets=data.own_bets||[];serverOffset=new Date(data.server_now).getTime()-Date.now();const mult=Number(data.multiplier||1);visualMultiplier=round.phase==='running'?Math.max(visualMultiplier||1,mult):mult;paint(mult,phaseLabel(data.phase));$v('v29RoundNo').textContent=`TOUR #${data.round_no}`;$v('v29RoundPhase').textContent=phaseLabel(data.phase);$v('v29Countdown').textContent=data.phase==='betting'?Math.max(0,Math.ceil((new Date(data.betting_ends_at).getTime()-(Date.now()+serverOffset))/1000))+'s':data.phase==='running'?'LIVE':data.phase==='crashed'?'FIN': '—';
   const hash=$v('v29RoundHash');if(hash)hash.textContent='HASH '+String(data.seed_hash||'').slice(0,16)+'…';
   $v('v29Actions').hidden=false;renderControls();renderLive();renderRoundHistory(data.history||[]);
   if(data.phase==='crashed')message(`Tour #${data.round_no} terminé à ${Number(data.crash_multiplier||1).toFixed(2)}×. Nouveau tour imminent.`);
   else if(data.phase==='running')message(`Tour #${data.round_no} en direct · même coefficient pour tous les joueurs.`);
   else message(`Tour #${data.round_no} · ouverture des paris pendant le compte à rebours.`);
  }
- async function refresh(){if(!game||polling)return;polling=true;try{const state=await rpc('madbet_v33_state',{p_game:game});renderState(state);if(Date.now()-lastHistoryAt>4000){const hist=await rpc('madbet_v30_my_history',{p_game:game,p_limit:30});renderHistory(hist);lastHistoryAt=Date.now();}}catch(e){message(e.message||'Synchronisation du tour impossible.');}finally{polling=false;}}
+ async function refresh(){if(!game||polling)return;polling=true;try{const state=await rpc('madbet_v30_state',{p_game:game});renderState(state);if(Date.now()-lastHistoryAt>4000){const hist=await rpc('madbet_v30_my_history',{p_game:game,p_limit:30});renderHistory(hist);lastHistoryAt=Date.now();}}catch(e){message(e.message||'Synchronisation du tour impossible.');}finally{polling=false;}}
  async function place(slot){if(busy||!round||round.phase!=='betting')return;const stake=Number($v(`v29Stake${slot}`)?.value);if(!Number.isSafeInteger(stake)||stake<1000||stake>100000){message('La mise doit être comprise entre 1 000 et 100 000 MGA.');return;}busy=true;try{const result=await rpc('madbet_v30_place_bet',{p_game:game,p_slot:slot,p_stake:stake});message(`Mise ${slot} acceptée pour le tour #${result.round_no} · ${fmt(stake)}.`);await balance();await refresh();}catch(e){message(e.message||'Mise refusée.');}finally{busy=false;}}
- async function cashout(id){if(busy)return;busy=true;try{const result=await rpc('madbet_v33_cashout',{p_bet_id:id});if(result.lost)message('Trop tard : le tour est terminé, cette mise est perdue.');else message(`Encaissement confirmé à ${Number(result.multiplier).toFixed(2)}× · ${fmt(result.payout)}.`);await balance();await refresh();}catch(e){message(e.message||'Encaissement impossible.');}finally{busy=false;}}
- document.addEventListener('click',e=>{const chip=e.target.closest('[data-v30-round-proof]');if(!chip)return;e.preventDefault();e.stopPropagation();const host=$v('v30RoundHistory');const r=host?._roundRows?.[Number(chip.dataset.v30RoundProof)];if(!r)return;const proof=$v('v29Proof');proof.hidden=false;proof.innerHTML=`<div class="v31-proof-head"><small>PROVABLY FAIR · SHA-256</small><b>${configs[game]?.title||'MadBet'} · TOUR #${Number(r.round_no)}</b></div><p><span>Coefficient final</span><strong>${Number(r.crash_multiplier).toFixed(2)}×</strong></p><p><span>Empreinte publiée avant le tour</span><code>${escapeHtml(r.seed_hash||'—')}</code></p><p><span>Server seed révélé après clôture</span><code>${escapeHtml(r.seed||'Indisponible')}</code></p><p><span>Date de clôture</span><strong>${r.finished_at?new Date(r.finished_at).toLocaleString('fr-FR'):'—'}</strong></p><p><span>Hash recalculé</span><code data-v30-actual-hash>En attente de vérification</code></p><p><span>Coefficient recalculé</span><strong data-v30-calculated-crash>—</strong></p><div class="v30-proof-status" data-v30-proof-result role="status">Appuyez sur le bouton pour vérifier cette preuve.</div><button type="button" class="v30-proof-verify" data-v30-verify-round>VÉRIFIER LA PREUVE</button>`;proof.querySelector('[data-v30-verify-round]')?.addEventListener('click',()=>verifyRoundProof(r,proof));proof.scrollIntoView({behavior:'smooth',block:'nearest'});},true);
+ async function cashout(id){if(busy)return;busy=true;try{const result=await rpc('madbet_v30_cashout',{p_bet_id:id});if(result.lost)message('Trop tard : le tour est terminé, cette mise est perdue.');else message(`Encaissement confirmé à ${Number(result.multiplier).toFixed(2)}× · ${fmt(result.payout)}.`);await balance();await refresh();}catch(e){message(e.message||'Encaissement impossible.');}finally{busy=false;}}
+ document.addEventListener('click',e=>{
+  const chip=e.target.closest('[data-v30-round-proof]');
+  if(chip){e.preventDefault();e.stopPropagation();const host=$v('v30RoundHistory');openPremiumHistory(host?._roundRows||[],Number(chip.dataset.v30RoundProof));return;}
+  const row=e.target.closest('[data-v37-history-row]');
+  if(row){const modal=$v('v37HistoryModal');showPremiumProof(modal?._rows||[],Number(row.dataset.v37HistoryRow));}
+ },true);
+ $v('v37HistoryClose')?.addEventListener('click',closePremiumHistory);
+ $v('v37HistoryModal')?.addEventListener('click',e=>{if(e.target.matches('[data-v37-history-backdrop]'))closePremiumHistory();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePremiumHistory();});
  document.addEventListener('click',e=>{const p=e.target.closest('[data-v30-preset]');if(p){const input=$v(`v29Stake${p.dataset.v30Preset}`);if(input)input.value=p.dataset.value;return;}const placeBtn=e.target.closest('[data-v30-place]');if(placeBtn){place(Number(placeBtn.dataset.v30Place));return;}const cash=e.target.closest('[data-v30-cashout]');if(cash)cashout(cash.dataset.v30Cashout);});
  $v('v29Back')?.addEventListener('click',()=>{stop();showView('games');});
- document.addEventListener('click',e=>{const btn=e.target.closest('[data-v34-scroll]');if(!btn)return;const target=$v(btn.dataset.v34Scroll);if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('v34-focus-pulse');setTimeout(()=>target.classList.remove('v34-focus-pulse'),900);}});
- function stop(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}game=null;round=null;ownBets=[];delete document.body.dataset.madbetV31Game;}
- window.MADBET_V30_OPEN=async key=>{if(!configs[key])return;stop();lastHistoryAt=0;game=key;$v('v29Stage').dataset.game=key;$v('v29Actions').dataset.signature='';const gamePage=document.querySelector('[data-view="v29-game"]');if(gamePage)gamePage.dataset.game=key;document.body.dataset.madbetV31Game=key;$v('v31IdentityMark').textContent=configs[key].mark;$v('v31IdentityKicker').textContent=configs[key].kicker;$v('v31IdentityTitle').textContent=configs[key].identity;$v('v31IdentityDesc').textContent=configs[key].identityDesc;$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Proof').hidden=true;$v('v29Actions').hidden=false;$v('v29RoundNo').textContent='TOUR —';$v('v29RoundPhase').textContent='SYNCHRONISATION';$v('v29Countdown').textContent='—';showView('v29-game');message('Connexion au tour commun du serveur…');await balance();await refresh();pollTimer=setInterval(refresh,500);};
+ function stop(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}if(visualTimer){clearInterval(visualTimer);visualTimer=null;}closePremiumHistory();game=null;round=null;ownBets=[];delete document.body.dataset.madbetV31Game;}
+ window.MADBET_V30_OPEN=async key=>{if(!configs[key])return;stop();lastHistoryAt=0;game=key;$v('v29Stage').dataset.game=key;$v('v29Actions').dataset.signature='';const gamePage=document.querySelector('[data-view="v29-game"]');if(gamePage)gamePage.dataset.game=key;document.body.dataset.madbetV31Game=key;$v('v31IdentityMark').textContent=configs[key].mark;$v('v31IdentityKicker').textContent=configs[key].kicker;$v('v31IdentityTitle').textContent=configs[key].identity;$v('v31IdentityDesc').textContent=configs[key].identityDesc;$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Proof').hidden=true;$v('v29Actions').hidden=false;$v('v29RoundNo').textContent='TOUR —';$v('v29RoundPhase').textContent='SYNCHRONISATION';$v('v29Countdown').textContent='—';showView('v29-game');message('Connexion au tour commun du serveur…');await balance();await refresh();pollTimer=setInterval(refresh,500);startVisualTicker();};
  window.MADBET_V30_CLOSE=stop;
 })();

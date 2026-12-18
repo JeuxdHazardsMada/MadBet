@@ -1,0 +1,19 @@
+MadBet v2.4.37 — PATCH (fichiers modifiés uniquement)
+
+Inclus :
+1. Coefficient visuellement plus fluide sur SkyMe MG, OriZ MG, ProteX et SpliX MG. Le cashout reste validé par Supabase.
+2. Moteur serveur qui fait avancer les tours partagés même sans joueur connecté.
+3. Historique premium plein écran : 30 derniers tours, coefficient, date, hash SHA-256 et seed révélé après clôture.
+
+Déploiement :
+1. Sauvegarder la base Supabase.
+2. Exécuter supabase/migrations/20261218_madbet_v37_always_on_rounds.sql dans Supabase SQL Editor.
+3. Déployer src/server.js sur Render avec SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY uniquement côté serveur.
+4. Déployer les fichiers frontend modifiés sur Cloudflare Pages.
+5. Vérifier /api/health : les six moteurs doivent avoir un lastSuccessAt récent et lastError à null.
+
+Important :
+- La migration doit être exécutée dans votre projet Supabase avant le déploiement complet.
+- Le 24/7 dépend d'un backend Render qui reste actif ; un service en veille ne garantit pas l'exécution continue.
+- Le code n'a pas été testé contre votre base Supabase réelle.
+- Aucun changement n'a été fait aux Auth, dépôts/retraits, wallets, AviaD ou JetAv.
