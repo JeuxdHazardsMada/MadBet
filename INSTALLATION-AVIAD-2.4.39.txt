@@ -1,0 +1,27 @@
+MadBet v2.4.39 — correctif AviaD MG (fichiers ciblés)
+
+Objectifs :
+- Conserver l'animation du coefficient pilotée par l'horloge serveur.
+- Ne plus recalculer et réécrire toutes les cartes de mise à chaque frame.
+- Mettre à jour les montants de cashout uniquement lorsque le coefficient affiché change.
+- Espacer les lectures de l'état du jeu à environ 1,1 seconde.
+- Espacer les lectures du solde à 15 secondes, sauf changement de round / mise / cashout.
+- Espacer l'activité publique et éviter de recharger l'historique à chaque rafraîchissement.
+- Empêcher deux requêtes cashout simultanées sur le même emplacement.
+
+Déploiement :
+1. Remplacer app.js et app/app.js par ceux du ZIP.
+2. Remplacer index.html et app/index.html pour invalider le cache app.js?v=2.4.39.
+3. package.json est fourni pour aligner la version du projet.
+4. Déployer le frontend sur Cloudflare Pages.
+
+Périmètre :
+- AviaD MG uniquement côté interface.
+- Aucun changement aux RPC SQL, au moteur de hasard, aux tables, à Auth, aux wallets,
+  aux dépôts/retraits, ni aux autres jeux.
+- Le cashout reste validé par l'API/serveur existant.
+
+Vérifications :
+- node --check réussi pour app.js et app/app.js.
+- Les deux copies app.js sont identiques.
+- Pas de test réel Supabase/Render ni de test navigateur dans cet environnement.
