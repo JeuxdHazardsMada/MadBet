@@ -128,7 +128,17 @@ async function showView(view) {
   if (view !== 'splash' && view !== 'auth' && view !== 'category') localStorage.setItem('klsbet_last_view', view);
   document.querySelectorAll('[data-view]').forEach(section => { const active = section.dataset.view === view; section.hidden = !active; section.setAttribute('aria-hidden', String(!active)); });
   if (view === 'menu') loadActiveMadBetAd();
-  if (view === 'profile') { document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => { if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false; }); const adminCard = $('#profileAdminCard'); if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); } returnToProfileHome(); }
+  if (view === 'profile') {
+    document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => {
+      if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false;
+    });
+    const adminCard = $('#profileAdminCard');
+    if (adminCard) {
+      adminCard.hidden = !canOpenAdmin();
+      adminCard.setAttribute('aria-hidden', String(!canOpenAdmin()));
+    }
+    returnToProfileHome();
+  }
   // Close overlays belonging to the previous game whenever navigation changes.
   if (view !== 'game') { ['aviatorProofModal','aviatorHistoryModal'].forEach(id => { const modal = document.getElementById(id); if (modal) modal.hidden = true; }); document.body.classList.remove('aviator-proof-open','aviator-history-open'); }
   if (view !== 'jetx') { const modal = document.getElementById('jetxHistoryModal'); if (modal) modal.hidden = true; document.body.classList.remove('jetx-modal-open'); }
@@ -724,12 +734,19 @@ document.querySelectorAll('[data-discover-panel]').forEach(button => button.addE
 }));
 
 // Navigation principale et accès rapides.
-document.querySelectorAll('[data-bottom]').forEach(button => button.addEventListener('click', () => {
+// Navigation principale : délégation d'événement pour garder les quatre onglets accessibles.
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-bottom]');
+  if (!button) return;
+  event.preventDefault();
   const target = button.dataset.bottom;
-  if (target === 'game') { void openGuardedGame('game','aviator'); return; }
-  showView(target);
-  if (target === 'profile') { loadDemoWallet(); }
-}));
+  if (target === 'game') {
+    void openGuardedGame('game', 'aviator');
+    return;
+  }
+  void showView(target);
+  if (target === 'profile') loadDemoWallet();
+});
 $('#walletShortcut').addEventListener('click', () => { showView('profile'); loadDemoWallet(); setProfileTab('deposit'); });
 
 $('#profileLogout').addEventListener('click', logout);
