@@ -429,11 +429,22 @@ $('#authForm').addEventListener('submit', async event => {
     if (!result?.data?.session) throw new Error('Compte créé. Confirmez votre adresse e-mail puis connectez-vous.');
     token=result.data.session.access_token; refreshToken=result.data.session.refresh_token;
     localStorage.setItem('klsbet_token',token); localStorage.setItem('klsbet_refresh_token',refreshToken);
+    // La session Supabase est déjà valide : ne pas attendre les tables profil,
+    // portefeuille, RPC admin ou Realtime pour quitter l'écran Auth.
+    const signedUser=result.data.user || result.data.session.user;
+    if (signedUser) {
+      currentUser={id:signedUser.id,email:signedUser.email,
+        fullName:signedUser.user_metadata?.full_name || signedUser.email?.split('@')[0] || 'Joueur',
+        role:'user',isSuspended:false};
+      setUserUI();
+    }
     $('#authDialog').close();
-    const ok=await refreshAccount();
-    if (ok===false) throw new Error('Connexion non confirmée. Vérifiez votre adresse e-mail et réessayez.');
-    showView('menu');
+    await showView('menu');
     showNotice('Connexion réussie. Bienvenue sur MadBet.','success');
+    // Les données secondaires se chargent ensuite sans bloquer la navigation.
+    refreshAccount().then(ok=>{
+      if (ok===false) console.warn('Session MadBet non restaurée après la connexion.');
+    }).catch(error=>console.warn('Actualisation du compte en arrière-plan:',error));
   } catch(error) {
     const message=error?.message||'Une erreur est survenue.';
     feedback.textContent=/already registered|already been registered/i.test(message)?'Cette adresse e-mail possède déjà un compte. Connectez-vous.':message;
@@ -1487,12 +1498,17 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
     if (session) {
       token=session.access_token; refreshToken=session.refresh_token;
       localStorage.setItem('klsbet_token',token); localStorage.setItem('klsbet_refresh_token',refreshToken);
-      const authenticated=await refreshAccount();
-      if (authenticated!==false) {
-        // Une session valide ouvre toujours le Menu principal, jamais l'écran
-        // de connexion ni une ancienne vue de jeu restaurée automatiquement.
-        showView('menu');
-      } else showView('auth');
+      const signedUser=session.user;
+      if (signedUser) {
+        currentUser={id:signedUser.id,email:signedUser.email,
+          fullName:signedUser.user_metadata?.full_name || signedUser.email?.split('@')[0] || 'Joueur',
+          role:'user',isSuspended:false};
+        setUserUI();
+      }
+      // Ouvrir le menu immédiatement ; profil et portefeuille sont actualisés
+      // après le rendu et ne peuvent plus laisser l'application bloquée sur Auth.
+      await showView('menu');
+      refreshAccount().catch(error=>console.warn('Actualisation du compte au démarrage:',error));
     } else showView('auth');
   } catch(error) {
     console.warn('Initialisation MadBet:',error);
