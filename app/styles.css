@@ -2671,3 +2671,33 @@ body:has(.menu-page:not([hidden])) .menu-page h1,body:has(.menu-page:not([hidden
 body:has(.discover-page:not([hidden])){background:#070d09!important;color:#f2fff5!important}
 body:has(.discover-page:not([hidden])) .app-shell,body:has(.discover-page:not([hidden])) .discover-page{background:#070d09!important;color:#f2fff5!important}
 body:has(.discover-page:not([hidden])) .discover-page h1,body:has(.discover-page:not([hidden])) .discover-page h2,body:has(.discover-page:not([hidden])) .discover-page h3,body:has(.discover-page:not([hidden])) .discover-page p{color:#edf8ef!important}
+
+/* MadBet premium confirmations and administrator media console */
+.madbet-premium-dialog{width:min(440px,calc(100vw - 32px));max-width:none;padding:0;border:1px solid rgba(105,255,72,.55);border-radius:24px;background:linear-gradient(155deg,#102018,#050b08 70%);color:#f3fff4;box-shadow:0 24px 90px #000c,0 0 34px #39ff3426}
+.madbet-premium-dialog::backdrop{background:#000b;backdrop-filter:blur(8px)}
+.madbet-premium-dialog-card{padding:26px;display:grid;gap:12px}
+.madbet-premium-dialog-mark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#75ff24,#00b94c);color:#07150a;font-size:25px;box-shadow:0 0 24px #36ff4a55}
+.madbet-premium-kicker{color:#8cff78;letter-spacing:.16em;font-size:10px;font-weight:800}
+.madbet-premium-dialog-card h2{margin:0;font-size:23px;color:#f4fff5}
+.madbet-premium-dialog-card p{margin:0;color:#c0d2c5;line-height:1.65;font-size:14px}
+.madbet-premium-verify{display:grid;gap:8px;color:#d8e7db;font-size:12px;font-weight:700}
+.madbet-premium-verify[hidden]{display:none}
+.madbet-premium-verify input{width:100%;box-sizing:border-box;border:1px solid #476b53;border-radius:12px;background:#09150e;color:#fff;padding:13px;font:700 14px system-ui}
+.madbet-premium-dialog-actions{display:flex;gap:10px;margin-top:8px}
+.madbet-premium-dialog-actions button{flex:1;border:1px solid #385b43;border-radius:12px;padding:13px 10px;background:#102319;color:#eaffed;font-weight:800}
+.madbet-premium-dialog-actions [data-premium-confirm]{border:0;background:linear-gradient(110deg,#8bff2c,#00c34b);color:#061006}
+.madbet-premium-dialog-actions [data-premium-confirm].is-danger{background:linear-gradient(110deg,#ff9a62,#e33e43);color:#210606}
+.madbet-premium-dialog-actions button:disabled{opacity:.4}
+.admin-action.action-delete{border-color:#9a4444;color:#ffaaa5;background:#321819}
+.madbet-ad-admin-copy{color:#b9c8bd;line-height:1.6;font-size:13px}
+.madbet-ad-admin-field{display:grid;gap:8px;margin:12px 0;color:#dce9df;font-size:12px;font-weight:800}
+.madbet-ad-admin-field input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #385b43;border-radius:12px;background:#09150e;color:#f4fff5}
+.madbet-ad-publish{width:100%;min-height:48px;background:linear-gradient(110deg,#8bff2c,#00c34b)!important;color:#061006!important;border:0!important}
+.madbet-ad-admin-feedback{color:#a9d8b4;font-size:12px;line-height:1.5}
+.madbet-ad-admin-list{display:grid;gap:8px;margin-top:12px}
+.madbet-ad-admin-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid #284936;border-radius:12px;background:#08150d;color:#eaffed}
+.madbet-ad-admin-row strong{flex:1 1 150px;font-size:13px}
+.madbet-ad-admin-row span{font-size:10px;color:#a9b9ae}
+.madbet-ad-admin-row span.is-active{color:#8dff74;font-weight:900}
+.madbet-ad-admin-row small{flex-basis:100%;color:#9db1a3}
+.madbet-ad-stream video{display:block;width:100%;max-height:360px;object-fit:contain;background:#020704;border:1px solid #31543a;border-radius:16px;pointer-events:auto}

@@ -127,6 +127,8 @@ async function showView(view) {
   if (previousView && previousView !== view && typeof KLSBET_AUDIO !== 'undefined') KLSBET_AUDIO.stop();
   if (view !== 'splash' && view !== 'auth' && view !== 'category') localStorage.setItem('klsbet_last_view', view);
   document.querySelectorAll('[data-view]').forEach(section => { const active = section.dataset.view === view; section.hidden = !active; section.setAttribute('aria-hidden', String(!active)); });
+  if (view === 'admin') { setTimeout(() => { document.getElementById('madbetAdAdminModule')?.removeAttribute('hidden'); document.getElementById('adminRefresh')?.click(); }, 0); }
+  if (view === 'menu') { setTimeout(() => { window.MadBetRefreshPublicAd?.(); document.getElementById('madbetAdVideo')?.play?.().catch?.(() => {}); }, 0); }
   if (view === 'profile') { document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => { if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false; }); const adminCard = $('#profileAdminCard'); if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); } returnToProfileHome(); }
   // Close overlays belonging to the previous game whenever navigation changes.
   if (view !== 'game') { ['aviatorProofModal','aviatorHistoryModal'].forEach(id => { const modal = document.getElementById(id); if (modal) modal.hidden = true; }); document.body.classList.remove('aviator-proof-open','aviator-history-open'); }
@@ -386,6 +388,21 @@ function openAuth(mode='login') {
   $('#authFeedback').hidden = true;
   if (!$('#authDialog').open) $('#authDialog').showModal();
 }
+function premiumConfirm({title='Confirmer',message='Confirmez-vous cette action ?',confirmLabel='Confirmer',danger=false,requiredText='' }={}){
+  return new Promise(resolve=>{
+    let dialog=document.getElementById('madbetPremiumConfirm');
+    if(!dialog){dialog=document.createElement('dialog');dialog.id='madbetPremiumConfirm';dialog.className='madbet-premium-dialog';dialog.innerHTML=`<form method="dialog" class="madbet-premium-dialog-card"><div class="madbet-premium-dialog-mark">✦</div><small class="madbet-premium-kicker">MADBET · SÉCURITÉ</small><h2 data-premium-title></h2><p data-premium-message></p><label class="madbet-premium-verify" hidden><span data-premium-verify-label></span><input data-premium-verify-input autocomplete="off" spellcheck="false"></label><div class="madbet-premium-dialog-actions"><button type="button" data-premium-cancel>Retour</button><button type="button" data-premium-confirm>Confirmer</button></div></form>`;document.body.append(dialog);}
+    const titleNode=dialog.querySelector('[data-premium-title]'),messageNode=dialog.querySelector('[data-premium-message]'),input=dialog.querySelector('[data-premium-verify-input]'),verify=dialog.querySelector('.madbet-premium-verify'),confirm=dialog.querySelector('[data-premium-confirm]');
+    titleNode.textContent=title;messageNode.textContent=message;confirm.textContent=confirmLabel;confirm.classList.toggle('is-danger',danger);verify.hidden=!requiredText;input.value='';input.placeholder=requiredText||'';dialog.querySelector('[data-premium-verify-label]').textContent=requiredText?`Saisissez ${requiredText} pour confirmer` :'';
+    const update=()=>{confirm.disabled=!!requiredText&&input.value.trim()!==requiredText;};update();
+    const finish=value=>{dialog.close();dialog.removeAttribute('open');cleanup();resolve(value);};
+    const onCancel=()=>finish(false),onConfirm=()=>{if(!confirm.disabled)finish(true);},onInput=update;
+    const cleanup=()=>{dialog.querySelector('[data-premium-cancel]').removeEventListener('click',onCancel);confirm.removeEventListener('click',onConfirm);input.removeEventListener('input',onInput);dialog.removeEventListener('cancel',onCancel);};
+    dialog.querySelector('[data-premium-cancel]').addEventListener('click',onCancel);confirm.addEventListener('click',onConfirm);input.addEventListener('input',onInput);dialog.addEventListener('cancel',onCancel,{once:true});
+    if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+  });
+}
+
 async function logout() {
   await stopPresence();
   try { if (sb) await sb.auth.signOut(); } catch {}
@@ -655,12 +672,65 @@ document.querySelectorAll('[data-discover-panel]').forEach(button => button.addE
 }));
 
 
-// Flux publicitaire : l’URL réelle est fournie par la configuration de déploiement.
+// Gestion des publicités vidéo : publication réservée à l'administration.
 (() => {
   const video=document.getElementById('madbetAdVideo'),status=document.getElementById('madbetAdStatus');
+  const adminBox=document.getElementById('madbetAdAdminModule');
   if(!video||!status)return;
-  const stream=String(window.MADBET_PUBLIC_AD_STREAM_URL||'').trim();
-  if(stream){video.src=stream;status.textContent='Flux publicitaire disponible. Appuyez sur Lecture pour regarder.';video.addEventListener('error',()=>{status.textContent='Le flux publicitaire est momentanément indisponible.';});}
+  video.controls=false;video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;
+  video.setAttribute('controlsList','nodownload noplaybackrate noremoteplayback');video.disablePictureInPicture=true;video.disableRemotePlayback=true;
+  let lastTime=0,adLoaded=false;
+  video.addEventListener('timeupdate',()=>{if(!video.seeking)lastTime=video.currentTime;});
+  video.addEventListener('seeking',()=>{if(Math.abs(video.currentTime-lastTime)>1)video.currentTime=lastTime;});
+  video.addEventListener('pause',()=>{if(adLoaded&&!document.hidden)video.play().catch(()=>{});});
+  video.addEventListener('ended',()=>{video.currentTime=0;video.play().catch(()=>{});});
+  video.addEventListener('contextmenu',event=>event.preventDefault());
+  async function loadPublicAd(){
+    try{
+      const {data,error}=await sb.from('madbet_public_ads').select('id,title,object_path,active,created_at').eq('active',true).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      if(error)throw error;
+      if(!data){adLoaded=false;status.textContent='Aucune publicité publiée pour le moment.';return;}
+      const {data:publicData}=sb.storage.from('madbet-public-ads').getPublicUrl(data.object_path);
+      if(!publicData?.publicUrl)throw new Error('Adresse vidéo indisponible.');
+      if(video.dataset.adId!==data.id){video.dataset.adId=data.id;video.src=publicData.publicUrl;video.load();lastTime=0;}
+      adLoaded=true;status.textContent=`Diffusion en cours · ${data.title||'Publicité MadBet'}`;
+      const attempt=video.play();if(attempt?.catch)attempt.catch(()=>{status.textContent='Touchez la zone vidéo pour lancer la lecture automatique (mode silencieux).';});
+    }catch(error){status.textContent='Publicité momentanément indisponible.';console.warn('Chargement publicité:',error.message);}
+  }
+  video.addEventListener('pointerdown',()=>{if(adLoaded)video.play().catch(()=>{});});
+  window.addEventListener('focus',()=>{if(adLoaded)video.play().catch(()=>{});});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&adLoaded)video.play().catch(()=>{});});
+  async function loadAdminAds(){
+    const list=document.getElementById('madbetAdAdminList');if(!list||!canOpenAdmin())return;
+    try{const {data,error}=await sb.from('madbet_public_ads').select('id,title,active,created_at,object_path').order('created_at',{ascending:false}).limit(12);if(error)throw error;
+      list.replaceChildren();(data||[]).forEach(ad=>{const row=adminNode('article','madbet-ad-admin-row');row.append(adminNode('strong','',ad.title||'Publicité sans titre'),adminNode('span',ad.active?'is-active':'',ad.active?'EN DIFFUSION':'ARCHIVÉE'),adminNode('small','',new Date(ad.created_at).toLocaleString('fr-FR')));list.append(row);});if(!data?.length)list.append(adminNode('p','empty','Aucune vidéo importée.'));
+    }catch(error){list.textContent='Gestion des publicités indisponible. Exécutez la migration MadBet Media.';console.warn(error);}
+  }
+  const uploadButton=document.getElementById('madbetAdPublish'),fileInput=document.getElementById('madbetAdFile'),titleInput=document.getElementById('madbetAdTitle'),feedback=document.getElementById('madbetAdAdminFeedback');
+  uploadButton?.addEventListener('click',async()=>{
+    if(!canOpenAdmin())return showNotice('Accès réservé aux administrateurs.','error');
+    const file=fileInput?.files?.[0],title=String(titleInput?.value||file?.name||'Publicité MadBet').trim();
+    if(!file)return showNotice('Choisissez une vidéo à importer.','error');
+    if(!['video/mp4','video/webm','video/ogg'].includes(file.type))return showNotice('Formats acceptés : MP4, WebM ou OGG.','error');
+    if(file.size>500*1024*1024)return showNotice('La vidéo dépasse la limite de 500 Mo.','error');
+    uploadButton.disabled=true;if(feedback)feedback.textContent='Importation et publication en cours…';
+    try{
+      const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,'-');const path=`${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+      const {error:uploadError}=await sb.storage.from('madbet-public-ads').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(uploadError)throw uploadError;
+      const {data:newAd,error:insertError}=await sb.from('madbet_public_ads').insert({title,object_path:path,mime_type:file.type,active:false,created_by:currentUser.id}).select('id').single();if(insertError)throw insertError;
+      const {error:disableError}=await sb.from('madbet_public_ads').update({active:false}).eq('active',true);if(disableError)throw disableError;
+      const {error:activateError}=await sb.from('madbet_public_ads').update({active:true}).eq('id',newAd.id);if(activateError)throw activateError;
+      if(feedback)feedback.textContent='Nouvelle publicité publiée et activée.';showNotice('Publicité publiée. La diffusion va utiliser la nouvelle vidéo.','success');
+      await loadAdminAds();await loadPublicAd();fileInput.value='';if(titleInput)titleInput.value='';
+    }catch(error){if(feedback)feedback.textContent=`Publication impossible : ${error.message}`;showNotice(error.message||'Importation impossible.','error');}
+    finally{uploadButton.disabled=false;}
+  });
+  const originalLoadAdminOverview=window.loadAdminOverview;
+  // L'actualisation de la page admin déclenche aussi le chargement du catalogue vidéo.
+  document.getElementById('adminRefresh')?.addEventListener('click',()=>setTimeout(loadAdminAds,500));
+  document.querySelector('[data-profile-admin="dashboard"]')?.addEventListener('click',()=>setTimeout(loadAdminAds,500));
+  window.MadBetRefreshPublicAd=loadPublicAd;
+  loadPublicAd();
 })();
 
 // Navigation principale et accès rapides.
@@ -672,7 +742,7 @@ document.querySelectorAll('[data-bottom]').forEach(button => button.addEventList
 }));
 $('#walletShortcut').addEventListener('click', () => { showView('profile'); loadDemoWallet(); setProfileTab('deposit'); });
 
-$('#profileLogout')?.addEventListener('click', async () => { if (!confirm('Voulez-vous vraiment vous déconnecter de MadBet ?')) return; await logout(); });
+$('#profileLogout')?.addEventListener('click', async () => { if (!await premiumConfirm({title:'Se déconnecter',message:'Votre session MadBet sera fermée sur cet appareil. Vous pourrez vous reconnecter à tout moment.',confirmLabel:'Se déconnecter'})) return; await logout(); });
 $('#adminBack').addEventListener('click', () => showView('menu'));
 
 function adminNode(tag, className, text) {
@@ -703,9 +773,30 @@ function renderAdminUsers(users) {
     const suspendButton=adminNode('button',`admin-action ${user.is_suspended?'action-restore':'action-suspend'}`,user.is_suspended?'Réactiver':'Suspendre');
     suspendButton.type='button'; suspendButton.disabled=user.user_id===currentUser?.id;
     suspendButton.addEventListener('click',()=>updateAdminUser(user,{is_suspended:!user.is_suspended}));
-    actions.append(roleButton,suspendButton); row.append(actions); box.append(row);
+    actions.append(roleButton,suspendButton);
+    if(user.role!=='admin' && user.user_id!==currentUser?.id){
+      const deleteButton=adminNode('button','admin-action action-delete','Supprimer définitivement');
+      deleteButton.type='button';
+      deleteButton.addEventListener('click',()=>deleteAdminAccount(user));
+      actions.append(deleteButton);
+    }
+    row.append(actions); box.append(row);
   });
 }
+async function deleteAdminAccount(user){
+  if(!canOpenAdmin())return showNotice('Accès réservé aux administrateurs.','error');
+  const email=String(user.email||'').trim().toLowerCase();
+  if(!email||user.role==='admin'||user.user_id===currentUser?.id)return showNotice('Ce compte ne peut pas être supprimé depuis cette session.','error');
+  const ok=await premiumConfirm({title:'Suppression définitive du compte',message:`Le compte ${email} sera supprimé. Son adresse e-mail sera bloquée définitivement et ne pourra plus créer de nouveau compte. Cette action est irréversible.`,confirmLabel:'Supprimer le compte',danger:true,requiredText:'SUPPRIMER'});
+  if(!ok)return;
+  try{
+    const {data,error}=await sb.rpc('madbet_admin_delete_account',{p_user_id:user.user_id});
+    if(error)throw error;
+    showNotice(data?.message||'Compte supprimé et adresse e-mail bloquée définitivement.','success');
+    await loadAdminOverview($('#adminSearch')?.value||'');
+  }catch(error){showNotice(error.message||'Suppression impossible. Vérifiez la migration de sécurité Admin.','error');}
+}
+
 function renderAdminAudit(items) {
   const box=$('#adminAudit'); box.replaceChildren();
   if(!items?.length){box.append(adminNode('p','empty','Aucune action enregistrée pour le moment.'));return;}
@@ -1276,7 +1367,7 @@ const aviatorCashGame = (() => {
         resetPlane();
       }
     }else{
-      phase='FLYING';currentMultiplier=Math.exp(((now-starts)/1000)*0.06);
+      phase='FLYING';currentMultiplier=Math.exp(((now-starts)/1000)*0.07);
       if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
       if(el('liveStatus'))el('liveStatus').textContent='EN VOL';
       setMessage('Le tour continue. Vous pouvez encaisser vos mises actives.');setPlane(currentMultiplier);
@@ -1318,6 +1409,7 @@ const aviatorCashGame = (() => {
   }
   let aviatorHistoryRows=[];
   let aviatorHistorySignature='';
+  let lastAviatorHistoryRefresh=0;
   function aviatorHistoryButton(x){
     const mult=Number(x.crash_at||0),tone=mult<2?'mult-yellow':mult<10?'mult-green':'mult-red';
     return `<button type="button" class="aviator-history-item ${tone}" data-aviator-proof-round="${escapeHtml(x.round_id)}"><b>${mult.toFixed(2)}x</b><small>#${escapeHtml(x.round_no)}</small></button>`;
@@ -1340,8 +1432,8 @@ const aviatorCashGame = (() => {
     try{
       const data=await api('/aviator/proofs?limit=30');
       const rows=Array.isArray(data)?data:(Array.isArray(data?.items)?data.items:Array.isArray(data?.proofs)?data.proofs:[]);
+      rows.sort((a,b)=>Number(b.round_no||0)-Number(a.round_no||0) || new Date(b.finished_at||b.created_at||0)-new Date(a.finished_at||a.created_at||0));
       const signature=rows.map(x=>`${x.round_id}:${x.crash_at??x.crash_multiplier}:${x.round_no}`).join('|');
-      rows.sort((a,b)=>new Date(b.finished_at||b.created_at||0)-new Date(a.finished_at||a.created_at||0));
       if(signature!==aviatorHistorySignature){aviatorHistorySignature=signature;aviatorHistoryRows=rows;renderAviatorHistory();}
       else if(!list.dataset.rendered){renderAviatorHistory();}
     }catch(error){if(!list.dataset.rendered)list.innerHTML=`<p class="aviator-history-empty">Historique indisponible : ${escapeHtml(error.message||'erreur de chargement')}</p>`;}
@@ -1421,7 +1513,7 @@ const aviatorCashGame = (() => {
   });
   async function refreshState(){
     if(busy||!currentUser?.id||!sb)return;busy=true;
-    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;const previousPhase=phase;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;const roundJustFinished=String(data.status||'').toLowerCase()==='crashed'&&previousPhase!=='CRASHED';if(roundJustFinished)await loadAviatorHistory();if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
+    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}if(now-lastAviatorHistoryRefresh>=3000){lastAviatorHistoryRefresh=now;await loadAviatorHistory();}await refreshCashBalance();}
     catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
     finally{busy=false;}
   }
@@ -1477,7 +1569,7 @@ const aviatorCashGame = (() => {
         const elapsed=(Date.now()+serverOffsetMs-new Date(round.starts_at).getTime())/1000;
         // Same frame-driven interpolation style as JetAv: server-synchronised clock,
         // smooth repaint every animation frame, no dependency on the 700ms poll.
-        currentMultiplier=Math.exp(Math.max(0,elapsed)*0.06);
+        currentMultiplier=Math.exp(Math.max(0,elapsed)*0.07);
         if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
         setPlane(currentMultiplier);updateCards();
         ['one','two'].forEach(key=>{
