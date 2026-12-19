@@ -2701,3 +2701,10 @@ body:has(.discover-page:not([hidden])) .discover-page h1,body:has(.discover-page
 .madbet-ad-admin-row span.is-active{color:#8dff74;font-weight:900}
 .madbet-ad-admin-row small{flex-basis:100%;color:#9db1a3}
 .madbet-ad-stream video{display:block;width:100%;max-height:360px;object-fit:contain;background:#020704;border:1px solid #31543a;border-radius:16px;pointer-events:auto}
+
+
+/* MadBet access control: admin UI stays hidden until the database role is verified. */
+body:not(.admin-access-verified) #profileAdminCard,
+body:not(.admin-access-verified) [data-profile-admin],
+body:not(.admin-access-verified) [data-view-link="admin"],
+body:not(.admin-access-verified) [data-nav="admin"] { display: none !important; }
