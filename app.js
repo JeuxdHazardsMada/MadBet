@@ -1,5 +1,24 @@
 const $ = (selector) => document.querySelector(selector);
 const API = window.MadBet_API_URL || window.KLSBET_API_URL || `${location.origin}/api`;
+
+// MadBet Premium — confirmation personnalisée (remplace les boîtes natives du navigateur).
+function madbetConfirm(message, title='Confirmation') {
+  return new Promise(resolve => {
+    const previous=document.getElementById('madbet-confirm-overlay');
+    if(previous) previous.remove();
+    const overlay=document.createElement('div'); overlay.id='madbet-confirm-overlay'; overlay.className='madbet-confirm-overlay';
+    overlay.innerHTML=`<section class="madbet-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="madbet-confirm-title" aria-describedby="madbet-confirm-message"><div class="madbet-confirm-mark">♛</div><div class="madbet-confirm-kicker">MADBET PREMIUM</div><h2 id="madbet-confirm-title"></h2><p id="madbet-confirm-message"></p><div class="madbet-confirm-actions"><button type="button" class="madbet-confirm-cancel">Annuler</button><button type="button" class="madbet-confirm-ok">Confirmer</button></div></section>`;
+    overlay.querySelector('#madbet-confirm-title').textContent=title;
+    overlay.querySelector('#madbet-confirm-message').textContent=String(message??'Voulez-vous continuer ?');
+    const finish=value=>{document.removeEventListener('keydown',onKey);overlay.remove();resolve(value);};
+    overlay.querySelector('.madbet-confirm-cancel').addEventListener('click',()=>finish(false));
+    overlay.querySelector('.madbet-confirm-ok').addEventListener('click',()=>finish(true));
+    overlay.addEventListener('click',e=>{if(e.target===overlay)finish(false);});
+    const onKey=e=>{if(e.key==='Escape'){document.removeEventListener('keydown',onKey);finish(false);}else if(e.key==='Enter'){document.removeEventListener('keydown',onKey);finish(true);}};
+    document.addEventListener('keydown',onKey); document.body.appendChild(overlay); overlay.querySelector('.madbet-confirm-cancel').focus();
+  });
+}
+
 // Global network monitor: distinguishes device offline from API/network instability.
 (function installKlsbetNetworkStatus(){
  if(document.getElementById('klsbet-network-status')) return;
@@ -552,7 +571,7 @@ if(crashGrid&&!crashGrid.querySelector('[data-open-minos]'))crashGrid.insertAdja
  function notice(msg){if(typeof showNotice==='function')showNotice(msg,'error');else $m('minosResult').textContent=msg;}
  $m('minosStart').addEventListener('click',async()=>{const amount=Number($m('minosStake').value),mines=Number($m('minosMines').value);if(!Number.isSafeInteger(amount)||amount<100){notice('Mise minimale : 100 MGA.');return;}const btn=$m('minosStart');btn.disabled=true;try{const d=await call('klsbet_minos_start',{p_stake:amount,p_mine_count:mines,p_client_seed:crypto.randomUUID()});gameId=d.game_id;opened=new Set();stakeNow=amount;currentMultiplier=1;active=true;$m('minosFair').innerHTML=`Hash avant partie : <code>${d.server_seed_hash}</code>`;$m('minosResult').textContent='Partie commencée. Ouvrez les cases !';$m('minosCashout').disabled=true;$m('minosMines').disabled=true;$m('minosStake').disabled=true;render();await getBalance();}catch(e){notice(e.message||'Impossible de démarrer MINOS MG.');}finally{btn.disabled=false;}});
  $m('minosCashout').addEventListener('click',async()=>{if(!active||!gameId)return;const b=$m('minosCashout');b.disabled=true;try{const d=await call('klsbet_minos_cashout',{p_game_id:gameId});active=false;$m('minosResult').textContent=`CASH OUT confirmé · Gain ${fmt(d.payout)} · Solde ${fmt(d.balance)}`;$m('minosFair').innerHTML+=`<br>Server seed révélé : <code>${d.server_seed}</code> · Client seed : <code>${d.client_seed}</code> · Nonce : ${d.nonce}`;$m('minosMines').disabled=false;$m('minosStake').disabled=false;await getBalance();page=0;await history();await loadMinosAnalytics();}catch(e){notice(e.message||'Cash out impossible.');b.disabled=false;}});
- $m('minosBack').addEventListener('click',()=>{if(active&&!confirm('Quitter cette partie ? La mise active sera abandonnée et considérée comme perdue, sans remboursement.'))return;showView('games');});$m('minosPrev').addEventListener('click',()=>{if(page){page--;history();}});$m('minosNext').addEventListener('click',()=>{if(rows.length===10){page++;history();}});
+ $m('minosBack').addEventListener('click',async()=>{if(active&&!await madbetConfirm('Quitter cette partie ? La mise active sera abandonnée et considérée comme perdue, sans remboursement.','Quitter la partie ?'))return;showView('games');});$m('minosPrev').addEventListener('click',()=>{if(page){page--;history();}});$m('minosNext').addEventListener('click',()=>{if(rows.length===10){page++;history();}});
  async function loadMinosAnalytics(){try{const d=await call('klsbet_minos_analytics',{p_days:30});$m('minosStatGames').textContent=Number(d.total_games||0).toLocaleString('fr-FR');$m('minosStatWinRate').textContent=Number(d.win_rate||0).toFixed(2)+' %';$m('minosStatStake').textContent=fmt(d.total_stake);$m('minosStatPayout').textContent=fmt(d.total_payout);const net=Number(d.net_result||0);$m('minosStatNet').textContent=(net>0?'+':'')+fmt(net);$m('minosStatMultiplier').textContent=Number(d.average_multiplier||0).toFixed(2)+'×';}catch(e){$m('minosStatGames').textContent='—';}}
  function exportMinosCsv(){const data=[['Date','Statut','Mines','Cases ouvertes','Mise MGA','Multiplicateur','Gain MGA','Hash'],...rows.map(r=>[r.created_at,r.status,r.mine_count,(r.opened_cells||[]).join(' '),r.stake,r.multiplier,r.payout,r.server_seed_hash])];const csv=data.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='minos-mg-historique.csv';a.click();URL.revokeObjectURL(a.href);}
  $m('minosExport')?.addEventListener('click',exportMinosCsv);
@@ -681,7 +700,7 @@ document.querySelectorAll('[data-bottom]').forEach(button => button.addEventList
 $('#walletShortcut').addEventListener('click', () => { showView('profile'); loadDemoWallet(); setProfileTab('deposit'); });
 
 $('#profileLogout')?.addEventListener('click', async () => {
-  const confirmed = window.confirm('Voulez-vous vraiment vous déconnecter de MadBet ? Votre session sera fermée sur cet appareil.');
+  const confirmed = await madbetConfirm('Voulez-vous vraiment vous déconnecter de MadBet ? Votre session sera fermée sur cet appareil.','Déconnexion');
   if (!confirmed) return;
   await logout();
 });
@@ -733,7 +752,7 @@ async function updateAdminUser(user, patch) {
   const role=patch.role||user.role;
   const suspended=patch.is_suspended===undefined?Boolean(user.is_suspended):Boolean(patch.is_suspended);
   const action=patch.role ? (role==='admin'?'promouvoir cet utilisateur administrateur':'retirer son rôle administrateur') : (suspended?'suspendre ce compte':'réactiver ce compte');
-  if(!window.confirm(`Confirmer : ${action} ?`)) return;
+  if(!await madbetConfirm(`Confirmer : ${action} ?`,'Confirmation administrateur')) return;
   try {
     const {error}=await sb.rpc('klsbet_admin_update_user',{p_user_id:user.user_id,p_role:role,p_suspended:suspended});
     if(error) throw error;
@@ -767,7 +786,7 @@ async function reviewCashRequest(tx,decision){
   const note=window.prompt(decision==='approved'?'Note de validation (facultatif). Vérifiez le paiement ou confirmez que le transfert est envoyé.':'Motif du refus (facultatif).', '') ;
   if(note===null)return;
   const confirmText=tx.kind==='deposit'&&decision==='approved'?'Confirmer le paiement reçu et créditer le portefeuille ?':tx.kind==='withdrawal'&&decision==='approved'?'Confirmer que le transfert de retrait a bien été effectué ?':decision==='rejected'?'Refuser la demande ? Le montant d’un retrait sera recrédité automatiquement.':'Confirmer ?';
-  if(!window.confirm(confirmText))return;
+  if(!await madbetConfirm(confirmText,'Valider cette opération ?'))return;
   const {error}=await sb.rpc('klsbet_admin_review_cash_request',{p_transaction_id:tx.id,p_decision:decision,p_note:note||null});
   if(error){showNotice(`Action impossible : ${error.message}`,'error');return;}
   showNotice('Demande traitée.','success');await loadAdminOverview();
@@ -816,7 +835,7 @@ async function loadMadBetAds(){
     const remove=adminNode('button','admin-action action-suspend','Supprimer');remove.type='button';
     remove.addEventListener('click',async()=>{
       if(!canOpenAdmin())return;
-      if(!window.confirm('Supprimer définitivement cette vidéo publicitaire ?'))return;
+      if(!await madbetConfirm('Supprimer définitivement cette vidéo publicitaire ?','Supprimer la vidéo ?'))return;
       remove.disabled=true;
       try{
         const {error:storageError}=await sb.storage.from('madbet-public-ads').remove([ad.storage_path]);
@@ -2081,9 +2100,9 @@ async function renderGameTool(game,tab){
  }
 }
 function closeGameTool(view){const p=document.querySelector(`[data-view="${view}"] [data-crash-tool-panel]`);if(p)p.hidden=true;document.querySelectorAll(`[data-view="${view}"] [data-game-tool]`).forEach(b=>b.classList.remove('active'));}
-document.addEventListener('click',event=>{
+document.addEventListener('click',async event=>{
  const back=event.target.closest('#backGames,#jetxBack');if(!back)return;
- if(readGamePrefs().confirmExit&&!window.confirm('Voulez-vous vraiment quitter le jeu et revenir au Casino ?')){event.preventDefault();event.stopImmediatePropagation();}
+ if(readGamePrefs().confirmExit&&!await madbetConfirm('Voulez-vous vraiment quitter le jeu et revenir au Casino ?','Quitter le jeu ?')){event.preventDefault();event.stopImmediatePropagation();}
 },true);
 document.addEventListener('click',async event=>{
  const button=event.target.closest('[data-game-tool]');
