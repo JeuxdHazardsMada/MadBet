@@ -400,6 +400,62 @@ $('#openLogin').addEventListener('click', () => openAuth('login'));
 $('#openRegister').addEventListener('click', () => openAuth('register'));
 $('#authClose').addEventListener('click', () => $('#authDialog').close());
 $('#authSwitch').addEventListener('click', () => openAuth(authMode === 'register' ? 'login' : 'register'));
+
+let madbetAuthNavigationLock = false;
+async function openMadBetMainAfterAuth(sessionInput){
+  if(madbetAuthNavigationLock) return true;
+  madbetAuthNavigationLock = true;
+  try {
+    let session = sessionInput || null;
+    if(!session && sb){
+      const {data,error}=await sb.auth.getSession();
+      if(error) throw error;
+      session=data?.session||null;
+    }
+    if(!session?.access_token || !session?.user) throw new Error('Session de connexion introuvable. Reconnectez-vous.');
+    token=session.access_token;
+    refreshToken=session.refresh_token||null;
+    localStorage.setItem('klsbet_token',token);
+    if(refreshToken) localStorage.setItem('klsbet_refresh_token',refreshToken);
+    const user=session.user;
+    currentUser={
+      id:user.id,
+      email:user.email,
+      fullName:user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',
+      role:'user',
+      isSuspended:false
+    };
+    setUserUI();
+
+    // Fermer les deux fenêtres avant de rendre l'espace principal visible.
+    const authDialog=$('#authDialog');
+    const welcomeDialog=$('#loginWelcomeDialog');
+    try { if(authDialog?.open) authDialog.close(); } catch {}
+    try { if(welcomeDialog?.open) welcomeDialog.close(); } catch {}
+
+    // Navigation normale, avec une bascule DOM de secours si un module secondaire échoue.
+    try { await showView('menu'); }
+    catch(error) { console.warn('Navigation MadBet, mode de secours:',error); }
+    const authView=document.querySelector('[data-view="auth"]');
+    const mainView=document.querySelector('[data-view="menu"]');
+    if(mainView){
+      mainView.hidden=false;
+      mainView.setAttribute('aria-hidden','false');
+    }
+    if(authView){
+      authView.hidden=true;
+      authView.setAttribute('aria-hidden','true');
+    }
+    if($('#appHeader')) $('#appHeader').hidden=false;
+    if($('#bottomNav')) $('#bottomNav').hidden=false;
+    document.body.classList.remove('casino-view');
+    window.scrollTo({top:0,behavior:'auto'});
+    return true;
+  } finally {
+    madbetAuthNavigationLock = false;
+  }
+}
+
 function showLoginWelcome(){
   const dialog=$('#loginWelcomeDialog');
   if(!dialog) return;
@@ -459,12 +515,9 @@ $('#authForm').addEventListener('submit', async event => {
         role:'user',isSuspended:false};
       setUserUI();
     }
-    // L'ouverture de l'espace principal est prioritaire et indépendante de la fenêtre.
-    $('#authDialog')?.close();
-    const opened = await showView('menu');
-    if (opened === false) throw new Error('Connexion réussie, mais ouverture de l’application impossible. Rechargez la page.');
+    // La session est ouverte : afficher immédiatement l'espace principal.
+    await openMadBetMainAfterAuth(result.data.session);
     showNotice('Connexion réussie. Bienvenue sur MadBet.','success');
-    showLoginWelcome();
     // Les données secondaires se chargent ensuite sans bloquer la navigation.
     refreshAccount().then(ok=>{
       if (ok===false) console.warn('Session MadBet non restaurée après la connexion.');
