@@ -196,9 +196,11 @@ function setUserUI() {
   if (profileAvatar) profileAvatar.textContent = name.trim().charAt(0).toUpperCase() || '♙';
   const adminCard = $('#profileAdminCard');
   if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); }
-  document.querySelectorAll('[data-profile-admin], [data-view-link="admin"], [data-nav="admin"]').forEach(el => {
-    el.hidden = !canOpenAdmin();
-    el.setAttribute('aria-hidden', String(!canOpenAdmin()));
+  document.querySelectorAll('[data-profile-admin], [data-view-link="admin"], [data-nav="admin"], [data-admin-only], .admin-menu-item').forEach(el => {
+    const allowed = canOpenAdmin();
+    el.hidden = !allowed;
+    el.setAttribute('aria-hidden', String(!allowed));
+    el.toggleAttribute('inert', !allowed);
   });
 }
 async function startPresence() {
@@ -407,11 +409,14 @@ function openAuth(mode='login') {
   if (!$('#authDialog').open) $('#authDialog').showModal();
 }
 async function logout() {
-  await stopPresence();
-  try { if (sb) await sb.auth.signOut(); } catch {}
+  // Fermer immédiatement l'espace local : la réponse réseau Supabase ne bloque plus l'interface.
+  const oldPresence = presenceChannel;
+  presenceChannel = null;
   token=null; refreshToken=null; currentUser=null; adminAccessVerified=false;
   localStorage.removeItem('klsbet_token'); localStorage.removeItem('klsbet_refresh_token'); localStorage.removeItem('klsbet_user'); localStorage.removeItem('klsbet_last_view');
   showView('auth');
+  // Nettoyage distant en arrière-plan, sans retarder la déconnexion visible.
+  void (async()=>{ try { if (oldPresence && presenceClient) await presenceClient.removeChannel(oldPresence); } catch {} try { if (sb) await sb.auth.signOut({scope:'local'}); } catch {} })();
 }
 
 $('#openLogin').addEventListener('click', () => openAuth('login'));
@@ -673,9 +678,9 @@ document.getElementById('contactDialog')?.addEventListener('click', event => { i
 document.querySelectorAll('[data-discover-panel]').forEach(button => button.addEventListener('click', () => {
   const panel=document.getElementById('discoverDynamicPanel'); if(!panel)return;
   const content={
-    news:['Nouveautés MadBet','Les annonces et nouveautés officielles seront publiées dans cet espace. Revenez consulter cette rubrique pour découvrir les prochaines mises à jour.'],
+    news:['Nouveautés MadBet','Retrouvez ici les informations officielles de la plateforme : nouveaux jeux et interfaces, maintenance planifiée, évolutions du compte et annonces importantes. Les annonces sont publiées uniquement lorsqu’elles sont confirmées par MadBet.'],
     responsible:['Jeu responsable','Fixez un budget et une durée de jeu, ne cherchez jamais à récupérer vos pertes et interrompez votre session si le jeu devient difficile à contrôler. MadBet est réservé aux personnes majeures.'],
-    about:['À propos de MadBet','MadBet est une plateforme de divertissement en ligne. Version 2.5.0. Utilisez les rubriques Jeux et Compte pour accéder aux jeux, aux dépôts, aux retraits et au suivi de vos opérations.']
+    about:['À propos de MadBet','MadBet regroupe vos plateformes de jeux et les services de votre compte dans un même espace. Depuis Jeux, ouvrez une plateforme disponible et consultez ses options propres. Depuis Compte, gérez votre profil, votre portefeuille ainsi que l’historique des dépôts et retraits. Les soldes, statuts et résultats affichés dépendent des données réellement confirmées par les services connectés.']
   }[button.dataset.discoverPanel];
   if(!content)return;
   panel.innerHTML=`<button type="button" class="discover-panel-close" aria-label="Fermer">×</button><h2>${content[0]}</h2><p>${content[1]}</p>`;
