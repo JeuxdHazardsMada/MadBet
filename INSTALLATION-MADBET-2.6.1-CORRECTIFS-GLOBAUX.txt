@@ -1,0 +1,22 @@
+MADBET 2.6.1 — INSTALLATION
+
+1. Faire une sauvegarde Supabase.
+2. Ouvrir Supabase > SQL Editor.
+3. Copier puis exécuter :
+   supabase/migrations/20261219_madbet_repair_public_ads_schema.sql
+4. Déployer le contenu du dossier MadBet-main à la racine du site.
+5. Redémarrer le backend Render avec les variables .env déjà configurées.
+6. Vider le cache du navigateur ou recharger l'application.
+
+Contrôles fonctionnels obligatoires après déploiement :
+- Inscription et confirmation e-mail.
+- Connexion, actualisation de page et restauration de session.
+- Déconnexion depuis Compte.
+- Navigation Accueil / Jeux / Découvrir / AviaD / Compte.
+- Ouverture et fermeture de chaque jeu.
+- Affichage du solde et historique.
+- Création de demandes de dépôt/retrait sans crédit automatique.
+- Accès Admin uniquement avec le compte autorisé.
+
+Ne jamais publier SUPABASE_SERVICE_ROLE_KEY ni aucun secret dans le frontend.
+Les paiements réels restent soumis à la configuration du fournisseur et à la validation Admin.
