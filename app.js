@@ -118,10 +118,9 @@ async function showView(view) {
         const { error } = await sb.rpc('madbet_abandon_active_bets', { p_game: gameKey });
         if (error) throw error;
       } catch (error) {
-        // La navigation reste libre même si le RPC de clôture est momentanément indisponible.
-        // Le serveur conserve la responsabilité de sécuriser et régler la mise active.
-        console.warn('Clôture de mise non confirmée avant navigation :', error?.message || error);
-        showNotice('Navigation autorisée. La clôture de la mise sera vérifiée côté serveur.', 'warning');
+        console.warn('Abandon de mise non confirmé :', error?.message || error);
+        showNotice('Impossible de confirmer la perte de la mise auprès du serveur. Vérifiez la connexion puis réessayez de quitter.', 'error');
+        return false;
       }
     }
   }
@@ -129,18 +128,7 @@ async function showView(view) {
   if (view !== 'splash' && view !== 'auth' && view !== 'category') localStorage.setItem('klsbet_last_view', view);
   document.querySelectorAll('[data-view]').forEach(section => { const active = section.dataset.view === view; section.hidden = !active; section.setAttribute('aria-hidden', String(!active)); });
   if (view === 'menu') loadActiveMadBetAd();
-  if (view === 'profile') {
-    document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => {
-      if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false;
-    });
-    const adminCard = $('#profileAdminCard');
-    if (adminCard) {
-      adminCard.hidden = !canOpenAdmin();
-      adminCard.setAttribute('aria-hidden', String(!canOpenAdmin()));
-    }
-    try { returnToProfileHome(); }
-    catch (error) { console.warn('Initialisation du profil :', error); }
-  }
+  if (view === 'profile') { document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => { if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false; }); const adminCard = $('#profileAdminCard'); if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); } returnToProfileHome(); }
   // Close overlays belonging to the previous game whenever navigation changes.
   if (view !== 'game') { ['aviatorProofModal','aviatorHistoryModal'].forEach(id => { const modal = document.getElementById(id); if (modal) modal.hidden = true; }); document.body.classList.remove('aviator-proof-open','aviator-history-open'); }
   if (view !== 'jetx') { const modal = document.getElementById('jetxHistoryModal'); if (modal) modal.hidden = true; document.body.classList.remove('jetx-modal-open'); }
@@ -155,25 +143,18 @@ async function showView(view) {
   if (view === 'game') startLive();
   if (view === 'jetx') startJetX();
   window.scrollTo({top:0, behavior:'smooth'});
-  return true;
 }
 async function openGuardedGame(view, gameKey) {
   try {
     if (typeof sb !== 'undefined' && sb?.rpc) {
       const { data, error } = await sb.rpc('madbet_game_is_enabled', { p_game: gameKey });
       if (error) throw error;
-      if (data?.active === false) {
-        showNotice(data.message || 'Jeu en cours de mise à jour. Merci de revenir bientôt.', 'info');
-        return false;
-      }
+      if (data?.active === false) { showNotice(data.message || 'Jeu en cours de mise à jour. Merci de revenir bientôt.', 'info'); return; }
     }
+    showView(view);
   } catch (error) {
-    // L'échec du contrôle d'état ne doit pas casser les onglets ni l'accès à la page du jeu.
-    // Les opérations de mise restent soumises aux validations serveur.
-    console.warn('Vérification de disponibilité du jeu indisponible :', error?.message || error);
-    showNotice('Vérification temporairement indisponible. Ouverture de la page du jeu.', 'warning');
+    showNotice(error?.message || 'Impossible de vérifier la disponibilité du jeu.', 'error');
   }
-  return await showView(view);
 }
 
 function numericAccountId(value) {
@@ -418,75 +399,16 @@ $('#openLogin').addEventListener('click', () => openAuth('login'));
 $('#openRegister').addEventListener('click', () => openAuth('register'));
 $('#authClose').addEventListener('click', () => $('#authDialog').close());
 $('#authSwitch').addEventListener('click', () => openAuth(authMode === 'register' ? 'login' : 'register'));
-
-let madbetAuthNavigationLock = false;
-async function openMadBetMainAfterAuth(sessionInput){
-  if(madbetAuthNavigationLock) return true;
-  madbetAuthNavigationLock = true;
-  try {
-    let session = sessionInput || null;
-    if(!session && sb){
-      const {data,error}=await sb.auth.getSession();
-      if(error) throw error;
-      session=data?.session||null;
-    }
-    if(!session?.access_token || !session?.user) throw new Error('Session de connexion introuvable. Reconnectez-vous.');
-    token=session.access_token;
-    refreshToken=session.refresh_token||null;
-    localStorage.setItem('klsbet_token',token);
-    if(refreshToken) localStorage.setItem('klsbet_refresh_token',refreshToken);
-    const user=session.user;
-    currentUser={
-      id:user.id,
-      email:user.email,
-      fullName:user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',
-      role:'user',
-      isSuspended:false
-    };
-    setUserUI();
-
-    // Fermer les deux fenêtres avant de rendre l'espace principal visible.
-    const authDialog=$('#authDialog');
-    const welcomeDialog=$('#loginWelcomeDialog');
-    try { if(authDialog?.open) authDialog.close(); } catch {}
-    try { if(welcomeDialog?.open) welcomeDialog.close(); } catch {}
-
-    // Navigation normale, avec une bascule DOM de secours si un module secondaire échoue.
-    try { await showView('menu'); }
-    catch(error) { console.warn('Navigation MadBet, mode de secours:',error); }
-    const authView=document.querySelector('[data-view="auth"]');
-    const mainView=document.querySelector('[data-view="menu"]');
-    if(mainView){
-      mainView.hidden=false;
-      mainView.setAttribute('aria-hidden','false');
-    }
-    if(authView){
-      authView.hidden=true;
-      authView.setAttribute('aria-hidden','true');
-    }
-    if($('#appHeader')) $('#appHeader').hidden=false;
-    if($('#bottomNav')) $('#bottomNav').hidden=false;
-    document.body.classList.remove('casino-view');
-    window.scrollTo({top:0,behavior:'auto'});
-    return true;
-  } finally {
-    madbetAuthNavigationLock = false;
-  }
-}
-
 function showLoginWelcome(){
   const dialog=$('#loginWelcomeDialog');
-  if(!dialog) return;
-  const button=$('#loginWelcomeContinue');
-  if(button && button.dataset.madbetBound!=='1'){
-    button.addEventListener('click',()=>{ if(dialog.open) dialog.close(); });
-    button.dataset.madbetBound='1';
-  }
-  // Confirmation informative seulement : ne bloque jamais l'accès à l'application.
-  if(!dialog.open){
-    try { dialog.showModal(); }
-    catch(error) { console.warn('Confirmation de connexion indisponible:',error); }
-  }
+  if(!dialog)return Promise.resolve();
+  return new Promise(resolve=>{
+    const finish=()=>{if(dialog.open)dialog.close();resolve();};
+    const button=$('#loginWelcomeContinue');
+    button?.addEventListener('click',finish,{once:true});
+    dialog.addEventListener('cancel',event=>{event.preventDefault();},{once:true});
+    if(!dialog.open)dialog.showModal();
+  });
 }
 
 $('#authForm').addEventListener('submit', async event => {
@@ -533,8 +455,9 @@ $('#authForm').addEventListener('submit', async event => {
         role:'user',isSuspended:false};
       setUserUI();
     }
-    // La session est ouverte : afficher immédiatement l'espace principal.
-    await openMadBetMainAfterAuth(result.data.session);
+    $('#authDialog').close();
+    await showLoginWelcome();
+    await showView('menu');
     showNotice('Connexion réussie. Bienvenue sur MadBet.','success');
     // Les données secondaires se chargent ensuite sans bloquer la navigation.
     refreshAccount().then(ok=>{
@@ -742,22 +665,15 @@ document.querySelectorAll('[data-discover-panel]').forEach(button => button.addE
 }));
 
 // Navigation principale et accès rapides.
-// Navigation principale : délégation d'événement pour garder les quatre onglets accessibles.
-document.addEventListener('click', event => {
-  const button = event.target.closest('[data-bottom]');
-  if (!button) return;
-  event.preventDefault();
+document.querySelectorAll('[data-bottom]').forEach(button => button.addEventListener('click', () => {
   const target = button.dataset.bottom;
-  if (target === 'game') {
-    void openGuardedGame('game', 'aviator');
-    return;
-  }
-  void showView(target);
-  if (target === 'profile') loadDemoWallet();
-});
+  if (target === 'game') { void openGuardedGame('game','aviator'); return; }
+  showView(target);
+  if (target === 'profile') { loadDemoWallet(); }
+}));
 $('#walletShortcut').addEventListener('click', () => { showView('profile'); loadDemoWallet(); setProfileTab('deposit'); });
 
-$('#profileLogout')?.addEventListener('click', logout);
+$('#profileLogout').addEventListener('click', logout);
 $('#adminBack').addEventListener('click', () => showView('menu'));
 
 function adminNode(tag, className, text) {
@@ -2168,7 +2084,7 @@ document.addEventListener('click',async event=>{
 
 
 
-// MadBet v3.0.0 — tours partagés, animation fluide et historique premium.
+// MadBet v2.5.0 — tours partagés, animation fluide et historique premium.
 (()=>{
  const $v=id=>document.getElementById(id);
  const configs={
