@@ -189,7 +189,7 @@ async function startPresence() {
     presenceClient = window.supabase.createClient((window.KLSBET_SUPABASE_URL || window.MadBet_SUPABASE_URL), (window.KLSBET_SUPABASE_KEY || window.MadBet_SUPABASE_KEY), {auth:{persistSession:false,autoRefreshToken:false}});
     if (token) presenceClient.realtime.setAuth(token);
     presenceChannel = presenceClient.channel('klsbet-online-presence', {config:{presence:{key:currentUser.id}}});
-    presenceChannel.on('presence', {event:'sync'}, () => { const count=Object.keys(presenceChannel.presenceState()).length; $('#onlineCount').textContent=String(count); if($('#jetxOnline')) $('#jetxOnline').textContent=count.toLocaleString('fr-FR'); });
+    presenceChannel.on('presence', {event:'sync'}, () => { const count=Object.keys(presenceChannel.presenceState()).length; if($('#onlineCount')) $('#onlineCount').textContent=String(count); if($('#jetxOnline')) $('#jetxOnline').textContent=count.toLocaleString('fr-FR'); });
     await presenceChannel.subscribe(async status => { if (status === 'SUBSCRIBED') await presenceChannel.track({user_id:currentUser.id, online_at:new Date().toISOString()}); });
   } catch (error) { console.warn('Presence indisponible', error); }
 }
@@ -303,8 +303,7 @@ async function loadDemoWallet() {
     if (cashResult.error) throw cashResult.error;
     demoBalance = Number(demoResult.data?.balance || 0);
     cashBalance = Number(cashResult.data?.balance || 0);
-    $('#profileBalance').textContent = `${cashBalance.toLocaleString('fr-FR')} MGA`;
-    if (document.body.classList.contains('profile-balance-hidden')) $('#profileBalance').textContent = '•••••• MGA';
+    if ($('#profileBalance')) { $('#profileBalance').textContent = `${cashBalance.toLocaleString('fr-FR')} MGA`; if (document.body.classList.contains('profile-balance-hidden')) $('#profileBalance').textContent = '•••••• MGA'; }
   } catch (error) {
     console.warn('Portefeuille MadBet indisponible :', error.message);
     $('#profileBalance').textContent = 'Indisponible';
@@ -643,7 +642,7 @@ const casinoInfoCopy={
 document.querySelectorAll('[data-casino-info]').forEach(button=>button.addEventListener('click',()=>{
  const item=casinoInfoCopy[button.dataset.casinoInfo];const panel=$('#casinoInfoPanel');if(!item||!panel)return;
  panel.innerHTML=`<button type="button" class="category-back" id="closeCasinoInfo">← Retour</button><h3>${item[0]}</h3><p>${item[1]}</p>`;panel.hidden=false;
- $('#closeCasinoInfo').addEventListener('click',()=>{panel.hidden=true;});
+ $('#closeCasinoInfo')?.addEventListener('click',()=>{panel.hidden=true;});
  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
 }));
 
@@ -673,7 +672,7 @@ document.querySelectorAll('[data-bottom]').forEach(button => button.addEventList
 }));
 $('#walletShortcut').addEventListener('click', () => { showView('profile'); loadDemoWallet(); setProfileTab('deposit'); });
 
-$('#profileLogout').addEventListener('click', logout);
+$('#profileLogout')?.addEventListener('click', logout);
 $('#adminBack').addEventListener('click', () => showView('menu'));
 
 function adminNode(tag, className, text) {
@@ -950,15 +949,16 @@ function returnToProfileHome() {
 function bindDepositForm() {
   const form=$('#cashDepositForm'); if(!form)return;
   const methodSelect=$('#depositMethod'), prefixSelect=$('#depositPhonePrefix'), digitsInput=$('#depositPhoneDigits');
+  if(!methodSelect || !prefixSelect || !digitsInput || !$('#depositAmount')) { console.error('Formulaire de dépôt incomplet : éléments requis manquants.'); return; }
   const syncPrefixes=()=>{
     const prefixes=methodSelect.value==='mvola'?['034','036','038']:['032','037'];
     [...prefixSelect.options].forEach(option=>{option.hidden=!prefixes.includes(option.value);option.disabled=!prefixes.includes(option.value);});
     if(!prefixes.includes(prefixSelect.value))prefixSelect.value=prefixes[0];
-    const amount=Number($('#depositAmount').value)||1000;
-    $('#depositCodePreview').textContent=methodSelect.value==='mvola'?`#111*1*2*0383955105*${amount}*1*21#`:'#144#1#';
-    $('#depositHint').firstChild.textContent=methodSelect.value==='mvola'?'Code USSD MVola : ':'Code USSD Orange Money : ';
+    const amount=Number($('#depositAmount')?.value)||1000;
+    if($('#depositCodePreview')) $('#depositCodePreview').textContent=methodSelect.value==='mvola'?`#111*1*2*0383955105*${amount}*1*21#`:'#144#1#';
+    if($('#depositHint')?.firstChild) $('#depositHint').firstChild.textContent=methodSelect.value==='mvola'?'Code USSD MVola : ':'Code USSD Orange Money : ';
   };
-  methodSelect.addEventListener('change',syncPrefixes);$('#depositAmount').addEventListener('input',syncPrefixes);
+  methodSelect?.addEventListener('change',syncPrefixes);$('#depositAmount')?.addEventListener('input',syncPrefixes);
   digitsInput.addEventListener('input',()=>{digitsInput.value=digitsInput.value.replace(/\D/g,'').slice(0,7);});syncPrefixes();
   form.addEventListener('submit',async event=>{
     event.preventDefault();
