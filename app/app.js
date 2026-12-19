@@ -138,7 +138,7 @@ async function showView(view) {
   const footer = document.querySelector('.app-footer');
   if (footer) footer.hidden = false;
   if ($('#bottomNav')) $('#bottomNav').hidden = view === 'auth';
-  document.querySelectorAll('[data-bottom]').forEach(button => button.classList.toggle('active', button.dataset.bottom === view || (view === 'category' && button.dataset.bottom === 'games') || ((view === 'game' && button.textContent.includes('AviaD MG')) || (view === 'jetx' && button.textContent.includes('Casino')))));
+  document.querySelectorAll('[data-bottom]').forEach(button => button.classList.toggle('active', button.dataset.bottom === view || (view === 'category' && button.dataset.bottom === 'games') || ((view === 'game' && button.textContent.includes('AviaD MG')) || (view === 'jetx' && button.textContent.includes('JetAv MG')))));
   if (view === 'game') startLive();
   if (view === 'jetx') startJetX();
   window.scrollTo({top:0, behavior:'smooth'});
@@ -324,11 +324,11 @@ function renderMesParisPage() {
     if(row.game==='Foot Virtuel')detail=`${row.home_team||'Équipe'} – ${row.away_team||'Équipe'}${Number.isFinite(Number(row.home_score))&&Number.isFinite(Number(row.away_score))?` · ${row.home_score}-${row.away_score}`:''} · ${row.selection||row.market||'Pari'} · Mise ${money(row.stake)}`;
     return `<article class="profile-bet-row"><div class="profile-bet-title"><strong>${row.game==='Aviator GM'?'✈':row.game==='JetX'?'🚀':'⚽'} ${escapeHtml(row.game==='Aviator GM'?'AviaD MG':row.game==='JetX'?'JetAv MG':row.game)}</strong><small>${escapeHtml(detail)} · ${escapeHtml(date)}</small></div><span class="profile-bet-status ${escapeHtml(status)}">${state}</span><b>${amount}</b></article>`;
   }).join('');
-  panel.innerHTML=`<button type="button" class="profile-panel-back" data-profile-back>‹ Profil</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Historiques</h2><p>Historique réel de vos jeux, parties terminées et en cours</p></div></div><section class="profile-game-history"><h3>Activités de jeu</h3>${rowsHtml||'<div class="empty-state">Aucun historique de jeu enregistré pour le moment.</div>'}${mesParisRows.length>MES_PARIS_PAGE_SIZE?`<nav class="profile-history-pagination" aria-label="Pagination des historiques"><button type="button" data-mes-paris-page="-1" ${mesParisPage===1?'disabled':''}>‹ Précédent</button><span>Page ${mesParisPage} / ${totalPages} · ${mesParisRows.length} paris</span><button type="button" data-mes-paris-page="1" ${mesParisPage===totalPages?'disabled':''}>Suivant ›</button></nav>`:''}</section>`;
+  panel.innerHTML=`<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Historiques</h2><p>Historique réel de vos jeux, parties terminées et en cours</p></div></div><section class="profile-game-history"><h3>Activités de jeu</h3>${rowsHtml||'<div class="empty-state">Aucun historique de jeu enregistré pour le moment.</div>'}${mesParisRows.length>MES_PARIS_PAGE_SIZE?`<nav class="profile-history-pagination" aria-label="Pagination des historiques"><button type="button" data-mes-paris-page="-1" ${mesParisPage===1?'disabled':''}>‹ Précédent</button><span>Page ${mesParisPage} / ${totalPages} · ${mesParisRows.length} paris</span><button type="button" data-mes-paris-page="1" ${mesParisPage===totalPages?'disabled':''}>Suivant ›</button></nav>`:''}</section>`;
   panel.querySelector('[data-profile-back]')?.addEventListener('click', returnToProfileHome);
 }
 async function loadDemoBets() {
-  const panel=$('#profilePanel'); panel.innerHTML='<button type="button" class="profile-panel-back" data-profile-back>‹ Profil</button><h2>Historiques</h2><p class="muted">Chargement de votre historique…</p>'; panel.querySelector('[data-profile-back]')?.addEventListener('click',returnToProfileHome);
+  const panel=$('#profilePanel'); panel.innerHTML='<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><h2>Historiques</h2><p class="muted">Chargement de votre historique…</p>'; panel.querySelector('[data-profile-back]')?.addEventListener('click',returnToProfileHome);
   try {
     const db=await getAccountDb(); if(!db)throw new Error('Connexion requise.');
     const calls=await Promise.all([
@@ -357,7 +357,7 @@ async function loadDemoBets() {
       const key=`${row.game}:${identity}`;if(seen.has(key))return false;seen.add(key);return true;
     }).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
     mesParisPage=1;renderMesParisPage();
-  }catch(error){panel.innerHTML=`<button type="button" class="profile-panel-back" data-profile-back>‹ Profil</button><h2>Historiques</h2><div class="empty-state">Historique indisponible : ${escapeHtml(error.message)}</div>`;panel.querySelector('[data-profile-back]')?.addEventListener('click',returnToProfileHome);}
+  }catch(error){panel.innerHTML=`<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><h2>Historiques</h2><div class="empty-state">Historique indisponible : ${escapeHtml(error.message)}</div>`;panel.querySelector('[data-profile-back]')?.addEventListener('click',returnToProfileHome);}
 }
 document.addEventListener('click',event=>{const button=event.target.closest('[data-mes-paris-page]');if(button&&!button.disabled){mesParisPage+=Number(button.dataset.mesParisPage||0);renderMesParisPage();}});
 
@@ -452,17 +452,17 @@ const crashCatalogue = [
   {name:'SkyMe MG',key:'skyme',provider:'MadBet',art:'skydot',mark:'☁'},
   {name:'OriZ MG',key:'oriz',provider:'MadBet',art:'orizon',mark:'◎'},
   {name:'ProteX',key:'protex',provider:'MadBet',art:'propel',mark:'🚀'},
-  {name:'Infinity Crash',provider:'Casino game',art:'infinity',mark:'∞'},
-  {name:'AviaShow',provider:'Casino game',art:'aviashow',mark:'✈'},
-  {name:'Nebula Crash',provider:'Casino game',art:'nebula',mark:'✦'},
+  {name:'Infinity Crash',provider:'Jeu de casino',art:'infinity',mark:'∞'},
+  {name:'AviaShow',provider:'Jeu de casino',art:'aviashow',mark:'✈'},
+  {name:'Nebula Crash',provider:'Jeu de casino',art:'nebula',mark:'✦'},
   {name:'BalloonX',provider:'SmartSoft',art:'balloon',mark:'●'},
-  {name:'Air Boss',provider:'Casino game',art:'airboss',mark:'✈'},
+  {name:'Air Boss',provider:'Jeu de casino',art:'airboss',mark:'✈'},
   {name:'Rocketon',provider:'Galaxsys',art:'rocketon',mark:'🚀'},
-  {name:"Don't Crash",provider:'Casino game',art:'dontcrash',mark:'🎮'},
+  {name:"Don't Crash",provider:'Jeu de casino',art:'dontcrash',mark:'🎮'},
   {name:'HelicopterX',provider:'SmartSoft',art:'helicopter',mark:'🚁'},
   {name:'Spaceman',provider:'Pragmatic Play',art:'spaceman',mark:'♙'},
   {name:'CricketX',provider:'SmartSoft',art:'cricket',mark:'🏏'},
-  {name:'Limbo Rider',provider:'Casino game',art:'limbo',mark:'🏎'}
+  {name:'Limbo Rider',provider:'Jeu de casino',art:'limbo',mark:'🏎'}
 ];
 const crashGrid = $('#crashGameGrid');
 const crashMoreToggle = $('#crashMoreToggle');
@@ -616,6 +616,23 @@ document.querySelectorAll('[data-casino-info]').forEach(button=>button.addEventL
  panel.innerHTML=`<button type="button" class="category-back" id="closeCasinoInfo">← Retour</button><h3>${item[0]}</h3><p>${item[1]}</p>`;panel.hidden=false;
  $('#closeCasinoInfo').addEventListener('click',()=>{panel.hidden=true;});
  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}));
+
+// Rubrique Découvrir : chaque action ouvre un contenu ou une destination réelle.
+document.querySelectorAll('[data-open-contact]').forEach(button => button.addEventListener('click', () => document.getElementById('contactDialog')?.showModal()));
+document.getElementById('contactClose')?.addEventListener('click', () => document.getElementById('contactDialog')?.close());
+document.getElementById('contactDialog')?.addEventListener('click', event => { if (event.target.id === 'contactDialog') event.currentTarget.close(); });
+document.querySelectorAll('[data-discover-panel]').forEach(button => button.addEventListener('click', () => {
+  const panel=document.getElementById('discoverDynamicPanel'); if(!panel)return;
+  const content={
+    news:['Nouveautés MadBet','Les annonces et nouveautés officielles seront publiées dans cet espace. Revenez consulter cette rubrique pour découvrir les prochaines mises à jour.'],
+    responsible:['Jeu responsable','Fixez un budget et une durée de jeu, ne cherchez jamais à récupérer vos pertes et interrompez votre session si le jeu devient difficile à contrôler. MadBet est réservé aux personnes majeures.'],
+    about:['À propos de MadBet','MadBet est une plateforme de divertissement en ligne. Version 2.5.0. Utilisez les rubriques Jeux et Compte pour accéder aux jeux, aux dépôts, aux retraits et au suivi de vos opérations.']
+  }[button.dataset.discoverPanel];
+  if(!content)return;
+  panel.innerHTML=`<button type="button" class="discover-panel-close" aria-label="Fermer">×</button><h2>${content[0]}</h2><p>${content[1]}</p>`;
+  panel.hidden=false; panel.querySelector('button').addEventListener('click',()=>{panel.hidden=true;});
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
 }));
 
 // Navigation principale et accès rapides.
@@ -800,15 +817,15 @@ function setProfileTab(tab) {
   document.querySelectorAll('[data-profile-tab]').forEach(button => button.classList.toggle('active', button.dataset.profileTab === tab));
   const panel = $('#profilePanel');
   const templates = {
-    bets: '<button type="button" class="profile-panel-back" data-profile-back>‹ Profil</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Historiques</h2><p>Historique réel de vos activités de jeu</p></div></div><div class="empty-state">Aucun historique enregistré.</div>',
-    transactions: '<button type="button" class="profile-panel-back" data-profile-back>‹ Profil</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">⇄</span><div><h2>Mes transactions</h2><p>Historique de votre portefeuille MadBet</p></div></div><div id="cashTransactionHistory" class="cash-transaction-list"><p class="muted">Chargement…</p></div>',
-    account: `<button type="button" class="profile-panel-back" data-profile-back>‹ Profil</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♙</span><div><h2>Informations du compte</h2><p>Vos informations personnelles</p></div></div><div class="profile-detail"><span>Nom complet</span><strong>${escapeHtml(currentUser?.fullName || 'Joueur')}</strong></div><div class="profile-detail"><span>Adresse e-mail</span><strong>${escapeHtml(currentUser?.email || '—')}</strong></div><div class="profile-detail"><span>Identifiant du compte</span><strong id="profileNumericId">${numericAccountId(currentUser?.id)}</strong></div><div class="profile-detail"><span>Solde disponible</span><strong>${cashFormat(cashBalance)}</strong></div><div class="profile-detail"><span>Statut</span><strong class="status-active">Compte connecté</strong></div>`,
-    deposit: `<button type="button" class="profile-panel-back" data-profile-back>‹ Profil</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">＋</span><div><h2>Dépôt</h2><p>De 1 000 à 100 000 Ar · sans limite quotidienne</p></div></div>
+    bets: '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Historiques</h2><p>Historique réel de vos activités de jeu</p></div></div><div class="empty-state">Aucun historique enregistré.</div>',
+    transactions: '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">⇄</span><div><h2>Historique des dépôts et retraits</h2><p>Historique de votre portefeuille MadBet</p></div></div><div id="cashTransactionHistory" class="cash-transaction-list"><p class="muted">Chargement…</p></div>',
+    account: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♙</span><div><h2>Informations du compte</h2><p>Vos informations personnelles</p></div></div><div class="profile-detail"><span>Nom complet</span><strong>${escapeHtml(currentUser?.fullName || 'Joueur')}</strong></div><div class="profile-detail"><span>Adresse e-mail</span><strong>${escapeHtml(currentUser?.email || '—')}</strong></div><div class="profile-detail"><span>Identifiant du compte</span><strong id="profileNumericId">${numericAccountId(currentUser?.id)}</strong></div><div class="profile-detail"><span>Solde disponible</span><strong>${cashFormat(cashBalance)}</strong></div><div class="profile-detail"><span>Statut</span><strong class="status-active">Compte connecté</strong></div>`,
+    deposit: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">＋</span><div><h2>Dépôt</h2><p>De 1 000 à 100 000 Ar · sans limite quotidienne</p></div></div>
       <form id="cashDepositForm" class="cash-form"><label>Moyen de dépôt<select id="depositMethod"><option value="mvola">MVola</option><option value="orange">Orange Money</option></select></label><label>Numéro ayant effectué le dépôt</label><div class="cash-phone-field"><select id="depositPhonePrefix" aria-label="Préfixe du numéro"><option value="034">034</option><option value="036">036</option><option value="038">038</option><option value="032" hidden>032</option><option value="037" hidden>037</option></select><input id="depositPhoneDigits" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="7" pattern="[0-9]{7}" placeholder="7 chiffres" aria-label="Les sept chiffres restants" required></div><small class="cash-field-help">Choisissez le préfixe correspondant à MVola ou Orange Money, puis saisissez les 7 chiffres restants.</small><label>Montant (Ar)<input id="depositAmount" type="number" min="1000" max="100000" step="1" inputmode="numeric" placeholder="Ex. 10 000" required></label><p class="cash-hint" id="depositHint">Code USSD : <b id="depositCodePreview">#111*1*2*0383955105*1000*1*21#</b></p><button class="primary-btn full" type="submit">Continuer vers le paiement</button></form><div id="depositInstructions"></div><p class="cash-warning">Après le paiement, revenez ici et appuyez sur « Valider le dépôt » pour préparer le SMS de confirmation. Votre dépôt sera crédité uniquement après vérification par l'administrateur. Ne communiquez jamais votre code secret ou OTP.</p>`, 
-    withdraw: `<button type="button" class="profile-panel-back" data-profile-back>‹ Profil</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">↗</span><div><h2>Retrait</h2><p>De 10 000 à 500 000 Ar · maximum 2 demandes sur 24 h</p></div></div><div class="cash-balance-line">Solde disponible <strong>${cashFormat(cashBalance)}</strong></div>
+    withdraw: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">↗</span><div><h2>Retrait</h2><p>De 10 000 à 500 000 Ar · maximum 2 demandes sur 24 h</p></div></div><div class="cash-balance-line">Solde disponible <strong>${cashFormat(cashBalance)}</strong></div>
       <form id="cashWithdrawForm" class="cash-form"><label>Moyen de retrait<select id="withdrawMethod"><option value="mvola">MVola</option><option value="orange">Orange Money</option></select></label><label>Nom du titulaire du compte mobile<input id="withdrawName" type="text" maxlength="90" autocomplete="name" placeholder="Nom et prénom" required></label><label>Numéro MVola / Orange Money<input id="withdrawPhone" type="tel" maxlength="20" inputmode="tel" placeholder="Ex. 0381234567" required></label><label>Montant à retirer (Ar)<input id="withdrawAmount" type="number" min="10000" max="500000" step="1" inputmode="numeric" placeholder="Ex. 10 000" required></label><button class="primary-btn full" type="submit">Créer la demande et préparer le SMS</button></form><div id="withdrawInstructions"></div><p class="cash-warning">Le montant est réservé dès la création de la demande. Il sera définitivement débité après validation et paiement par l'administrateur. En cas de refus, le montant réservé est recrédité automatiquement.</p>`,
-    promotions: '<button type="button" class="profile-panel-back" data-profile-back>‹ Profil</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">🎁</span><div><h2>Cadeaux et promotions</h2><p>Offres et actualités MadBet</p></div></div><div class="payment-pending">Aucun cadeau ou bonus actif pour le moment.</div>',
-    preferences: `<button type="button" class="profile-panel-back" data-profile-back>‹ Profil</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">⚙</span><div><h2>Préférences du compte</h2><p>Personnalisez l’affichage de votre espace personnel.</p></div></div><div class="profile-preference-row"><div><strong>Masquer mon solde</strong><small>Cache le montant de votre portefeuille sur cet appareil.</small></div><label class="profile-switch"><input id="profilePrivacyToggle" type="checkbox"><span></span></label></div><div class="profile-preference-note">Ce réglage est enregistré sur cet appareil uniquement. Il ne modifie pas votre solde ni vos opérations.</div>`
+    promotions: '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">🎁</span><div><h2>Cadeaux et promotions</h2><p>Offres et actualités MadBet</p></div></div><div class="payment-pending">Aucun cadeau ou bonus actif pour le moment.</div>',
+    preferences: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">⚙</span><div><h2>Préférences du compte</h2><p>Personnalisez l’affichage de votre espace personnel.</p></div></div><div class="profile-preference-row"><div><strong>Masquer mon solde</strong><small>Cache le montant de votre portefeuille sur cet appareil.</small></div><label class="profile-switch"><input id="profilePrivacyToggle" type="checkbox"><span></span></label></div><div class="profile-preference-note">Ce réglage est enregistré sur cet appareil uniquement. Il ne modifie pas votre solde ni vos opérations.</div>`
   };
   panel.innerHTML = templates[tab] || templates.bets;
   panel.querySelector('[data-profile-back]')?.addEventListener('click',()=>{panel.hidden=true;document.querySelectorAll('.profile-card').forEach(card=>{if(card!==panel)card.hidden=false;});});
@@ -868,7 +885,7 @@ function bindDepositForm() {
       $('#copyOrangeNumber')?.addEventListener('click',()=>copyCashText('0379594257'));
       $('#openDepositCode')?.addEventListener('click',()=>{window.location.href=`tel:${encodeURIComponent(ussd)}`;});
       $('#validateDeposit')?.addEventListener('click',()=>{
-        target.insertAdjacentHTML('beforeend',`<div class="payment-pending deposit-processing"><h3>✓ Paiement effectué · demande en attente</h3><p>Votre demande <b>${escapeHtml(ref)}</b> est enregistrée. Elle reste en attente de vérification et de validation par l'administrateur.</p><p>Vous pouvez envoyer le SMS de confirmation ci-dessous, puis terminer en revenant à votre Profil.</p><button type="button" class="outline-btn full" id="copyDepositSms">Copier le SMS</button><button type="button" class="outline-btn full" id="sendDepositSms">Envoyer le SMS de confirmation</button><button type="button" class="primary-btn full" id="finishDepositRequest">Traiter mon Dépôt</button></div>`);
+        target.insertAdjacentHTML('beforeend',`<div class="payment-pending deposit-processing"><h3>✓ Paiement effectué · demande en attente</h3><p>Votre demande <b>${escapeHtml(ref)}</b> est enregistrée. Elle reste en attente de vérification et de validation par l'administrateur.</p><p>Vous pouvez envoyer le SMS de confirmation ci-dessous, puis terminer en revenant à votre Compte.</p><button type="button" class="outline-btn full" id="copyDepositSms">Copier le SMS</button><button type="button" class="outline-btn full" id="sendDepositSms">Envoyer le SMS de confirmation</button><button type="button" class="primary-btn full" id="finishDepositRequest">Traiter mon Dépôt</button></div>`);
         $('#copyDepositSms')?.addEventListener('click',()=>copyCashText(smsBody));
         $('#sendDepositSms')?.addEventListener('click',()=>{window.location.href=`sms:${smsRecipient}?body=${encodeURIComponent(smsBody)}`;});
         $('#finishDepositRequest')?.addEventListener('click',async()=>{
@@ -900,7 +917,7 @@ async function bindWithdrawForm() {
       const created=new Date(data.created_at), date=created.toLocaleDateString('fr-FR'), time=created.toLocaleTimeString('fr-FR',{hour12:false});
       const recipient=method==='mvola'?'+261383955105':'+261379594257';
       const body=`MadBet – FANGATAHANA RETRAIT\n\nMiarahaba tompoko,\n\nIzaho dia mangataka retrait amin'ny kaontiko MadBet.\n\nIreto avy ny mombamomba ny fangatahako:\n\n- Anaran'ny tompon'ny kaonty ${cashMethodLabel(method)} : ${name}\n- Numéro ${method==='mvola'?'Yas / MVola':'Orange Money'} : ${phone}\n- Vola angatahina alaina : ${amount.toLocaleString('fr-FR')} Ar\n- Référence : ${data.reference}\n- Daty nanaovana fangatahana : ${date}\n- Ora nanaovana fangatahana : ${time}\n\nEfa voarakitra ao amin'ny rafitra MadBet ny fangatahako ary miandry validation.\n\nMankasitraka tompoko.\n\nMpangataka retrait – MadBet`;
-      target.innerHTML=`<div class="cash-instructions"><h3>Demande de retrait enregistrée · En attente</h3><p>Référence : <b>${escapeHtml(data.reference)}</b></p><p>Montant réservé : <b>${cashFormat(amount)}</b></p><p>La demande est enregistrée et attend la validation de l'administrateur. Vous pouvez envoyer le SMS préparé, puis terminer avec le bouton « Traiter mon retrait » pour revenir à votre Profil.</p><textarea id="withdrawSmsBody" readonly rows="12">${escapeHtml(body)}</textarea><button type="button" class="outline-btn full" id="copyWithdrawSms">Copier le message</button><button type="button" class="outline-btn full" id="sendWithdrawSms">Ouvrir les SMS</button><button type="button" class="primary-btn full" id="finishWithdrawRequest">Traiter mon retrait</button></div>`;
+      target.innerHTML=`<div class="cash-instructions"><h3>Demande de retrait enregistrée · En attente</h3><p>Référence : <b>${escapeHtml(data.reference)}</b></p><p>Montant réservé : <b>${cashFormat(amount)}</b></p><p>La demande est enregistrée et attend la validation de l'administrateur. Vous pouvez envoyer le SMS préparé, puis terminer avec le bouton « Traiter mon retrait » pour revenir à votre Compte.</p><textarea id="withdrawSmsBody" readonly rows="12">${escapeHtml(body)}</textarea><button type="button" class="outline-btn full" id="copyWithdrawSms">Copier le message</button><button type="button" class="outline-btn full" id="sendWithdrawSms">Ouvrir les SMS</button><button type="button" class="primary-btn full" id="finishWithdrawRequest">Traiter mon retrait</button></div>`;
       $('#copyWithdrawSms')?.addEventListener('click',()=>copyCashText(body));
       $('#sendWithdrawSms')?.addEventListener('click',()=>{window.location.href=`sms:${recipient}?body=${encodeURIComponent(body)}`;});
       $('#finishWithdrawRequest')?.addEventListener('click',async()=>{
