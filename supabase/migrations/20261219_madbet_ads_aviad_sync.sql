@@ -7,12 +7,12 @@ create table if not exists public.madbet_public_ads (
   title text not null default 'Publicité MadBet',
   storage_path text not null unique,
   public_url text not null,
-  is_active boolean not null default false,
+  active boolean not null default false,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default clock_timestamp()
 );
 create unique index if not exists madbet_public_ads_one_active
-  on public.madbet_public_ads ((is_active)) where is_active;
+  on public.madbet_public_ads ((active)) where active;
 alter table public.madbet_public_ads enable row level security;
 create or replace function public.madbet_is_admin()
 returns boolean language sql stable security definer set search_path = '' as $fn$
@@ -26,7 +26,7 @@ grant select, insert, update, delete on public.madbet_public_ads to authenticate
 drop policy if exists madbet_ads_read_active_or_admin on public.madbet_public_ads;
 create policy madbet_ads_read_active_or_admin on public.madbet_public_ads
 for select to anon, authenticated
-using (is_active or (auth.uid() is not null and public.madbet_is_admin()));
+using (active or (auth.uid() is not null and public.madbet_is_admin()));
 drop policy if exists madbet_ads_admin_insert on public.madbet_public_ads;
 create policy madbet_ads_admin_insert on public.madbet_public_ads
 for insert to authenticated
