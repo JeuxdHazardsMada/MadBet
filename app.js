@@ -106,10 +106,18 @@ function showView(view) {
     view = 'profile';
   }
   const previousView = document.querySelector('[data-view]:not([hidden])')?.dataset.view || null;
-  const activeGameViews = new Set(['game','jetx','v29-game','keno','minos','virtual-football']);
+  const activeGameViews = new Set(['game','jetx','v29-game','minos']);
   if (previousView && previousView !== view && activeGameViews.has(previousView) && typeof sb !== 'undefined' && sb?.rpc) {
-    // Server marks every still-active ticket as lost; no client-side wallet adjustment is made.
-    void sb.rpc('madbet_abandon_active_bets').catch(() => {});
+    // Abandon only the active ticket(s) belonging to the game being left.
+    const gameKey = previousView === 'game' ? 'aviator'
+      : previousView === 'jetx' ? 'jetx'
+      : previousView === 'minos' ? 'minos'
+      : document.querySelector('[data-view="v29-game"]')?.dataset.game;
+    if (gameKey && ['aviator','jetx','skyme','oriz','protex','splix','minos'].includes(gameKey)) {
+      void sb.rpc('madbet_abandon_active_bets', { p_game: gameKey }).catch(error => {
+        console.warn('Abandon de mise non confirmé :', error?.message || error);
+      });
+    }
   }
   if (previousView && previousView !== view && typeof KLSBET_AUDIO !== 'undefined') KLSBET_AUDIO.stop();
   if (view !== 'splash' && view !== 'auth' && view !== 'category') localStorage.setItem('klsbet_last_view', view);
