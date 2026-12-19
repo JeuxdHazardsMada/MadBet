@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#111111"><meta name="klsbet-version" content="2.5.0"><meta name="application-name" content="MadBet"><meta name="description" content="MadBet">
   <title>MadBet</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=2.5.0">
+  <link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=2.6.0">
 
 <style id="klsbet-premium-pages-v238">
 /* MadBet v2.3.8 — premium sombre pages */
@@ -58,10 +58,6 @@
         <article><span>🛡️</span><h3>Jeu responsable</h3><p>Jouez avec modération et gardez le contrôle de votre activité.</p><button type="button" data-discover-panel="responsible">En savoir plus →</button></article>
         <article><span>👤</span><h3>Mon compte</h3><p>Accédez à vos dépôts, retraits et à leur historique.</p><button type="button" data-bottom="profile">Ouvrir mon compte →</button></article>
         <article><span>ℹ️</span><h3>À propos de MadBet</h3><p>Découvrez les informations générales de la plateforme.</p><button type="button" data-discover-panel="about">Consulter →</button></article>
-        <article><span>🔐</span><h3>Sécurité du compte</h3><p>Conseils pour protéger votre compte et vos informations.</p><button type="button" data-discover-panel="security">Ouvrir →</button></article>
-        <article><span>📋</span><h3>Conditions d’utilisation</h3><p>Consultez les règles et le fonctionnement des services.</p><button type="button" data-discover-panel="terms">Consulter →</button></article>
-        <article><span>🆘</span><h3>Centre d’aide</h3><p>Retrouvez les réponses aux questions courantes.</p><button type="button" data-discover-panel="help">Ouvrir →</button></article>
-        <article><span>🔔</span><h3>Notifications</h3><p>Informations sur les mises à jour et les annonces.</p><button type="button" data-discover-panel="updates">Voir →</button></article>
       </div><section class="discover-dynamic-panel" id="discoverDynamicPanel" hidden aria-live="polite"></section>
     </section>
     <section data-view="keno" hidden class="section keno-page">
@@ -217,7 +213,7 @@
       <section class="profile-card profile-money-card"><div class="profile-section-heading"><div><span class="profile-kicker">OPÉRATIONS</span><h2>Dépôts et retraits</h2></div><span class="profile-section-icon">⇄</span></div><div class="profile-money-actions"><button type="button" class="profile-money-btn" data-profile-tab="deposit"><span>＋</span><span><strong>Déposer</strong><small>Recharger le solde</small></span></button><button type="button" class="profile-money-btn" data-profile-tab="withdraw"><span>↗</span><span><strong>Retirer</strong><small>Recevoir vos fonds</small></span></button></div><div class="profile-shortcuts"><button type="button" class="profile-row" data-profile-tab="transactions"><span class="profile-row-icon">⇄</span><span>Historique des dépôts et retraits<small>Suivi de vos opérations</small></span><b>›</b></button></div></section>
       <section class="profile-card profile-admin-card" id="profileAdminCard" hidden><div class="profile-admin-title"><span>♛</span><div><strong>Compte administrateur</strong><small>Accès réservé à l’administration</small></div><b class="admin-live-badge">ADMIN</b></div><button type="button" class="profile-row" data-profile-admin="dashboard"><span class="profile-row-icon">▦</span><span>Ouvrir le compte administrateur</span><b>›</b></button></section>
       <div class="profile-card profile-panel" id="profilePanel"><h2>Historique des dépôts et retraits</h2><div class="empty-state">Vos opérations apparaîtront ici.</div></div>
-      <section class="profile-support"><div class="profile-support-heading"><span class="profile-kicker">INFORMATIONS</span><strong>À propos de MadBet</strong></div><p>MadBet · Plateforme de divertissement en ligne.</p><div class="profile-responsible">Jeu responsable · Réservé aux personnes majeures</div><button type="button" class="profile-logout-btn" id="profileLogout"><span aria-hidden="true">↪</span> Se déconnecter</button><div class="profile-copyright profile-brand-footer"><img src="assets/klsbet-logo.svg" alt="MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.5.0</strong></div></section>
+      <section class="profile-support"><div class="profile-support-heading"><span class="profile-kicker">INFORMATIONS</span><strong>À propos de MadBet</strong></div><p>MadBet · Plateforme de divertissement en ligne.</p><div class="profile-responsible">Jeu responsable · Réservé aux personnes majeures</div><div class="profile-copyright profile-brand-footer"><img src="assets/klsbet-logo.svg" alt="MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.5.0</strong></div></section>
     </section>
     <section data-view="admin" hidden class="section admin-page">
       <div class="admin-heading"><div><p class="eyebrow">CENTRE DE CONTRÔLE SÉCURISÉ</p><h1>Administration</h1><p class="muted">Gestion des comptes, suivi de la plateforme et journal des actions.</p></div><button class="admin-refresh" id="adminRefresh" type="button" aria-label="Actualiser">↻ Actualiser</button></div>
@@ -227,16 +223,8 @@
         <form class="admin-search" id="adminSearchForm"><input id="adminSearch" type="search" placeholder="Rechercher par nom ou e-mail" autocomplete="off"><button type="submit">Rechercher</button></form>
         <div id="adminUsers" class="admin-users"><p class="empty">Chargement des comptes…</p></div>
       </section>
-      <section class="admin-module madbet-ad-admin-module" id="madbetAdAdminModule" hidden>
-        <div class="admin-module-head"><div><p class="eyebrow">MADBET MEDIA</p><h2>Gestion des publicités vidéo</h2></div><span class="admin-count">ADMIN</span></div>
-        <p class="madbet-ad-admin-copy">Importez une vidéo MP4, WebM ou OGG. La publication remplace automatiquement la publicité actuellement diffusée.</p>
-        <label class="madbet-ad-admin-field">Titre de la publicité<input id="madbetAdTitle" type="text" maxlength="120" placeholder="Ex. Offre spéciale MadBet"></label>
-        <label class="madbet-ad-admin-field">Fichier vidéo<input id="madbetAdFile" type="file" accept="video/mp4,video/webm,video/ogg"></label>
-        <button type="button" class="admin-refresh madbet-ad-publish" id="madbetAdPublish">Importer et publier</button>
-        <p id="madbetAdAdminFeedback" class="madbet-ad-admin-feedback" role="status">Aucune action en cours.</p>
-        <div id="madbetAdAdminList" class="madbet-ad-admin-list"><p class="empty">Chargement des vidéos…</p></div>
-      </section>
       <section class="admin-module" id="adminCashModule"><div class="admin-module-head"><div><p class="eyebrow">CAISSE</p><h2>Dépôts et retraits en attente</h2></div><button class="admin-refresh" type="button" id="adminCashRefresh">Actualiser</button></div><div id="adminCashRequests" class="admin-cash-requests"><p class="empty">Chargement des demandes…</p></div></section>
+      <section class="admin-module admin-ads-module" id="adminAdsModule"><div class="admin-module-head"><div><p class="eyebrow">MADBET TV</p><h2>Vidéos publicitaires</h2></div></div><form id="adminAdUploadForm" class="admin-ad-upload"><label>Titre de la publicité<input id="adminAdTitle" type="text" maxlength="100" placeholder="Campagne MadBet"></label><label>Fichier vidéo<input id="adminAdFile" type="file" accept="video/*" required></label><small>150 Mo maximum · La nouvelle publication remplace la vidéo actuellement diffusée.</small><button class="primary-btn" id="adminAdUpload" type="submit">Publier la vidéo</button></form><div id="adminAdsList" class="admin-ads-list"><p class="empty">Chargement des vidéos…</p></div></section>
       <section class="admin-module" id="adminAuditModule"><div class="admin-module-head"><div><p class="eyebrow">SÉCURITÉ</p><h2>Journal d’administration</h2></div></div><div id="adminAudit" class="admin-audit"><p class="empty">Chargement du journal…</p></div></section>
       <section class="admin-module admin-platform-note"><p class="eyebrow">ÉTAT DE LA PLATEFORME</p><h2>Jeux en ligne &amp; casino</h2><p>Les demandes de dépôt et de retrait sont enregistrées dans un portefeuille séparé et nécessitent une vérification manuelle par l’administrateur. Les jeux restent en mode démonstration : le portefeuille réel n’est pas connecté aux mises des jeux.</p></section>
       <button class="outline-btn full" id="adminBack">Retour aux jeux</button>
@@ -244,7 +232,6 @@
 
     <section data-view="menu" hidden class="menu-page menu-restored">
       <section class="menu-games-section">
-        <section class="madbet-ad-stream" aria-label="Publicités vidéo MadBet"><div class="madbet-ad-stream-head"><div><small>MADBET TV</small><h2>Publicités & vidéos</h2><p>Retrouvez ici les vidéos promotionnelles diffusées par MadBet.</p></div><span class="madbet-live-dot">● EN LIGNE</span></div><video id="madbetAdVideo" autoplay muted loop playsinline preload="auto" controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture poster="assets/klsbet-logo.svg"><track kind="captions" srclang="fr" label="Français"></video><p id="madbetAdStatus" class="madbet-ad-status">Aucun flux publicitaire n’est actuellement configuré.</p></section>
         <div class="menu-section-heading"><div><small>À VOUS DE JOUER</small><h2>Jeux actifs</h2></div><span>7 JEUX DISPONIBLES</span></div>
         <div class="menu-active-games">
           <button type="button" class="menu-active-game menu-active-virtual" data-open-virtual><span class="menu-game-logo virtual-menu-mark">⚽</span><span class="menu-game-copy"><b>Foot Virtuel</b><small>Football virtuel · Calendrier partagé</small></span><em><i></i> NOUVEAU</em><strong>→</strong></button>
@@ -256,7 +243,7 @@
           <button type="button" class="menu-active-game menu-active-splix" data-menu-open-v30="splix"><span class="menu-game-logo">✂</span><span class="menu-game-copy"><b>SpliX MG</b><small>Jeu à coefficient · Moteur MadBet</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
         </div>
       </section>
-      
+      <section class="madbet-ad-card" hidden aria-label="Publicité vidéo MadBet"><div class="madbet-ad-heading"><span>✦ MADBET TV</span><small>PUBLICITÉ EN DIFFUSION</small></div><video id="madbetPublicAd" autoplay muted loop playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"></video><p>Lecture automatique · Diffusion en boucle</p></section>
     </section>
     
     <section data-view="virtual-football" hidden class="section virtual-football-page">
@@ -299,6 +286,7 @@
   </nav>
 </div>
 <dialog id="authDialog"><form id="authForm" class="auth-box"><button type="button" class="close" id="authClose" aria-label="Fermer">×</button><a class="brand centered" aria-label="MadBet"><img src="assets/klsbet-logo.svg" alt="MadBet"></a><h2 id="authTitle">Connexion</h2><p class="muted" id="authSubtitle">Accédez à votre espace.</p><label id="fullNameField" hidden>Nom complet<input id="authFullName" autocomplete="name" placeholder="Votre nom"></label><label id="emailField">Adresse e-mail<input id="authEmail" type="email" autocomplete="email" placeholder="exemple@email.com" required></label><label id="passwordField">Mot de passe<input id="authPassword" type="password" autocomplete="current-password" minlength="10" required></label><label id="otpField" hidden>Code de vérification e-mail<input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code reçu par e-mail"></label><p id="authFeedback" class="auth-feedback" role="alert" aria-live="polite" hidden></p><label id="ageField" hidden class="age-confirm"><input id="ageConfirmed" type="checkbox"> Je confirme avoir 18 ans ou plus.</label><button class="primary-btn full auth-submit" id="authSubmit" type="submit">Se connecter</button><button class="text-link full" id="authSwitch" type="button">Créer un compte</button><small id="authHelp">Inscription avec une adresse e-mail valide.</small></form></dialog>
+<dialog id="loginWelcomeDialog" class="login-welcome-dialog"><section class="login-welcome-card"><div class="login-welcome-mark">✓</div><p class="eyebrow">ACCÈS SÉCURISÉ</p><h2>Connexion confirmée</h2><p>Votre session MadBet est prête. Confirmez pour accéder à votre espace et à vos jeux.</p><button type="button" class="primary-btn full" id="loginWelcomeContinue">Continuer vers MadBet <span>→</span></button></section></dialog>
   <script>window.MadBet_API_URL='https://madbet-1.onrender.com/api';window.MadBet_SUPABASE_URL='https://abvxuyygzlsxmmlhmjdk.supabase.co';window.MadBet_SUPABASE_KEY='sb_publishable_YZ4LE8pQ4Y9mbx5ghiEoWg_AANigRA2';window.KLSBET_API_URL=window.MadBet_API_URL;window.KLSBET_SUPABASE_URL=window.MadBet_SUPABASE_URL;window.KLSBET_SUPABASE_KEY=window.MadBet_SUPABASE_KEY;</script>
-  <script src="network-status.js?v=2.5.0"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=2.5.1"></script><script src="admin-enhancements.js?v=2.5.0"></script>
+  <script src="network-status.js?v=2.5.0"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=2.6.0"></script><script src="admin-enhancements.js?v=2.5.0"></script>
 </body></html>

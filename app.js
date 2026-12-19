@@ -71,7 +71,6 @@ function showNotice(message, kind='info') {
 }
 async function rawRequest(path, options={}) {
   const response = await fetch(`${API}${path}`, {
-    cache: 'no-store',
     ...options,
     headers: {'Content-Type':'application/json', ...(token ? {Authorization:`Bearer ${token}`} : {}), ...(options.headers || {})}
   });
@@ -128,8 +127,7 @@ async function showView(view) {
   if (previousView && previousView !== view && typeof KLSBET_AUDIO !== 'undefined') KLSBET_AUDIO.stop();
   if (view !== 'splash' && view !== 'auth' && view !== 'category') localStorage.setItem('klsbet_last_view', view);
   document.querySelectorAll('[data-view]').forEach(section => { const active = section.dataset.view === view; section.hidden = !active; section.setAttribute('aria-hidden', String(!active)); });
-  if (view === 'admin') { setTimeout(() => { document.getElementById('madbetAdAdminModule')?.removeAttribute('hidden'); document.getElementById('adminRefresh')?.click(); }, 0); }
-  if (view === 'menu') { setTimeout(() => { window.MadBetRefreshPublicAd?.(); document.getElementById('madbetAdVideo')?.play?.().catch?.(() => {}); }, 0); }
+  if (view === 'menu') loadActiveMadBetAd();
   if (view === 'profile') { document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => { if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false; }); const adminCard = $('#profileAdminCard'); if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); } returnToProfileHome(); }
   // Close overlays belonging to the previous game whenever navigation changes.
   if (view !== 'game') { ['aviatorProofModal','aviatorHistoryModal'].forEach(id => { const modal = document.getElementById(id); if (modal) modal.hidden = true; }); document.body.classList.remove('aviator-proof-open','aviator-history-open'); }
@@ -166,8 +164,6 @@ function numericAccountId(value) {
 }
 function setUserUI() {
   if (currentUser) localStorage.setItem('klsbet_user', JSON.stringify(currentUser));
-  const adminVisible = canOpenAdmin();
-  document.body.classList.toggle('admin-access-verified', adminVisible);
   const name = currentUser?.fullName || 'Joueur';
   // Certains anciens éléments de profil ne figurent pas dans la version HTML
   // actuelle. Leur absence ne doit jamais interrompre une connexion valide.
@@ -247,7 +243,7 @@ async function refreshAccount() {
   try {
     const {data:{session},error:sessionError}=await sb.auth.getSession();
     if (sessionError) throw sessionError;
-    if (!session) { token=null; refreshToken=null; currentUser=null; adminAccessVerified=false; document.body.classList.remove('admin-access-verified'); $('#profileAdminCard')?.setAttribute('hidden',''); return false; }
+    if (!session) { token=null; refreshToken=null; currentUser=null; adminAccessVerified=false; $('#profileAdminCard')?.setAttribute('hidden',''); return false; }
     token=session.access_token; refreshToken=session.refresh_token;
     localStorage.setItem('klsbet_token',token); localStorage.setItem('klsbet_refresh_token',refreshToken);
     const {data:{user},error:userError}=await sb.auth.getUser();
@@ -282,7 +278,6 @@ async function refreshAccount() {
     // A network/database outage must not erase a valid Supabase session.
     console.warn('Session/profil indisponible:',error.message);
     adminAccessVerified = false;
-    document.body.classList.remove('admin-access-verified');
     const {data:{session}}=await sb.auth.getSession().catch(()=>({data:{session:null}}));
     if (session) {
       token=session.access_token; refreshToken=session.refresh_token;
@@ -392,21 +387,6 @@ function openAuth(mode='login') {
   $('#authFeedback').hidden = true;
   if (!$('#authDialog').open) $('#authDialog').showModal();
 }
-function premiumConfirm({title='Confirmer',message='Confirmez-vous cette action ?',confirmLabel='Confirmer',danger=false,requiredText='' }={}){
-  return new Promise(resolve=>{
-    let dialog=document.getElementById('madbetPremiumConfirm');
-    if(!dialog){dialog=document.createElement('dialog');dialog.id='madbetPremiumConfirm';dialog.className='madbet-premium-dialog';dialog.innerHTML=`<form method="dialog" class="madbet-premium-dialog-card"><div class="madbet-premium-dialog-mark">✦</div><small class="madbet-premium-kicker">MADBET · SÉCURITÉ</small><h2 data-premium-title></h2><p data-premium-message></p><label class="madbet-premium-verify" hidden><span data-premium-verify-label></span><input data-premium-verify-input autocomplete="off" spellcheck="false"></label><div class="madbet-premium-dialog-actions"><button type="button" data-premium-cancel>Retour</button><button type="button" data-premium-confirm>Confirmer</button></div></form>`;document.body.append(dialog);}
-    const titleNode=dialog.querySelector('[data-premium-title]'),messageNode=dialog.querySelector('[data-premium-message]'),input=dialog.querySelector('[data-premium-verify-input]'),verify=dialog.querySelector('.madbet-premium-verify'),confirm=dialog.querySelector('[data-premium-confirm]');
-    titleNode.textContent=title;messageNode.textContent=message;confirm.textContent=confirmLabel;confirm.classList.toggle('is-danger',danger);verify.hidden=!requiredText;input.value='';input.placeholder=requiredText||'';dialog.querySelector('[data-premium-verify-label]').textContent=requiredText?`Saisissez ${requiredText} pour confirmer` :'';
-    const update=()=>{confirm.disabled=!!requiredText&&input.value.trim()!==requiredText;};update();
-    const finish=value=>{dialog.close();dialog.removeAttribute('open');cleanup();resolve(value);};
-    const onCancel=()=>finish(false),onConfirm=()=>{if(!confirm.disabled)finish(true);},onInput=update;
-    const cleanup=()=>{dialog.querySelector('[data-premium-cancel]').removeEventListener('click',onCancel);confirm.removeEventListener('click',onConfirm);input.removeEventListener('input',onInput);dialog.removeEventListener('cancel',onCancel);};
-    dialog.querySelector('[data-premium-cancel]').addEventListener('click',onCancel);confirm.addEventListener('click',onConfirm);input.addEventListener('input',onInput);dialog.addEventListener('cancel',onCancel,{once:true});
-    if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
-  });
-}
-
 async function logout() {
   await stopPresence();
   try { if (sb) await sb.auth.signOut(); } catch {}
@@ -419,6 +399,18 @@ $('#openLogin').addEventListener('click', () => openAuth('login'));
 $('#openRegister').addEventListener('click', () => openAuth('register'));
 $('#authClose').addEventListener('click', () => $('#authDialog').close());
 $('#authSwitch').addEventListener('click', () => openAuth(authMode === 'register' ? 'login' : 'register'));
+function showLoginWelcome(){
+  const dialog=$('#loginWelcomeDialog');
+  if(!dialog)return Promise.resolve();
+  return new Promise(resolve=>{
+    const finish=()=>{if(dialog.open)dialog.close();resolve();};
+    const button=$('#loginWelcomeContinue');
+    button?.addEventListener('click',finish,{once:true});
+    dialog.addEventListener('cancel',event=>{event.preventDefault();},{once:true});
+    if(!dialog.open)dialog.showModal();
+  });
+}
+
 $('#authForm').addEventListener('submit', async event => {
   event.preventDefault();
   const submit=$('#authSubmit'), feedback=$('#authFeedback'), modeAtSubmit=authMode;
@@ -464,6 +456,7 @@ $('#authForm').addEventListener('submit', async event => {
       setUserUI();
     }
     $('#authDialog').close();
+    await showLoginWelcome();
     await showView('menu');
     showNotice('Connexion réussie. Bienvenue sur MadBet.','success');
     // Les données secondaires se chargent ensuite sans bloquer la navigation.
@@ -663,79 +656,13 @@ document.querySelectorAll('[data-discover-panel]').forEach(button => button.addE
   const content={
     news:['Nouveautés MadBet','Les annonces et nouveautés officielles seront publiées dans cet espace. Revenez consulter cette rubrique pour découvrir les prochaines mises à jour.'],
     responsible:['Jeu responsable','Fixez un budget et une durée de jeu, ne cherchez jamais à récupérer vos pertes et interrompez votre session si le jeu devient difficile à contrôler. MadBet est réservé aux personnes majeures.'],
-    about:['À propos de MadBet','MadBet est une plateforme de divertissement en ligne. Version 2.5.0. Utilisez les rubriques Jeux et Compte pour accéder aux jeux, aux dépôts, aux retraits et au suivi de vos opérations.'],
-    security:['Sécurité du compte','Utilisez un mot de passe unique et gardez-le confidentiel. Ne partagez jamais votre mot de passe, code OTP ou code secret Mobile Money. Déconnectez-vous après utilisation sur un appareil partagé.'],
-    terms:['Conditions d’utilisation','Les opérations de dépôt et de retrait sont enregistrées puis vérifiées par l’administration. Vérifiez toujours le montant, le numéro et la référence avant de confirmer une opération. Les jeux sont réservés aux personnes majeures.'],
-    help:['Centre d’aide','Pour toute question sur votre compte, un dépôt, un retrait ou un historique, contactez l’assistance depuis cette rubrique. Préparez la référence de votre opération et ne transmettez jamais votre code secret.'],
-    updates:['Notifications & mises à jour','Les annonces officielles, changements de service et nouvelles fonctionnalités seront présentés dans cet espace. Revenez régulièrement pour consulter les informations publiées.']
+    about:['À propos de MadBet','MadBet est une plateforme de divertissement en ligne. Version 2.5.0. Utilisez les rubriques Jeux et Compte pour accéder aux jeux, aux dépôts, aux retraits et au suivi de vos opérations.']
   }[button.dataset.discoverPanel];
   if(!content)return;
-  panel.innerHTML=`<button type="button" class="discover-panel-close" aria-label="Retour aux options">‹ Retour</button><div class="discover-subpage-kicker">MADBET · DÉCOUVRIR</div><h2>${content[0]}</h2><p>${content[1]}</p><div class="discover-subpage-footer">MadBet · Espace d’information</div>`;
+  panel.innerHTML=`<button type="button" class="discover-panel-close" aria-label="Fermer">×</button><h2>${content[0]}</h2><p>${content[1]}</p>`;
   panel.hidden=false; panel.querySelector('button').addEventListener('click',()=>{panel.hidden=true;});
   panel.scrollIntoView({behavior:'smooth',block:'nearest'});
 }));
-
-
-// Gestion des publicités vidéo : publication réservée à l'administration.
-(() => {
-  const video=document.getElementById('madbetAdVideo'),status=document.getElementById('madbetAdStatus');
-  const adminBox=document.getElementById('madbetAdAdminModule');
-  if(!video||!status)return;
-  video.controls=false;video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;
-  video.setAttribute('controlsList','nodownload noplaybackrate noremoteplayback');video.disablePictureInPicture=true;video.disableRemotePlayback=true;
-  let lastTime=0,adLoaded=false;
-  video.addEventListener('timeupdate',()=>{if(!video.seeking)lastTime=video.currentTime;});
-  video.addEventListener('seeking',()=>{if(Math.abs(video.currentTime-lastTime)>1)video.currentTime=lastTime;});
-  video.addEventListener('pause',()=>{if(adLoaded&&!document.hidden)video.play().catch(()=>{});});
-  video.addEventListener('ended',()=>{video.currentTime=0;video.play().catch(()=>{});});
-  video.addEventListener('contextmenu',event=>event.preventDefault());
-  async function loadPublicAd(){
-    try{
-      const {data,error}=await sb.from('madbet_public_ads').select('id,title,object_path,active,created_at').eq('active',true).order('created_at',{ascending:false}).limit(1).maybeSingle();
-      if(error)throw error;
-      if(!data){adLoaded=false;status.textContent='Aucune publicité publiée pour le moment.';return;}
-      const {data:publicData}=sb.storage.from('madbet-public-ads').getPublicUrl(data.object_path);
-      if(!publicData?.publicUrl)throw new Error('Adresse vidéo indisponible.');
-      if(video.dataset.adId!==data.id){video.dataset.adId=data.id;video.src=publicData.publicUrl;video.load();lastTime=0;}
-      adLoaded=true;status.textContent=`Diffusion en cours · ${data.title||'Publicité MadBet'}`;
-      const attempt=video.play();if(attempt?.catch)attempt.catch(()=>{status.textContent='Touchez la zone vidéo pour lancer la lecture automatique (mode silencieux).';});
-    }catch(error){status.textContent='Publicité momentanément indisponible.';console.warn('Chargement publicité:',error.message);}
-  }
-  video.addEventListener('pointerdown',()=>{if(adLoaded)video.play().catch(()=>{});});
-  window.addEventListener('focus',()=>{if(adLoaded)video.play().catch(()=>{});});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&adLoaded)video.play().catch(()=>{});});
-  async function loadAdminAds(){
-    const list=document.getElementById('madbetAdAdminList');if(!list||!canOpenAdmin())return;
-    try{const {data,error}=await sb.from('madbet_public_ads').select('id,title,active,created_at,object_path').order('created_at',{ascending:false}).limit(12);if(error)throw error;
-      list.replaceChildren();(data||[]).forEach(ad=>{const row=adminNode('article','madbet-ad-admin-row');row.append(adminNode('strong','',ad.title||'Publicité sans titre'),adminNode('span',ad.active?'is-active':'',ad.active?'EN DIFFUSION':'ARCHIVÉE'),adminNode('small','',new Date(ad.created_at).toLocaleString('fr-FR')));list.append(row);});if(!data?.length)list.append(adminNode('p','empty','Aucune vidéo importée.'));
-    }catch(error){list.textContent='Gestion des publicités indisponible. Exécutez la migration MadBet Media.';console.warn(error);}
-  }
-  const uploadButton=document.getElementById('madbetAdPublish'),fileInput=document.getElementById('madbetAdFile'),titleInput=document.getElementById('madbetAdTitle'),feedback=document.getElementById('madbetAdAdminFeedback');
-  uploadButton?.addEventListener('click',async()=>{
-    if(!canOpenAdmin())return showNotice('Accès réservé aux administrateurs.','error');
-    const file=fileInput?.files?.[0],title=String(titleInput?.value||file?.name||'Publicité MadBet').trim();
-    if(!file)return showNotice('Choisissez une vidéo à importer.','error');
-    if(!['video/mp4','video/webm','video/ogg'].includes(file.type))return showNotice('Formats acceptés : MP4, WebM ou OGG.','error');
-    if(file.size>500*1024*1024)return showNotice('La vidéo dépasse la limite de 500 Mo.','error');
-    uploadButton.disabled=true;if(feedback)feedback.textContent='Importation et publication en cours…';
-    try{
-      const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,'-');const path=`${Date.now()}-${crypto.randomUUID()}-${safeName}`;
-      const {error:uploadError}=await sb.storage.from('madbet-public-ads').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(uploadError)throw uploadError;
-      const {data:newAd,error:insertError}=await sb.from('madbet_public_ads').insert({title,object_path:path,mime_type:file.type,active:false,created_by:currentUser.id}).select('id').single();if(insertError)throw insertError;
-      const {error:disableError}=await sb.from('madbet_public_ads').update({active:false}).eq('active',true);if(disableError)throw disableError;
-      const {error:activateError}=await sb.from('madbet_public_ads').update({active:true}).eq('id',newAd.id);if(activateError)throw activateError;
-      if(feedback)feedback.textContent='Nouvelle publicité publiée et activée.';showNotice('Publicité publiée. La diffusion va utiliser la nouvelle vidéo.','success');
-      await loadAdminAds();await loadPublicAd();fileInput.value='';if(titleInput)titleInput.value='';
-    }catch(error){if(feedback)feedback.textContent=`Publication impossible : ${error.message}`;showNotice(error.message||'Importation impossible.','error');}
-    finally{uploadButton.disabled=false;}
-  });
-  const originalLoadAdminOverview=window.loadAdminOverview;
-  // L'actualisation de la page admin déclenche aussi le chargement du catalogue vidéo.
-  document.getElementById('adminRefresh')?.addEventListener('click',()=>setTimeout(loadAdminAds,500));
-  document.querySelector('[data-profile-admin="dashboard"]')?.addEventListener('click',()=>setTimeout(loadAdminAds,500));
-  window.MadBetRefreshPublicAd=loadPublicAd;
-  loadPublicAd();
-})();
 
 // Navigation principale et accès rapides.
 document.querySelectorAll('[data-bottom]').forEach(button => button.addEventListener('click', () => {
@@ -746,7 +673,7 @@ document.querySelectorAll('[data-bottom]').forEach(button => button.addEventList
 }));
 $('#walletShortcut').addEventListener('click', () => { showView('profile'); loadDemoWallet(); setProfileTab('deposit'); });
 
-$('#profileLogout')?.addEventListener('click', async () => { if (!await premiumConfirm({title:'Se déconnecter',message:'Votre session MadBet sera fermée sur cet appareil. Vous pourrez vous reconnecter à tout moment.',confirmLabel:'Se déconnecter'})) return; await logout(); });
+$('#profileLogout').addEventListener('click', logout);
 $('#adminBack').addEventListener('click', () => showView('menu'));
 
 function adminNode(tag, className, text) {
@@ -777,30 +704,9 @@ function renderAdminUsers(users) {
     const suspendButton=adminNode('button',`admin-action ${user.is_suspended?'action-restore':'action-suspend'}`,user.is_suspended?'Réactiver':'Suspendre');
     suspendButton.type='button'; suspendButton.disabled=user.user_id===currentUser?.id;
     suspendButton.addEventListener('click',()=>updateAdminUser(user,{is_suspended:!user.is_suspended}));
-    actions.append(roleButton,suspendButton);
-    if(user.role!=='admin' && user.user_id!==currentUser?.id){
-      const deleteButton=adminNode('button','admin-action action-delete','Supprimer définitivement');
-      deleteButton.type='button';
-      deleteButton.addEventListener('click',()=>deleteAdminAccount(user));
-      actions.append(deleteButton);
-    }
-    row.append(actions); box.append(row);
+    actions.append(roleButton,suspendButton); row.append(actions); box.append(row);
   });
 }
-async function deleteAdminAccount(user){
-  if(!canOpenAdmin())return showNotice('Accès réservé aux administrateurs.','error');
-  const email=String(user.email||'').trim().toLowerCase();
-  if(!email||user.role==='admin'||user.user_id===currentUser?.id)return showNotice('Ce compte ne peut pas être supprimé depuis cette session.','error');
-  const ok=await premiumConfirm({title:'Suppression définitive du compte',message:`Le compte ${email} sera supprimé. Son adresse e-mail sera bloquée définitivement et ne pourra plus créer de nouveau compte. Cette action est irréversible.`,confirmLabel:'Supprimer le compte',danger:true,requiredText:'SUPPRIMER'});
-  if(!ok)return;
-  try{
-    const {data,error}=await sb.rpc('madbet_admin_delete_account',{p_user_id:user.user_id});
-    if(error)throw error;
-    showNotice(data?.message||'Compte supprimé et adresse e-mail bloquée définitivement.','success');
-    await loadAdminOverview($('#adminSearch')?.value||'');
-  }catch(error){showNotice(error.message||'Suppression impossible. Vérifiez la migration de sécurité Admin.','error');}
-}
-
 function renderAdminAudit(items) {
   const box=$('#adminAudit'); box.replaceChildren();
   if(!items?.length){box.append(adminNode('p','empty','Aucune action enregistrée pour le moment.'));return;}
@@ -878,15 +784,84 @@ async function loadAdminOverview(searchValue) {
     renderAdminAudit(auditResult.data||[]);
     feedback.textContent='Accès administrateur confirmé · données actualisées.';
     await loadAdminCashRequests();
+    await loadMadBetAds();
   } catch(error) {
     feedback.textContent=`Administration indisponible : ${error.message}. Exécutez la migration SQL Admin Console et vérifiez le rôle admin.`;
     users.replaceChildren(adminNode('p','empty','Les comptes ne peuvent pas être chargés.'));
     audit.replaceChildren(adminNode('p','empty','Le journal ne peut pas être chargé.'));
   }
 }
+async function loadMadBetAds(){
+  const list=$('#adminAdsList');if(!list||!canOpenAdmin())return;
+  list.replaceChildren(adminNode('p','empty','Chargement des vidéos…'));
+  const {data,error}=await sb.from('madbet_public_ads').select('id,title,storage_path,is_active,created_at').order('created_at',{ascending:false}).limit(30);
+  if(error){list.replaceChildren(adminNode('p','empty',`Vidéos indisponibles : ${error.message}`));return;}
+  list.replaceChildren();
+  if(!data?.length){list.append(adminNode('p','empty','Aucune vidéo publicitaire publiée.'));return;}
+  data.forEach(ad=>{
+    const row=adminNode('article','admin-ad-row');
+    const meta=adminNode('div','admin-ad-meta');
+    meta.append(adminNode('strong','',ad.title||'Publicité MadBet'),adminNode('small','',`${ad.is_active?'En diffusion':'Archivée'} · ${new Date(ad.created_at).toLocaleString('fr-FR')}`));
+    const remove=adminNode('button','admin-action action-suspend','Supprimer');remove.type='button';
+    remove.addEventListener('click',async()=>{
+      if(!canOpenAdmin())return;
+      if(!window.confirm('Supprimer définitivement cette vidéo publicitaire ?'))return;
+      remove.disabled=true;
+      try{
+        const {error:storageError}=await sb.storage.from('madbet-public-ads').remove([ad.storage_path]);
+        if(storageError)throw storageError;
+        const {error:rowError}=await sb.from('madbet_public_ads').delete().eq('id',ad.id);
+        if(rowError)throw rowError;
+        showNotice('Vidéo publicitaire supprimée.','success');await loadMadBetAds();await loadActiveMadBetAd();
+      }catch(e){showNotice(`Suppression impossible : ${e.message}`,'error');remove.disabled=false;}
+    });
+    row.append(meta,remove);list.append(row);
+  });
+}
+async function loadActiveMadBetAd(){
+  const player=$('#madbetPublicAd');if(!player||!sb)return;
+  try{
+    const {data,error}=await sb.from('madbet_public_ads').select('public_url,title').eq('is_active',true).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if(error)throw error;
+    if(!data?.public_url){player.pause();player.removeAttribute('src');player.load();player.closest('.madbet-ad-card')?.setAttribute('hidden','');return;}
+    player.closest('.madbet-ad-card')?.removeAttribute('hidden');
+    if(player.dataset.currentUrl!==data.public_url){player.dataset.currentUrl=data.public_url;player.src=data.public_url;player.load();}
+    player.muted=true;player.loop=true;player.autoplay=true;player.controls=false;player.playsInline=true;
+    player.play().catch(()=>{});
+  }catch(e){console.warn('Publicité MadBet indisponible:',e.message);}
+}
+$('#adminAdUploadForm')?.addEventListener('submit',async event=>{
+  event.preventDefault();if(!canOpenAdmin())return;
+  const file=$('#adminAdFile')?.files?.[0],title=$('#adminAdTitle')?.value.trim()||'Publicité MadBet',button=$('#adminAdUpload');
+  if(!file)return showNotice('Choisissez une vidéo avant de publier.','error');
+  if(!file.type.startsWith('video/'))return showNotice('Le fichier doit être une vidéo.','error');
+  if(file.size>150*1024*1024)return showNotice('La vidéo dépasse la limite de 150 Mo.','error');
+  button.disabled=true;button.textContent='Publication…';
+  try{
+    const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').slice(-90)||'video.mp4';
+    const uniqueId=globalThis.crypto?.randomUUID?.()||`${Math.random().toString(36).slice(2)}-${Date.now()}`;
+    const path=`${Date.now()}-${uniqueId}-${safeName}`;
+    const {error:uploadError}=await sb.storage.from('madbet-public-ads').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'});
+    if(uploadError)throw uploadError;
+    const {data:publicData}=sb.storage.from('madbet-public-ads').getPublicUrl(path);
+    const {error:deactivateError}=await sb.from('madbet_public_ads').update({is_active:false}).eq('is_active',true);
+    if(deactivateError)throw deactivateError;
+    const {error:insertError}=await sb.from('madbet_public_ads').insert({title,storage_path:path,public_url:publicData.publicUrl,is_active:true,created_by:currentUser.id});
+    if(insertError)throw insertError;
+    $('#adminAdUploadForm').reset();showNotice('Publicité publiée. La nouvelle vidéo remplace automatiquement la précédente.','success');await loadMadBetAds();await loadActiveMadBetAd();
+  }catch(e){showNotice(`Publication impossible : ${e.message}`,'error');}
+  finally{button.disabled=false;button.textContent='Publier la vidéo';}
+});
+$('#madbetPublicAd')?.addEventListener('ended',event=>{const v=event.currentTarget;v.currentTime=0;v.play().catch(()=>{});});
+$('#madbetPublicAd')?.addEventListener('contextmenu',event=>event.preventDefault());
+window.setInterval(()=>{if(document.querySelector('[data-view="menu"]:not([hidden])'))loadActiveMadBetAd();},15000);
+
 $('#adminRefresh').addEventListener('click',()=>loadAdminOverview());
 $('#adminCashRefresh')?.addEventListener('click',()=>loadAdminCashRequests());
 $('#adminSearchForm').addEventListener('submit',event=>{event.preventDefault();loadAdminOverview($('#adminSearch').value);});
+
+// Liens externes présentés avec un libellé premium, sans afficher les URL brutes.
+document.querySelectorAll('a[href]').forEach(link=>{const label=(link.textContent||'').trim();if(/^https?:\/\//i.test(label)){link.textContent='Ouvrir le service MadBet';link.setAttribute('aria-label','Ouvrir le service MadBet');link.classList.add('premium-link');}});
 
 // Publicité défilante et accès aux catégories/jeux.
 document.querySelectorAll('[data-category-open]').forEach(button=>button.addEventListener('click',()=>{
@@ -1004,16 +979,11 @@ function bindDepositForm() {
         ? `<div class="cash-instructions"><h3>1. Effectuez votre paiement MVola</h3><p>Référence : <b>${escapeHtml(ref)}</b> · Montant : <b>${cashFormat(amount)}</b></p><p>Numéro utilisé : <b>${escapeHtml(phone)}</b></p><p>Composez ce code USSD :</p><code id="depositUssdCode">${escapeHtml(ussd)}</code><button type="button" class="outline-btn full" id="copyDepositCode">Copier le code USSD</button><button type="button" class="primary-btn full" id="openDepositCode">Ouvrir le code USSD</button><p>Terminez et confirmez le paiement dans le menu officiel MVola. Revenez ensuite dans MadBet.</p><button type="button" class="primary-btn full" id="validateDeposit">Valider le dépôt et préparer le SMS</button></div>`
         : `<div class="cash-instructions"><h3>1. Effectuez votre paiement Orange Money</h3><p>Référence : <b>${escapeHtml(ref)}</b> · Montant : <b>${cashFormat(amount)}</b></p><p>Numéro utilisé : <b>${escapeHtml(phone)}</b></p><p>Envoyez le montant au numéro Orange Money MadBet :</p><code>0379594257</code><button type="button" class="outline-btn full" id="copyOrangeNumber">Copier le numéro bénéficiaire</button><p>Ouvrez le menu Orange Money :</p><code id="depositUssdCode">#144#1#</code><button type="button" class="outline-btn full" id="copyDepositCode">Copier le code USSD</button><button type="button" class="primary-btn full" id="openDepositCode">Ouvrir le code USSD</button><p>Terminez et confirmez le paiement dans le menu officiel Orange Money. Revenez ensuite dans MadBet.</p><button type="button" class="primary-btn full" id="validateDeposit">Valider le dépôt et préparer le SMS</button></div>`;
       target.innerHTML=content;
-      form.hidden=true; $('#depositHint')?.classList.add('cash-step-hidden');
-      target.insertAdjacentHTML('afterbegin','<div class="cash-step-heading"><span>ÉTAPE 2 / 3</span><b>Paiement</b></div><button type="button" class="cash-step-back" id="backDepositForm">‹ Retour aux informations</button>');
-      $('#backDepositForm')?.addEventListener('click',()=>{form.hidden=false;form.querySelectorAll('input,select').forEach(x=>x.disabled=true);target.hidden=true;if(!$('#continueDepositPayment'))form.insertAdjacentHTML('beforeend','<button type="button" class="primary-btn full" id="continueDepositPayment">Continuer vers le paiement →</button>');$('#continueDepositPayment')?.addEventListener('click',()=>{form.hidden=true;target.hidden=false;});showNotice('Informations de la demande (lecture seule).','info');});
-      target.hidden=false;
       $('#copyDepositCode')?.addEventListener('click',()=>copyCashText(ussd));
       $('#copyOrangeNumber')?.addEventListener('click',()=>copyCashText('0379594257'));
       $('#openDepositCode')?.addEventListener('click',()=>{window.location.href=`tel:${encodeURIComponent(ussd)}`;});
       $('#validateDeposit')?.addEventListener('click',()=>{
-        const paymentStep=target.querySelector('.cash-instructions');if(paymentStep)paymentStep.hidden=true;target.insertAdjacentHTML('beforeend',`<div class="cash-step-heading"><span>ÉTAPE 3 / 3</span><b>Confirmation</b></div><button type="button" class="cash-step-back" id="backDepositPayment">‹ Retour au paiement</button><div class="payment-pending deposit-processing"><h3>✓ Paiement effectué · demande en attente</h3><p>Votre demande <b>${escapeHtml(ref)}</b> est enregistrée. Elle reste en attente de vérification et de validation par l'administrateur.</p><p>Vous pouvez envoyer le SMS de confirmation ci-dessous, puis terminer en revenant à votre Compte.</p><button type="button" class="outline-btn full" id="copyDepositSms">Copier le SMS</button><button type="button" class="outline-btn full" id="sendDepositSms">Envoyer le SMS de confirmation</button><button type="button" class="primary-btn full" id="finishDepositRequest">Terminer et revenir au compte</button></div>`);
-        $('#backDepositPayment')?.addEventListener('click',()=>{target.querySelector('.deposit-processing')?.remove();$('#backDepositPayment')?.remove();target.querySelectorAll('.cash-step-heading').forEach((node,i)=>{if(i>0)node.remove();});if(paymentStep)paymentStep.hidden=false;});
+        target.insertAdjacentHTML('beforeend',`<div class="payment-pending deposit-processing"><h3>✓ Paiement effectué · demande en attente</h3><p>Votre demande <b>${escapeHtml(ref)}</b> est enregistrée. Elle reste en attente de vérification et de validation par l'administrateur.</p><p>Vous pouvez envoyer le SMS de confirmation ci-dessous, puis terminer en revenant à votre Compte.</p><button type="button" class="outline-btn full" id="copyDepositSms">Copier le SMS</button><button type="button" class="outline-btn full" id="sendDepositSms">Envoyer le SMS de confirmation</button><button type="button" class="primary-btn full" id="finishDepositRequest">Traiter mon Dépôt</button></div>`);
         $('#copyDepositSms')?.addEventListener('click',()=>copyCashText(smsBody));
         $('#sendDepositSms')?.addEventListener('click',()=>{window.location.href=`sms:${smsRecipient}?body=${encodeURIComponent(smsBody)}`;});
         $('#finishDepositRequest')?.addEventListener('click',async()=>{
@@ -1045,8 +1015,7 @@ async function bindWithdrawForm() {
       const created=new Date(data.created_at), date=created.toLocaleDateString('fr-FR'), time=created.toLocaleTimeString('fr-FR',{hour12:false});
       const recipient=method==='mvola'?'+261383955105':'+261379594257';
       const body=`MadBet – FANGATAHANA RETRAIT\n\nMiarahaba tompoko,\n\nIzaho dia mangataka retrait amin'ny kaontiko MadBet.\n\nIreto avy ny mombamomba ny fangatahako:\n\n- Anaran'ny tompon'ny kaonty ${cashMethodLabel(method)} : ${name}\n- Numéro ${method==='mvola'?'Yas / MVola':'Orange Money'} : ${phone}\n- Vola angatahina alaina : ${amount.toLocaleString('fr-FR')} Ar\n- Référence : ${data.reference}\n- Daty nanaovana fangatahana : ${date}\n- Ora nanaovana fangatahana : ${time}\n\nEfa voarakitra ao amin'ny rafitra MadBet ny fangatahako ary miandry validation.\n\nMankasitraka tompoko.\n\nMpangataka retrait – MadBet`;
-      form.hidden=true; target.hidden=false; target.innerHTML=`<div class="cash-step-heading"><span>ÉTAPE 2 / 2</span><b>Demande enregistrée</b></div><button type="button" class="cash-step-back" id="backWithdrawForm">‹ Retour aux informations</button><div class="cash-instructions"><h3>Demande de retrait enregistrée · En attente</h3><p>Référence : <b>${escapeHtml(data.reference)}</b></p><p>Montant réservé : <b>${cashFormat(amount)}</b></p><p>La demande est enregistrée et attend la validation de l'administrateur. Vous pouvez envoyer le SMS préparé, puis terminer avec le bouton « Traiter mon retrait » pour revenir à votre Compte.</p><textarea id="withdrawSmsBody" readonly rows="12">${escapeHtml(body)}</textarea><button type="button" class="outline-btn full" id="copyWithdrawSms">Copier le message</button><button type="button" class="outline-btn full" id="sendWithdrawSms">Ouvrir les SMS</button><button type="button" class="primary-btn full" id="finishWithdrawRequest">Traiter mon retrait</button></div>`;
-      $('#backWithdrawForm')?.addEventListener('click',()=>{form.hidden=false;form.querySelectorAll('input,select').forEach(x=>x.disabled=true);target.hidden=true;if(!$('#continueWithdrawRequest'))form.insertAdjacentHTML('beforeend','<button type="button" class="primary-btn full" id="continueWithdrawRequest">Voir la demande enregistrée →</button>');$('#continueWithdrawRequest')?.addEventListener('click',()=>{form.hidden=true;target.hidden=false;});showNotice('Informations de la demande (lecture seule).','info');});
+      target.innerHTML=`<div class="cash-instructions"><h3>Demande de retrait enregistrée · En attente</h3><p>Référence : <b>${escapeHtml(data.reference)}</b></p><p>Montant réservé : <b>${cashFormat(amount)}</b></p><p>La demande est enregistrée et attend la validation de l'administrateur. Vous pouvez envoyer le SMS préparé, puis terminer avec le bouton « Traiter mon retrait » pour revenir à votre Compte.</p><textarea id="withdrawSmsBody" readonly rows="12">${escapeHtml(body)}</textarea><button type="button" class="outline-btn full" id="copyWithdrawSms">Copier le message</button><button type="button" class="outline-btn full" id="sendWithdrawSms">Ouvrir les SMS</button><button type="button" class="primary-btn full" id="finishWithdrawRequest">Traiter mon retrait</button></div>`;
       $('#copyWithdrawSms')?.addEventListener('click',()=>copyCashText(body));
       $('#sendWithdrawSms')?.addEventListener('click',()=>{window.location.href=`sms:${recipient}?body=${encodeURIComponent(body)}`;});
       $('#finishWithdrawRequest')?.addEventListener('click',async()=>{
@@ -1355,16 +1324,23 @@ const aviatorCashGame = (() => {
       if(el('liveCommit'))el('liveCommit').textContent=`Tour #${data.round_no} · Résultat serveur : ${currentMultiplier.toFixed(2)}x · Horodatage : ${data.crashed_at||'—'}.`;
     }else if(now<starts){
       const remaining=Math.max(0,(starts-now)/1000);
-      // Ne jamais réafficher le crash du tour précédent pendant le compte à rebours.
-      // Le résultat historique reste dans la liste, tandis que le nouveau tour repart à 1.00x.
-      phase='WAITING';currentMultiplier=1;
-      if(el('liveMultiplier'))el('liveMultiplier').textContent='1.00x';
-      if(el('liveStatus'))el('liveStatus').textContent='MISES OUVERTES';
-      const countdown=Math.max(0,Math.ceil(remaining));
-      setMessage(countdown>0?`DÉCOLLAGE DANS ${countdown}`:'GO MG');
-      resetPlane();
+      const previousResult=aviatorHistoryRows?.[0];
+      if(remaining>5.02 && previousResult){
+        phase='CRASHED';currentMultiplier=Number(previousResult.crash_at||1);
+        if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
+        if(el('liveStatus'))el('liveStatus').textContent='TOUR TERMINÉ';
+        setMessage('Résultat confirmé · prochain décollage dans 2 secondes.');
+        resetPlane();
+      }else{
+        phase='WAITING';currentMultiplier=1;
+        if(el('liveMultiplier'))el('liveMultiplier').textContent='1.00x';
+        if(el('liveStatus'))el('liveStatus').textContent='MISES OUVERTES';
+        const countdown=Math.max(0,Math.ceil(remaining));
+        setMessage(countdown>0?`DÉCOLLAGE DANS ${countdown}`:'GO MG');
+        resetPlane();
+      }
     }else{
-      phase='FLYING';currentMultiplier=Math.exp(((now-starts)/1000)*0.07);
+      phase='FLYING';currentMultiplier=Math.min(Number(data.crash_at||Infinity),Math.exp(((now-starts)/1000)*0.07));
       if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
       if(el('liveStatus'))el('liveStatus').textContent='EN VOL';
       setMessage('Le tour continue. Vous pouvez encaisser vos mises actives.');setPlane(currentMultiplier);
@@ -1406,8 +1382,8 @@ const aviatorCashGame = (() => {
   }
   let aviatorHistoryRows=[];
   let aviatorHistorySignature='';
-  let lastAviatorHistoryRefresh=0;
   let aviatorHistoryLoading=false;
+  let aviatorHistoryLastRefresh=0;
   function aviatorHistoryButton(x){
     const mult=Number(x.crash_at||0),tone=mult<2?'mult-yellow':mult<10?'mult-green':'mult-red';
     return `<button type="button" class="aviator-history-item ${tone}" data-aviator-proof-round="${escapeHtml(x.round_id)}"><b>${mult.toFixed(2)}x</b><small>#${escapeHtml(x.round_no)}</small></button>`;
@@ -1424,21 +1400,14 @@ const aviatorCashGame = (() => {
     const more=el('aviatorHistoryMoreList');
     if(more){const rest=aviatorHistoryRows.slice(10,30);const moreHtml=rest.length?rest.map(aviatorHistoryButton).join(''):'<p class="aviator-history-empty">Aucun autre tour disponible.</p>';if(more.dataset.rendered!==moreHtml){more.innerHTML=moreHtml;more.dataset.rendered=moreHtml;}}
   }
-  async function loadAviatorHistory(){
+  async function loadAviatorHistory(force=false){
     const list=el('aviatorHistoryStrip');if(!list||!sb||aviatorHistoryLoading)return;
-    aviatorHistoryLoading=true;
+    const now=Date.now();if(!force&&now-aviatorHistoryLastRefresh<3500)return;
+    aviatorHistoryLastRefresh=now;aviatorHistoryLoading=true;
     if(!list.dataset.rendered)list.innerHTML='<p class="aviator-history-empty">Chargement des tours clôturés…</p>';
     try{
-      const data=await api('/aviator/proofs?limit=50');
-      const received=Array.isArray(data)?data:(Array.isArray(data?.items)?data.items:Array.isArray(data?.proofs)?data.proofs:[]);
-      const unique=new Map();
-      for(const row of received){
-        const id=String(row?.round_id||row?.id||'');
-        const multiplier=Number(row?.crash_at??row?.crash_multiplier??row?.crashAt);
-        if(!id||!Number.isFinite(multiplier)||multiplier<1.01)continue;
-        if(!unique.has(id))unique.set(id,{...row,round_id:id,crash_at:multiplier});
-      }
-      const rows=[...unique.values()].sort((a,b)=>Number(b.round_no||0)-Number(a.round_no||0) || new Date(b.finished_at||b.created_at||0)-new Date(a.finished_at||a.created_at||0));
+      const data=await api('/aviator/proofs?limit=30');
+      const rows=Array.isArray(data)?data:[];
       const signature=rows.map(x=>`${x.round_id}:${x.crash_at}:${x.round_no}`).join('|');
       if(signature!==aviatorHistorySignature){aviatorHistorySignature=signature;aviatorHistoryRows=rows;renderAviatorHistory();}
       else if(!list.dataset.rendered){renderAviatorHistory();}
@@ -1520,23 +1489,7 @@ const aviatorCashGame = (() => {
   });
   async function refreshState(){
     if(busy||!currentUser?.id||!sb)return;busy=true;
-    try{
-      const data=await api('/aviator/state');
-      const previousRoundId=lastActivityRoundId;
-      const previousPhase=phase;
-      applyState(data);
-      const now=Date.now();
-      const roundChanged=previousRoundId!==data.round_id;
-      const roundJustFinished=String(data.status||'').toLowerCase()==='crashed'&&previousPhase!=='CRASHED';
-      if(roundJustFinished)await loadAviatorHistory();
-      if(roundChanged||now-lastActivityAt>3000){
-        lastActivityRoundId=data.round_id;lastActivityAt=now;
-        await refreshPublicActivity();
-        if(roundChanged){cachedProof=null;if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true;if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;}
-        if(roundChanged||(data.status==='crashed'&&!cachedProof?.revealed))await loadAviatorProof();
-      }
-      await refreshCashBalance();
-    }
+    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;const previousPhase=phase;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;const roundJustFinished=String(data.status||'').toLowerCase()==='crashed'&&previousPhase!=='CRASHED';if(roundJustFinished)await loadAviatorHistory(true);else await loadAviatorHistory(false);if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
     catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
     finally{busy=false;}
   }
@@ -1580,7 +1533,7 @@ const aviatorCashGame = (() => {
   ['demoStakeOne','demoStakeTwo'].forEach(id=>el(id)?.addEventListener('input',updateCards));
   function start(){
     if(pollTimer){KLSBET_AUDIO.play('aviator',phase);return;}
-    KLSBET_AUDIO.unlock();updateWallet();loadAviatorHistory();refreshState();
+    KLSBET_AUDIO.unlock();updateWallet();refreshState();
     pollTimer=setInterval(refreshState,700);
     const animate=()=>{
       if(phase==='WAITING'&&round){
@@ -1592,7 +1545,7 @@ const aviatorCashGame = (() => {
         const elapsed=(Date.now()+serverOffsetMs-new Date(round.starts_at).getTime())/1000;
         // Same frame-driven interpolation style as JetAv: server-synchronised clock,
         // smooth repaint every animation frame, no dependency on the 700ms poll.
-        currentMultiplier=Math.exp(Math.max(0,elapsed)*0.07);
+        currentMultiplier=Math.min(Number(round.crash_at||Infinity),Math.exp(Math.max(0,elapsed)*0.07));
         if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
         setPlane(currentMultiplier);updateCards();
         ['one','two'].forEach(key=>{
