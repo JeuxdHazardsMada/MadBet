@@ -758,8 +758,6 @@ document.querySelectorAll('[data-open-games]').forEach(button => button.addEvent
 document.querySelectorAll('[data-open-aviator]').forEach(button => button.addEventListener('click', () => openGuardedGame('game','aviator')));
 document.querySelectorAll('[data-menu-open-jetx]').forEach(button => button.addEventListener('click', () => openGuardedGame('jetx','jetx')));
 
-// Téléchargement APK : entrée accessible uniquement depuis la page Menu.
-document.querySelectorAll('[data-open-apk]').forEach(button => button.addEventListener('click', () => showView('apk-download')));
 
 // Défilement automatique des jeux actifs, limité au menu principal.
 (() => {

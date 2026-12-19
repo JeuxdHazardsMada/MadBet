@@ -2618,3 +2618,16 @@ body.klsbet-reduced-motion .v29-stage *{animation:none!important}
 .v30-history-pager button{border:1px solid #365a43;border-radius:9px;padding:8px 12px;background:#142219;color:#e9f8eb;font-weight:700}
 .v30-history-pager button:disabled{opacity:.35}
 .v30-history-pager span{color:#b7d4bd;font-size:12px;font-weight:800}
+
+
+/* Menu refresh: options, useful links and active games */
+.menu-tools-section,.menu-games-section{margin:18px 0 0}
+.menu-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu-tool-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:128px;padding:15px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:linear-gradient(145deg,#172b37,#101b27);color:inherit;text-align:left;text-decoration:none}
+.menu-tool-card>span{font-size:23px}.menu-tool-card>b{font-size:14px;color:#fff}.menu-tool-card>small{font-size:11px;line-height:1.4;color:#9eafbb;max-width:85%}.menu-tool-card>strong{position:absolute;right:14px;top:14px;color:#e9bd68}
+.menu-more-list{display:grid;gap:8px}.menu-more-list>div{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:#111f2b}.menu-more-list>div>span{font-size:21px}.menu-more-list p{display:flex;flex:1;flex-direction:column;gap:4px;margin:0}.menu-more-list b{font-size:13px;color:#f4f6f7}.menu-more-list small{font-size:11px;color:#9eafbb}.menu-more-list strong{font-size:12px;color:#e8bd6b}
+.menu-games-section{padding-top:3px}.menu-games-section .menu-active-games{margin-top:12px}
+.discover-page{padding-bottom:30px}.discover-header{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 18px}.discover-header small{font-size:10px;letter-spacing:2px;color:#d7ad63}.discover-header h1{margin:5px 0 0;font-size:25px;color:#fff}.discover-header>span{font-size:28px;color:#e7bb69}
+.discover-hero{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px;border-radius:19px;background:linear-gradient(125deg,#183747,#14212d 65%,#2c2530);border:1px solid rgba(232,190,107,.2)}.discover-hero small{color:#e6bd70;letter-spacing:1.5px;font-size:10px}.discover-hero h2{font-size:22px;line-height:1.2;margin:9px 0;color:#fff}.discover-hero p{font-size:12px;line-height:1.55;color:#b7c3cb;margin:0}.discover-hero>b{font-size:44px;color:#e9c477}
+.discover-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.discover-info-grid article{padding:16px;border-radius:15px;background:#111f2b;border:1px solid rgba(255,255,255,.08)}.discover-info-grid article>span{font-size:23px}.discover-info-grid h3{font-size:14px;margin:10px 0 6px;color:#fff}.discover-info-grid p{font-size:11px;line-height:1.5;color:#a8b7c1;margin:0 0 9px}.discover-info-grid a,.discover-info-grid button{padding:0;border:0;background:none;color:#e8bd6b;font-size:11px;text-decoration:none}
+@media(max-width:360px){.menu-tools-grid,.discover-info-grid{grid-template-columns:1fr}.menu-tool-card{min-height:105px}}
