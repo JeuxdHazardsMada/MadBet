@@ -38,7 +38,9 @@ insert into public.madbet_game_controls(game_key,game_label,engine_ready) values
  ('foot-virtuel','Foot Virtuel',true),('split-x','Split X',false),('chicken-highway','Chicken Highway',false),
  ('infinity-crash','Infinity Crash',false),('aviashow','AviaShow',false),('nebula-crash','Nebula Crash',false),
  ('balloonx','BalloonX',false),('air-boss','Air Boss',false),('rocketon','Rocketon',false),
- ('dont-crash','Don\'t Crash',false),('helicopterx','HelicopterX',false),('spaceman','Spaceman',false),
+ ('dont-crash', 'Don''t Crash', false),
+('helicopterx', 'HelicopterX', false),
+('spaceman', 'Spaceman', false),
  ('cricketx','CricketX',false),('limbo-rider','Limbo Rider',false)
 on conflict(game_key) do nothing;
 
