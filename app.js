@@ -71,6 +71,7 @@ function showNotice(message, kind='info') {
 }
 async function rawRequest(path, options={}) {
   const response = await fetch(`${API}${path}`, {
+    cache: 'no-store',
     ...options,
     headers: {'Content-Type':'application/json', ...(token ? {Authorization:`Bearer ${token}`} : {}), ...(options.headers || {})}
   });
@@ -165,6 +166,8 @@ function numericAccountId(value) {
 }
 function setUserUI() {
   if (currentUser) localStorage.setItem('klsbet_user', JSON.stringify(currentUser));
+  const adminVisible = canOpenAdmin();
+  document.body.classList.toggle('admin-access-verified', adminVisible);
   const name = currentUser?.fullName || 'Joueur';
   // Certains anciens éléments de profil ne figurent pas dans la version HTML
   // actuelle. Leur absence ne doit jamais interrompre une connexion valide.
@@ -244,7 +247,7 @@ async function refreshAccount() {
   try {
     const {data:{session},error:sessionError}=await sb.auth.getSession();
     if (sessionError) throw sessionError;
-    if (!session) { token=null; refreshToken=null; currentUser=null; adminAccessVerified=false; $('#profileAdminCard')?.setAttribute('hidden',''); return false; }
+    if (!session) { token=null; refreshToken=null; currentUser=null; adminAccessVerified=false; document.body.classList.remove('admin-access-verified'); $('#profileAdminCard')?.setAttribute('hidden',''); return false; }
     token=session.access_token; refreshToken=session.refresh_token;
     localStorage.setItem('klsbet_token',token); localStorage.setItem('klsbet_refresh_token',refreshToken);
     const {data:{user},error:userError}=await sb.auth.getUser();
@@ -279,6 +282,7 @@ async function refreshAccount() {
     // A network/database outage must not erase a valid Supabase session.
     console.warn('Session/profil indisponible:',error.message);
     adminAccessVerified = false;
+    document.body.classList.remove('admin-access-verified');
     const {data:{session}}=await sb.auth.getSession().catch(()=>({data:{session:null}}));
     if (session) {
       token=session.access_token; refreshToken=session.refresh_token;
@@ -1351,21 +1355,14 @@ const aviatorCashGame = (() => {
       if(el('liveCommit'))el('liveCommit').textContent=`Tour #${data.round_no} · Résultat serveur : ${currentMultiplier.toFixed(2)}x · Horodatage : ${data.crashed_at||'—'}.`;
     }else if(now<starts){
       const remaining=Math.max(0,(starts-now)/1000);
-      const previousResult=aviatorHistoryRows?.[0];
-      if(remaining>5.02 && previousResult){
-        phase='CRASHED';currentMultiplier=Number(previousResult.crash_at||1);
-        if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
-        if(el('liveStatus'))el('liveStatus').textContent='TOUR TERMINÉ';
-        setMessage('Résultat confirmé · prochain décollage dans 2 secondes.');
-        resetPlane();
-      }else{
-        phase='WAITING';currentMultiplier=1;
-        if(el('liveMultiplier'))el('liveMultiplier').textContent='1.00x';
-        if(el('liveStatus'))el('liveStatus').textContent='MISES OUVERTES';
-        const countdown=Math.max(0,Math.ceil(remaining));
-        setMessage(countdown>0?`DÉCOLLAGE DANS ${countdown}`:'GO MG');
-        resetPlane();
-      }
+      // Ne jamais réafficher le crash du tour précédent pendant le compte à rebours.
+      // Le résultat historique reste dans la liste, tandis que le nouveau tour repart à 1.00x.
+      phase='WAITING';currentMultiplier=1;
+      if(el('liveMultiplier'))el('liveMultiplier').textContent='1.00x';
+      if(el('liveStatus'))el('liveStatus').textContent='MISES OUVERTES';
+      const countdown=Math.max(0,Math.ceil(remaining));
+      setMessage(countdown>0?`DÉCOLLAGE DANS ${countdown}`:'GO MG');
+      resetPlane();
     }else{
       phase='FLYING';currentMultiplier=Math.exp(((now-starts)/1000)*0.07);
       if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
@@ -1410,6 +1407,7 @@ const aviatorCashGame = (() => {
   let aviatorHistoryRows=[];
   let aviatorHistorySignature='';
   let lastAviatorHistoryRefresh=0;
+  let aviatorHistoryLoading=false;
   function aviatorHistoryButton(x){
     const mult=Number(x.crash_at||0),tone=mult<2?'mult-yellow':mult<10?'mult-green':'mult-red';
     return `<button type="button" class="aviator-history-item ${tone}" data-aviator-proof-round="${escapeHtml(x.round_id)}"><b>${mult.toFixed(2)}x</b><small>#${escapeHtml(x.round_no)}</small></button>`;
@@ -1427,16 +1425,25 @@ const aviatorCashGame = (() => {
     if(more){const rest=aviatorHistoryRows.slice(10,30);const moreHtml=rest.length?rest.map(aviatorHistoryButton).join(''):'<p class="aviator-history-empty">Aucun autre tour disponible.</p>';if(more.dataset.rendered!==moreHtml){more.innerHTML=moreHtml;more.dataset.rendered=moreHtml;}}
   }
   async function loadAviatorHistory(){
-    const list=el('aviatorHistoryStrip');if(!list||!sb)return;
+    const list=el('aviatorHistoryStrip');if(!list||!sb||aviatorHistoryLoading)return;
+    aviatorHistoryLoading=true;
     if(!list.dataset.rendered)list.innerHTML='<p class="aviator-history-empty">Chargement des tours clôturés…</p>';
     try{
-      const data=await api('/aviator/proofs?limit=30');
-      const rows=Array.isArray(data)?data:(Array.isArray(data?.items)?data.items:Array.isArray(data?.proofs)?data.proofs:[]);
-      rows.sort((a,b)=>Number(b.round_no||0)-Number(a.round_no||0) || new Date(b.finished_at||b.created_at||0)-new Date(a.finished_at||a.created_at||0));
-      const signature=rows.map(x=>`${x.round_id}:${x.crash_at??x.crash_multiplier}:${x.round_no}`).join('|');
+      const data=await api('/aviator/proofs?limit=50');
+      const received=Array.isArray(data)?data:(Array.isArray(data?.items)?data.items:Array.isArray(data?.proofs)?data.proofs:[]);
+      const unique=new Map();
+      for(const row of received){
+        const id=String(row?.round_id||row?.id||'');
+        const multiplier=Number(row?.crash_at??row?.crash_multiplier??row?.crashAt);
+        if(!id||!Number.isFinite(multiplier)||multiplier<1.01)continue;
+        if(!unique.has(id))unique.set(id,{...row,round_id:id,crash_at:multiplier});
+      }
+      const rows=[...unique.values()].sort((a,b)=>Number(b.round_no||0)-Number(a.round_no||0) || new Date(b.finished_at||b.created_at||0)-new Date(a.finished_at||a.created_at||0));
+      const signature=rows.map(x=>`${x.round_id}:${x.crash_at}:${x.round_no}`).join('|');
       if(signature!==aviatorHistorySignature){aviatorHistorySignature=signature;aviatorHistoryRows=rows;renderAviatorHistory();}
       else if(!list.dataset.rendered){renderAviatorHistory();}
     }catch(error){if(!list.dataset.rendered)list.innerHTML=`<p class="aviator-history-empty">Historique indisponible : ${escapeHtml(error.message||'erreur de chargement')}</p>`;}
+    finally{aviatorHistoryLoading=false;}
   }
   function closeAviatorHistory(){const modal=el('aviatorHistoryModal');if(modal){modal.hidden=true;document.body.classList.remove('aviator-history-open');}}
   el('aviatorHistoryPageToggle')?.addEventListener('click',()=>{const modal=el('aviatorHistoryModal');if(modal){renderAviatorHistory();modal.hidden=false;document.body.classList.add('aviator-history-open');}});
@@ -1513,7 +1520,23 @@ const aviatorCashGame = (() => {
   });
   async function refreshState(){
     if(busy||!currentUser?.id||!sb)return;busy=true;
-    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}if(now-lastAviatorHistoryRefresh>=3000){lastAviatorHistoryRefresh=now;await loadAviatorHistory();}await refreshCashBalance();}
+    try{
+      const data=await api('/aviator/state');
+      const previousRoundId=lastActivityRoundId;
+      const previousPhase=phase;
+      applyState(data);
+      const now=Date.now();
+      const roundChanged=previousRoundId!==data.round_id;
+      const roundJustFinished=String(data.status||'').toLowerCase()==='crashed'&&previousPhase!=='CRASHED';
+      if(roundJustFinished)await loadAviatorHistory();
+      if(roundChanged||now-lastActivityAt>3000){
+        lastActivityRoundId=data.round_id;lastActivityAt=now;
+        await refreshPublicActivity();
+        if(roundChanged){cachedProof=null;if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true;if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;}
+        if(roundChanged||(data.status==='crashed'&&!cachedProof?.revealed))await loadAviatorProof();
+      }
+      await refreshCashBalance();
+    }
     catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
     finally{busy=false;}
   }
