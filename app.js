@@ -606,12 +606,19 @@ if(crashGrid&&!crashGrid.querySelector('[data-open-minos]'))crashGrid.insertAdja
 })();
 
 const crashExtraGrid = $('#crashExtraGrid');
-if (crashExtraGrid) crashExtraGrid.innerHTML = crashCatalogue.slice(6).map((game, offset) => {
-  const index = offset + 6;
-  const active = game.key === 'aviator' || game.name === 'JetX';
-  const displayName = game.name === 'JetX' ? 'JetAv MG' : game.key === 'aviator' ? 'AviaD MG' : game.name;
-  return `<button type="button" class="crash-game-card art-${game.art} ${active?'is-active':'is-pending'}" data-crash-game="${index}" aria-label="${active?'Ouvrir':'Jeu en attente'} ${displayName}"><span class="crash-art-symbol" aria-hidden="true">${game.mark}</span><span class="crash-art-title">${displayName}</span><span class="crash-game-state">${active?'ACTIF':'EN ATTENTE'}</span></button>`;
-}).join('');
+if (crashExtraGrid) {
+  const groups = [
+    { title: 'PARTIE 01 · JEUX À COEFFICIENT', subtitle: 'Crash games et multiplicateurs', games: crashCatalogue.slice(6, 12), start: 6 },
+    { title: 'PARTIE 02 · JEUX D’ACTION', subtitle: 'Jeux rapides et expériences arcade', games: crashCatalogue.slice(12, 15), start: 12 },
+    { title: 'PARTIE 03 · JEUX SPÉCIAUX', subtitle: 'Autres univers disponibles dans le catalogue', games: crashCatalogue.slice(15), start: 15 }
+  ];
+  crashExtraGrid.innerHTML = groups.map(group => `<section class="crash-catalogue-part"><header><small>${group.title}</small><h2>${group.subtitle}</h2><p>${group.games.length} jeux dans cette partie</p></header><div class="crash-game-grid">${group.games.map((game, offset) => {
+    const index = group.start + offset;
+    const active = ['aviator','jetx','skyme','oriz','protex','splix'].includes(String(game.key || '').toLowerCase()) || game.name === 'JetX';
+    const displayName = game.name === 'JetX' ? 'JetAv MG' : game.key === 'aviator' ? 'AviaD MG' : game.name;
+    return `<button type="button" class="crash-game-card art-${game.art} ${active?'is-active':'is-pending'}" data-crash-game="${index}" aria-label="${active?'Ouvrir':'Jeu en attente'} ${displayName}"><span class="crash-art-symbol" aria-hidden="true">${game.mark}</span><span class="crash-art-title">${displayName}</span><span class="crash-game-state">${active?'ACTIF':'EN ATTENTE'}</span></button>`;
+  }).join('')}</div></section>`).join('');
+}
 crashMoreToggle?.addEventListener('click', () => showView('crash-more'));
 $('#crashMoreBack')?.addEventListener('click', () => showView('games'));
 function showUnavailableCrash(name) {
