@@ -143,6 +143,7 @@ async function showView(view) {
   if (view === 'game') startLive();
   if (view === 'jetx') startJetX();
   window.scrollTo({top:0, behavior:'smooth'});
+  return true;
 }
 async function openGuardedGame(view, gameKey) {
   try {
@@ -401,16 +402,16 @@ $('#authClose').addEventListener('click', () => $('#authDialog').close());
 $('#authSwitch').addEventListener('click', () => openAuth(authMode === 'register' ? 'login' : 'register'));
 function showLoginWelcome(){
   const dialog=$('#loginWelcomeDialog');
-  if(!dialog)return;
+  if(!dialog) return;
   const button=$('#loginWelcomeContinue');
-  if(button && !button.dataset.bound){
+  if(button && button.dataset.madbetBound!=='1'){
     button.addEventListener('click',()=>{ if(dialog.open) dialog.close(); });
-    button.dataset.bound='true';
+    button.dataset.madbetBound='1';
   }
-  // Fenêtre informative non bloquante : l'application est déjà affichée.
+  // Confirmation informative seulement : ne bloque jamais l'accès à l'application.
   if(!dialog.open){
     try { dialog.showModal(); }
-    catch(error) { console.warn('Fenêtre de confirmation indisponible:',error); }
+    catch(error) { console.warn('Confirmation de connexion indisponible:',error); }
   }
 }
 
@@ -458,10 +459,10 @@ $('#authForm').addEventListener('submit', async event => {
         role:'user',isSuspended:false};
       setUserUI();
     }
-    $('#authDialog').close();
-    // Naviguer d'abord vers l'espace principal : aucune boîte de dialogue
-    // ne doit suspendre la transition après une connexion valide.
-    await showView('menu');
+    // L'ouverture de l'espace principal est prioritaire et indépendante de la fenêtre.
+    $('#authDialog')?.close();
+    const opened = await showView('menu');
+    if (opened === false) throw new Error('Connexion réussie, mais ouverture de l’application impossible. Rechargez la page.');
     showNotice('Connexion réussie. Bienvenue sur MadBet.','success');
     showLoginWelcome();
     // Les données secondaires se chargent ensuite sans bloquer la navigation.
