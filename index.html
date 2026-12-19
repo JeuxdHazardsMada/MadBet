@@ -227,6 +227,15 @@
         <form class="admin-search" id="adminSearchForm"><input id="adminSearch" type="search" placeholder="Rechercher par nom ou e-mail" autocomplete="off"><button type="submit">Rechercher</button></form>
         <div id="adminUsers" class="admin-users"><p class="empty">Chargement des comptes…</p></div>
       </section>
+      <section class="admin-module madbet-ad-admin-module" id="madbetAdAdminModule" hidden>
+        <div class="admin-module-head"><div><p class="eyebrow">MADBET MEDIA</p><h2>Gestion des publicités vidéo</h2></div><span class="admin-count">ADMIN</span></div>
+        <p class="madbet-ad-admin-copy">Importez une vidéo MP4, WebM ou OGG. La publication remplace automatiquement la publicité actuellement diffusée.</p>
+        <label class="madbet-ad-admin-field">Titre de la publicité<input id="madbetAdTitle" type="text" maxlength="120" placeholder="Ex. Offre spéciale MadBet"></label>
+        <label class="madbet-ad-admin-field">Fichier vidéo<input id="madbetAdFile" type="file" accept="video/mp4,video/webm,video/ogg"></label>
+        <button type="button" class="admin-refresh madbet-ad-publish" id="madbetAdPublish">Importer et publier</button>
+        <p id="madbetAdAdminFeedback" class="madbet-ad-admin-feedback" role="status">Aucune action en cours.</p>
+        <div id="madbetAdAdminList" class="madbet-ad-admin-list"><p class="empty">Chargement des vidéos…</p></div>
+      </section>
       <section class="admin-module" id="adminCashModule"><div class="admin-module-head"><div><p class="eyebrow">CAISSE</p><h2>Dépôts et retraits en attente</h2></div><button class="admin-refresh" type="button" id="adminCashRefresh">Actualiser</button></div><div id="adminCashRequests" class="admin-cash-requests"><p class="empty">Chargement des demandes…</p></div></section>
       <section class="admin-module" id="adminAuditModule"><div class="admin-module-head"><div><p class="eyebrow">SÉCURITÉ</p><h2>Journal d’administration</h2></div></div><div id="adminAudit" class="admin-audit"><p class="empty">Chargement du journal…</p></div></section>
       <section class="admin-module admin-platform-note"><p class="eyebrow">ÉTAT DE LA PLATEFORME</p><h2>Jeux en ligne &amp; casino</h2><p>Les demandes de dépôt et de retrait sont enregistrées dans un portefeuille séparé et nécessitent une vérification manuelle par l’administrateur. Les jeux restent en mode démonstration : le portefeuille réel n’est pas connecté aux mises des jeux.</p></section>
@@ -235,7 +244,7 @@
 
     <section data-view="menu" hidden class="menu-page menu-restored">
       <section class="menu-games-section">
-        <section class="madbet-ad-stream" aria-label="Publicités vidéo MadBet"><div class="madbet-ad-stream-head"><div><small>MADBET TV</small><h2>Publicités & vidéos</h2><p>Retrouvez ici les vidéos promotionnelles diffusées par MadBet.</p></div><span class="madbet-live-dot">● EN LIGNE</span></div><video id="madbetAdVideo" controls playsinline preload="none" poster="assets/klsbet-logo.svg"><track kind="captions" srclang="fr" label="Français"></video><p id="madbetAdStatus" class="madbet-ad-status">Aucun flux publicitaire n’est actuellement configuré.</p></section>
+        <section class="madbet-ad-stream" aria-label="Publicités vidéo MadBet"><div class="madbet-ad-stream-head"><div><small>MADBET TV</small><h2>Publicités & vidéos</h2><p>Retrouvez ici les vidéos promotionnelles diffusées par MadBet.</p></div><span class="madbet-live-dot">● EN LIGNE</span></div><video id="madbetAdVideo" autoplay muted loop playsinline preload="auto" controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture poster="assets/klsbet-logo.svg"><track kind="captions" srclang="fr" label="Français"></video><p id="madbetAdStatus" class="madbet-ad-status">Aucun flux publicitaire n’est actuellement configuré.</p></section>
         <div class="menu-section-heading"><div><small>À VOUS DE JOUER</small><h2>Jeux actifs</h2></div><span>7 JEUX DISPONIBLES</span></div>
         <div class="menu-active-games">
           <button type="button" class="menu-active-game menu-active-virtual" data-open-virtual><span class="menu-game-logo virtual-menu-mark">⚽</span><span class="menu-game-copy"><b>Foot Virtuel</b><small>Football virtuel · Calendrier partagé</small></span><em><i></i> NOUVEAU</em><strong>→</strong></button>
