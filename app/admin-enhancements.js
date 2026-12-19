@@ -358,7 +358,25 @@
       const bets = node('div','admin-detail-list'); bets.append(node('h3','','5 derniers paris JetX / Aviator GM'));
       (d.recent_bets || []).forEach(bet => bets.append(node('p','',`${bet.game} · Mise ${money(bet.stake)} · Gain ${money(bet.payout)} · ${bet.status} · ${new Date(bet.created_at).toLocaleString('fr-FR')}`)));
       if (!(d.recent_bets || []).length) bets.append(node('p','','Aucun pari récent.')); card.append(bets);
-      const close = node('button','admin-action','Fermer'); close.type = 'button'; close.addEventListener('click',() => dialog.close()); card.append(close);
+      const deleteButton = node('button','admin-action action-suspend','Supprimer définitivement le compte'); deleteButton.type = 'button';
+      deleteButton.addEventListener('click', async () => {
+        const identity = d.email || d.full_name || d.user_id;
+        if (!window.confirm(`ATTENTION : supprimer définitivement le compte ${identity} ? L’utilisateur sera déconnecté et son adresse e-mail sera bloquée pour toute nouvelle inscription. Cette action est irréversible.`)) return;
+        deleteButton.disabled = true; deleteButton.textContent = 'Suppression en cours…';
+        try {
+          const { data, error } = await sb.rpc('madbet_admin_delete_account', { p_user_id: id });
+          if (error) throw error;
+          if (!data?.success || !data?.email_blocked) throw new Error(data?.message || 'La suppression n’a pas été confirmée.');
+          dialog.close();
+          showNotice('Compte supprimé définitivement. Adresse e-mail bloquée.', 'success');
+          usersPage = 1; await loadUsersPage();
+        } catch (error) {
+          deleteButton.disabled = false; deleteButton.textContent = 'Supprimer définitivement le compte';
+          window.alert(`Suppression impossible : ${error.message}`);
+        }
+      });
+      const close = node('button','admin-action','Fermer'); close.type = 'button'; close.addEventListener('click',() => dialog.close());
+      card.append(deleteButton, close);
       dialog.append(card); document.body.append(dialog); dialog.addEventListener('close',() => dialog.remove()); dialog.showModal();
     } catch (e) { window.alert(`Fiche utilisateur indisponible : ${e.message}`); }
   }
