@@ -69,7 +69,7 @@ function showView(view) {
   const footer = document.querySelector('.app-footer');
   if (footer) footer.hidden = false;
   if ($('#bottomNav')) $('#bottomNav').hidden = view === 'auth';
-  document.querySelectorAll('[data-bottom]').forEach(button => button.classList.toggle('active', button.dataset.bottom === view || (view === 'category' && button.dataset.bottom === 'games') || (view === 'jetx' && button.dataset.bottom === 'games') || (view === 'game' && button.textContent.includes('Aviator'))));
+  document.querySelectorAll('[data-bottom]').forEach(button => button.classList.toggle('active', button.dataset.bottom === view || (view === 'category' && button.dataset.bottom === 'games') || ((view === 'game' && button.textContent.includes('Aviator')) || (view === 'jetx' && button.textContent.includes('Casino')))));
   if (view === 'game') startLive();
   if (view === 'jetx') startJetX();
   window.scrollTo({top:0, behavior:'smooth'});
@@ -377,21 +377,6 @@ document.querySelectorAll('[data-casino-info]').forEach(button=>button.addEventL
  panel.innerHTML=`<button type="button" class="category-back" id="closeCasinoInfo">← Retour</button><h3>${item[0]}</h3><p>${item[1]}</p>`;panel.hidden=false;
  $('#closeCasinoInfo').addEventListener('click',()=>{panel.hidden=true;});
  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
-}));
-
-// Rubrique Avantages : pages d’information distinctes, sans modifier les jeux ni les services financiers.
-const avantageDetails={
- bonus:['🎁','Bonus & Cadeaux','Bonus de bienvenue, cadeaux journaliers et offres spéciales seront présentés ici après leur activation officielle.'],
- missions:['🎯','Missions','Retrouvez ici les missions quotidiennes et hebdomadaires, leur progression et les récompenses associées.'],
- vip:['👑','Programme VIP','Consultez votre niveau VIP, votre progression et les privilèges disponibles lorsque le programme sera activé.'],
- referral:['🤝','Parrainage','Votre code de parrainage, vos invitations et leur suivi seront disponibles dans cette rubrique après activation.'],
- ranking:['🏆','Classement','Les classements des joueurs, hebdomadaires et mensuels, seront affichés ici lorsque le service sera disponible.']
-};
-document.querySelectorAll('[data-avantage]').forEach(button=>button.addEventListener('click',()=>{
- const data=avantageDetails[button.dataset.avantage],panel=$('#avantagesDetail'); if(!data||!panel)return;
- panel.innerHTML=`<button type="button" class="avantages-back" id="closeAvantage">← Retour aux avantages</button><div class="avantages-detail-icon">${data[0]}</div><h2>${data[1]}</h2><p>${data[2]}</p>`;
- panel.hidden=false; panel.scrollIntoView({behavior:'smooth',block:'nearest'});
- $('#closeAvantage').addEventListener('click',()=>{panel.hidden=true;});
 }));
 
 // Navigation principale et accès rapides.
