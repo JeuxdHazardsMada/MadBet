@@ -118,9 +118,10 @@ async function showView(view) {
         const { error } = await sb.rpc('madbet_abandon_active_bets', { p_game: gameKey });
         if (error) throw error;
       } catch (error) {
-        console.warn('Abandon de mise non confirmé :', error?.message || error);
-        showNotice('Impossible de confirmer la perte de la mise auprès du serveur. Vérifiez la connexion puis réessayez de quitter.', 'error');
-        return false;
+        // La navigation reste libre même si le RPC de clôture est momentanément indisponible.
+        // Le serveur conserve la responsabilité de sécuriser et régler la mise active.
+        console.warn('Clôture de mise non confirmée avant navigation :', error?.message || error);
+        showNotice('Navigation autorisée. La clôture de la mise sera vérifiée côté serveur.', 'warning');
       }
     }
   }
@@ -137,7 +138,8 @@ async function showView(view) {
       adminCard.hidden = !canOpenAdmin();
       adminCard.setAttribute('aria-hidden', String(!canOpenAdmin()));
     }
-    returnToProfileHome();
+    try { returnToProfileHome(); }
+    catch (error) { console.warn('Initialisation du profil :', error); }
   }
   // Close overlays belonging to the previous game whenever navigation changes.
   if (view !== 'game') { ['aviatorProofModal','aviatorHistoryModal'].forEach(id => { const modal = document.getElementById(id); if (modal) modal.hidden = true; }); document.body.classList.remove('aviator-proof-open','aviator-history-open'); }
@@ -160,12 +162,18 @@ async function openGuardedGame(view, gameKey) {
     if (typeof sb !== 'undefined' && sb?.rpc) {
       const { data, error } = await sb.rpc('madbet_game_is_enabled', { p_game: gameKey });
       if (error) throw error;
-      if (data?.active === false) { showNotice(data.message || 'Jeu en cours de mise à jour. Merci de revenir bientôt.', 'info'); return; }
+      if (data?.active === false) {
+        showNotice(data.message || 'Jeu en cours de mise à jour. Merci de revenir bientôt.', 'info');
+        return false;
+      }
     }
-    showView(view);
   } catch (error) {
-    showNotice(error?.message || 'Impossible de vérifier la disponibilité du jeu.', 'error');
+    // L'échec du contrôle d'état ne doit pas casser les onglets ni l'accès à la page du jeu.
+    // Les opérations de mise restent soumises aux validations serveur.
+    console.warn('Vérification de disponibilité du jeu indisponible :', error?.message || error);
+    showNotice('Vérification temporairement indisponible. Ouverture de la page du jeu.', 'warning');
   }
+  return await showView(view);
 }
 
 function numericAccountId(value) {
@@ -749,7 +757,7 @@ document.addEventListener('click', event => {
 });
 $('#walletShortcut').addEventListener('click', () => { showView('profile'); loadDemoWallet(); setProfileTab('deposit'); });
 
-$('#profileLogout').addEventListener('click', logout);
+$('#profileLogout')?.addEventListener('click', logout);
 $('#adminBack').addEventListener('click', () => showView('menu'));
 
 function adminNode(tag, className, text) {
@@ -2160,7 +2168,7 @@ document.addEventListener('click',async event=>{
 
 
 
-// MadBet v2.5.0 — tours partagés, animation fluide et historique premium.
+// MadBet v3.0.0 — tours partagés, animation fluide et historique premium.
 (()=>{
  const $v=id=>document.getElementById(id);
  const configs={
