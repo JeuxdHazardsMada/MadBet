@@ -794,14 +794,14 @@ async function loadAdminOverview(searchValue) {
 async function loadMadBetAds(){
   const list=$('#adminAdsList');if(!list||!canOpenAdmin())return;
   list.replaceChildren(adminNode('p','empty','Chargement des vidéos…'));
-  const {data,error}=await sb.from('madbet_public_ads').select('id,title,storage_path,is_active,created_at').order('created_at',{ascending:false}).limit(30);
+  const {data,error}=await sb.from('madbet_public_ads').select('id,title,storage_path,active,created_at').order('created_at',{ascending:false}).limit(30);
   if(error){list.replaceChildren(adminNode('p','empty',`Vidéos indisponibles : ${error.message}`));return;}
   list.replaceChildren();
   if(!data?.length){list.append(adminNode('p','empty','Aucune vidéo publicitaire publiée.'));return;}
   data.forEach(ad=>{
     const row=adminNode('article','admin-ad-row');
     const meta=adminNode('div','admin-ad-meta');
-    meta.append(adminNode('strong','',ad.title||'Publicité MadBet'),adminNode('small','',`${ad.is_active?'En diffusion':'Archivée'} · ${new Date(ad.created_at).toLocaleString('fr-FR')}`));
+    meta.append(adminNode('strong','',ad.title||'Publicité MadBet'),adminNode('small','',`${ad.active?'En diffusion':'Archivée'} · ${new Date(ad.created_at).toLocaleString('fr-FR')}`));
     const remove=adminNode('button','admin-action action-suspend','Supprimer');remove.type='button';
     remove.addEventListener('click',async()=>{
       if(!canOpenAdmin())return;
@@ -821,7 +821,7 @@ async function loadMadBetAds(){
 async function loadActiveMadBetAd(){
   const player=$('#madbetPublicAd');if(!player||!sb)return;
   try{
-    const {data,error}=await sb.from('madbet_public_ads').select('public_url,title').eq('is_active',true).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    const {data,error}=await sb.from('madbet_public_ads').select('public_url,title').eq('active',true).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(error)throw error;
     if(!data?.public_url){player.pause();player.removeAttribute('src');player.load();player.closest('.madbet-ad-card')?.setAttribute('hidden','');return;}
     player.closest('.madbet-ad-card')?.removeAttribute('hidden');
@@ -844,9 +844,9 @@ $('#adminAdUploadForm')?.addEventListener('submit',async event=>{
     const {error:uploadError}=await sb.storage.from('madbet-public-ads').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'});
     if(uploadError)throw uploadError;
     const {data:publicData}=sb.storage.from('madbet-public-ads').getPublicUrl(path);
-    const {error:deactivateError}=await sb.from('madbet_public_ads').update({is_active:false}).eq('is_active',true);
+    const {error:deactivateError}=await sb.from('madbet_public_ads').update({active:false}).eq('active',true);
     if(deactivateError)throw deactivateError;
-    const {error:insertError}=await sb.from('madbet_public_ads').insert({title,storage_path:path,public_url:publicData.publicUrl,is_active:true,created_by:currentUser.id});
+    const {error:insertError}=await sb.from('madbet_public_ads').insert({title,storage_path:path,public_url:publicData.publicUrl,active:true,created_by:currentUser.id});
     if(insertError)throw insertError;
     $('#adminAdUploadForm').reset();showNotice('Publicité publiée. La nouvelle vidéo remplace automatiquement la précédente.','success');await loadMadBetAds();await loadActiveMadBetAd();
   }catch(e){showNotice(`Publication impossible : ${e.message}`,'error');}
