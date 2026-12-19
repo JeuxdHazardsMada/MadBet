@@ -65,17 +65,49 @@
       <div class="discover-hero"><div><small>MADBET</small><h2>Bienvenue sur MadBet.</h2><p>Retrouvez tous les jeux actifs dans la rubrique Jeux.</p><button type="button" data-bottom="menu">Accéder aux jeux →</button></div><b>♛</b></div>
     </section>
 
-    <section data-view="games" hidden class="section discover-page">
-      <header class="discover-header"><div><small>MADBET · DÉCOUVRIR</small><h1>Découvrir MadBet</h1></div><span>✦</span></header>
-      <div class="discover-hero"><div><small>VOTRE ESPACE MADBET</small><h2>Tout ce dont vous avez besoin.</h2><p>Retrouvez les nouveautés, l’assistance et les informations utiles de votre plateforme.</p></div><b>♛</b></div>
-
-      <div class="discover-info-grid">
-        <article><span>✨</span><h3>Nouveautés</h3><p>Consultez les annonces et les nouveautés de MadBet.</p><button type="button" data-discover-panel="news">Voir les nouveautés →</button></article>
-        <article><span>🎧</span><h3>Assistance</h3><p>Choisissez votre opérateur pour contacter notre équipe.</p><button type="button" data-open-contact>Contacter MadBet →</button></article>
-        <article><span>🛡️</span><h3>Jeu responsable</h3><p>Jouez avec modération et gardez le contrôle de votre activité.</p><button type="button" data-discover-panel="responsible">En savoir plus →</button></article>
-        <article><span>👤</span><h3>Mon compte</h3><p>Accédez à vos dépôts, retraits et à leur historique.</p><button type="button" data-bottom="profile">Ouvrir mon compte →</button></article>
-        <article><span>ℹ️</span><h3>À propos de MadBet</h3><p>Découvrez les informations générales de la plateforme.</p><button type="button" data-discover-panel="about">Consulter →</button></article>
-      </div><section class="discover-dynamic-panel" id="discoverDynamicPanel" hidden aria-live="polite"></section>
+    <section data-view="games" hidden class="section madbet-games-page">
+      <header class="madbet-games-hero">
+        <div><small>MADBET · UNIVERS DES JEUX</small><h1>Choisissez votre jeu</h1><p>Retrouvez vos jeux, leurs informations et accédez directement à l’expérience de jeu.</p></div>
+        <span class="madbet-games-hero-mark" aria-hidden="true">♛</span>
+      </header>
+      <div class="madbet-games-toolbar">
+        <div><small>CATALOGUE MADBET</small><h2>Jeux disponibles</h2></div>
+        <span class="madbet-games-count"><i></i> 7 JEUX</span>
+      </div>
+      <div class="madbet-games-grid">
+        <button type="button" class="madbet-game-tile game-virtual" data-open-virtual>
+          <span class="madbet-game-art">⚽</span><span class="madbet-game-status is-new">NOUVEAU</span>
+          <b>Foot Virtuel</b><small>Football virtuel · Calendrier partagé</small><span class="madbet-game-meta"><i></i> Rencontres en direct</span><strong>Découvrir le jeu <em>→</em></strong>
+        </button>
+        <button type="button" class="madbet-game-tile game-jetx" data-menu-open-jetx>
+          <span class="madbet-game-art">🚀</span><span class="madbet-game-status">ACTIF</span>
+          <b>JetAv MG</b><small>Jeu à coefficient · Tours partagés</small><span class="madbet-game-meta"><i></i> Tours automatiques</span><strong>Jouer maintenant <em>→</em></strong>
+        </button>
+        <button type="button" class="madbet-game-tile game-aviad" data-open-aviator>
+          <span class="madbet-game-art">✈️</span><span class="madbet-game-status">ACTIF</span>
+          <b>AviaD MG</b><small>Jeu à coefficient · En direct</small><span class="madbet-game-meta"><i></i> Multiplicateur en direct</span><strong>Jouer maintenant <em>→</em></strong>
+        </button>
+        <button type="button" class="madbet-game-tile game-skyme" data-menu-open-v30="skyme">
+          <span class="madbet-game-art">☁️</span><span class="madbet-game-status">ACTIF</span>
+          <b>SkyMe MG</b><small>Jeu à coefficient · Moteur MadBet</small><span class="madbet-game-meta"><i></i> Partie rapide</span><strong>Jouer maintenant <em>→</em></strong>
+        </button>
+        <button type="button" class="madbet-game-tile game-oriz" data-menu-open-v30="oriz">
+          <span class="madbet-game-art">◎</span><span class="madbet-game-status">ACTIF</span>
+          <b>OriZ MG</b><small>Jeu à coefficient · Moteur MadBet</small><span class="madbet-game-meta"><i></i> Partie rapide</span><strong>Jouer maintenant <em>→</em></strong>
+        </button>
+        <button type="button" class="madbet-game-tile game-protex" data-menu-open-v30="protex">
+          <span class="madbet-game-art">🚀</span><span class="madbet-game-status">ACTIF</span>
+          <b>ProteX</b><small>Jeu à coefficient · Moteur MadBet</small><span class="madbet-game-meta"><i></i> Partie rapide</span><strong>Jouer maintenant <em>→</em></strong>
+        </button>
+        <button type="button" class="madbet-game-tile game-splix" data-menu-open-v30="splix">
+          <span class="madbet-game-art">✂️</span><span class="madbet-game-status">ACTIF</span>
+          <b>SpliX MG</b><small>Jeu à coefficient · Moteur MadBet</small><span class="madbet-game-meta"><i></i> Partie rapide</span><strong>Jouer maintenant <em>→</em></strong>
+        </button>
+      </div>
+      <section class="madbet-games-help">
+        <span>🛡️</span><div><b>Jouez en toute maîtrise</b><p>Vérifiez votre solde avant de commencer et jouez de manière responsable. Les jeux sont réservés aux personnes majeures selon les conditions de MadBet.</p></div>
+        <button type="button" data-bottom="profile">Mon compte →</button>
+      </section>
     </section>
     <section data-view="keno" hidden class="section keno-page">
       <header class="keno-header"><button type="button" id="kenoBack">‹</button><div><small>MADBET</small><h1 class="game-logo-title"><img src="assets/kenod-mg-logo.svg" alt="KenoD MG"></h1></div><strong id="kenoBalance">— MGA</strong></header>

@@ -203,7 +203,11 @@ function numericAccountId(value) {
   return String(Math.abs(hash>>>0)).padStart(10,'0').slice(0,10);
 }
 function setUserUI() {
-  if (currentUser) localStorage.setItem('klsbet_user', JSON.stringify(currentUser));
+  if (currentUser) {
+    // Cache d'affichage propre à chaque compte : aucun profil précédent ne sert de repli.
+    localStorage.setItem(`klsbet_user_${currentUser.id}`, JSON.stringify(currentUser));
+    localStorage.removeItem('klsbet_user');
+  }
   const name = currentUser?.fullName || 'Joueur';
   // Certains anciens éléments de profil ne figurent pas dans la version HTML
   // actuelle. Leur absence ne doit jamais interrompre une connexion valide.
@@ -290,6 +294,26 @@ async function refreshAccount() {
     localStorage.setItem('klsbet_token',token); localStorage.setItem('klsbet_refresh_token',refreshToken);
     const {data:{user},error:userError}=await sb.auth.getUser();
     if (userError || !user) throw userError || new Error('Session utilisateur invalide.');
+    const previousAccountId = currentUser?.id || null;
+    if (previousAccountId && previousAccountId !== user.id) {
+      // Ne jamais conserver les soldes, les canaux Realtime ou les vues de l'ancien compte.
+      try { if (presenceChannel && presenceClient) await presenceClient.removeChannel(presenceChannel); } catch {}
+      presenceChannel = null;
+      try { if (accountRealtimeChannel) await sb.removeChannel(accountRealtimeChannel); } catch {}
+      accountRealtimeChannel = null;
+      demoBalance = 0; cashBalance = 0; adminAccessVerified = false;
+      currentUser = null;
+      localStorage.removeItem('klsbet_user');
+      localStorage.removeItem('klsbet_last_view');
+      const oldProfilePanel = $('#profilePanel');
+      if (oldProfilePanel) {
+        oldProfilePanel.replaceChildren();
+        const title = document.createElement('h2'); title.textContent = 'Historique des dépôts et retraits';
+        const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = 'Les opérations de ce compte apparaîtront ici.';
+        oldProfilePanel.append(title, empty);
+      }
+      ['#profileBalance','#demoBalance','#cashBalance'].forEach(selector => { const el=$(selector); if(el) el.textContent='— MGA'; });
+    }
     let profile=null, access=null;
     try {
       const {data,error}=await sb.rpc('klsbet_my_admin_access');
@@ -432,12 +456,14 @@ function openAuth(mode='login') {
 async function logout() {
   // Fermer immédiatement l'espace local : la réponse réseau Supabase ne bloque plus l'interface.
   const oldPresence = presenceChannel;
-  presenceChannel = null;
+  const oldAccountChannel = accountRealtimeChannel;
+  presenceChannel = null; accountRealtimeChannel = null;
+  demoBalance = 0; cashBalance = 0;
   token=null; refreshToken=null; currentUser=null; adminAccessVerified=false;
   localStorage.removeItem('klsbet_token'); localStorage.removeItem('klsbet_refresh_token'); localStorage.removeItem('klsbet_user'); localStorage.removeItem('klsbet_last_view');
   showView('auth');
   // Nettoyage distant en arrière-plan, sans retarder la déconnexion visible.
-  void (async()=>{ try { if (oldPresence && presenceClient) await presenceClient.removeChannel(oldPresence); } catch {} try { if (sb) await sb.auth.signOut({scope:'local'}); } catch {} })();
+  void (async()=>{ try { if (oldPresence && presenceClient) await presenceClient.removeChannel(oldPresence); } catch {} try { if (oldAccountChannel && sb) await sb.removeChannel(oldAccountChannel); } catch {} try { if (sb) await sb.auth.signOut({scope:'local'}); } catch {} })();
 }
 
 $('#openLogin').addEventListener('click', () => openAuth('login'));
