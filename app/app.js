@@ -370,6 +370,7 @@ document.addEventListener('click',event=>{const button=event.target.closest('[da
 function openAuth(mode='login') {
   authMode = mode;
   $('#authTitle').textContent = mode === 'register' ? 'Créer un compte' : mode === 'verify' ? 'Vérification de l’e-mail' : 'Connexion';
+  document.querySelectorAll('.auth-step').forEach((step,index)=>{step.classList.toggle('is-current',index===(mode==='verify'?2:mode==='register'?0:1));step.classList.toggle('is-complete',mode==='verify'&&index<2);});
   $('#authSubtitle').textContent = mode === 'register' ? 'Créez votre espace.' : mode === 'verify' ? 'Saisissez le code envoyé à votre adresse e-mail.' : 'Accédez à votre espace.';
   $('#fullNameField').hidden = mode !== 'register';
   $('#ageField').hidden = mode !== 'register';
@@ -659,9 +660,16 @@ document.querySelectorAll('[data-discover-panel]').forEach(button => button.addE
   }[button.dataset.discoverPanel];
   if(!content)return;
   panel.innerHTML=`<button type="button" class="discover-panel-close" aria-label="Fermer">×</button><h2>${content[0]}</h2><p>${content[1]}</p>`;
-  panel.hidden=false; panel.querySelector('button').addEventListener('click',()=>{panel.hidden=true;});
+  panel.hidden=false; panel.classList.add('is-open'); document.body.classList.add('discover-subpage-open');
+  panel.querySelector('button').addEventListener('click',()=>{panel.hidden=true;panel.classList.remove('is-open');document.body.classList.remove('discover-subpage-open');});
   panel.scrollIntoView({behavior:'smooth',block:'nearest'});
 }));
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const panel = document.getElementById('discoverDynamicPanel');
+  if (panel && !panel.hidden) { panel.hidden = true; panel.classList.remove('is-open'); document.body.classList.remove('discover-subpage-open'); }
+});
 
 // Navigation principale et accès rapides.
 document.querySelectorAll('[data-bottom]').forEach(button => button.addEventListener('click', () => {
@@ -672,7 +680,11 @@ document.querySelectorAll('[data-bottom]').forEach(button => button.addEventList
 }));
 $('#walletShortcut').addEventListener('click', () => { showView('profile'); loadDemoWallet(); setProfileTab('deposit'); });
 
-$('#profileLogout')?.addEventListener('click', logout);
+$('#profileLogout')?.addEventListener('click', async () => {
+  const confirmed = window.confirm('Voulez-vous vraiment vous déconnecter de MadBet ? Votre session sera fermée sur cet appareil.');
+  if (!confirmed) return;
+  await logout();
+});
 $('#adminBack').addEventListener('click', () => showView('menu'));
 
 function adminNode(tag, className, text) {
