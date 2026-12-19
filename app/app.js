@@ -455,9 +455,12 @@ $('#authForm').addEventListener('submit', async event => {
         role:'user',isSuspended:false};
       setUserUI();
     }
+    // Afficher l’espace MadBet immédiatement après l’authentification.
+    // La confirmation est une fenêtre de bienvenue au-dessus de l’application,
+    // elle ne doit jamais bloquer la navigation depuis l’écran Auth.
     $('#authDialog').close();
-    await showLoginWelcome();
     await showView('menu');
+    showLoginWelcome();
     showNotice('Connexion réussie. Bienvenue sur MadBet.','success');
     // Les données secondaires se chargent ensuite sans bloquer la navigation.
     refreshAccount().then(ok=>{
