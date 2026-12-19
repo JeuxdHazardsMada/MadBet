@@ -32,7 +32,7 @@ begin
   from (
     select * from public.klsbet_game_rounds
     where game='aviator'
-      and starts_at + (ln(crash_at::double precision)/0.07::double precision)*interval '1 second' <= now()
+      and starts_at + (ln(crash_at::double precision)/0.07::double precision)*interval '1 second' + interval '3 seconds' <= now()
     order by round_no desc
     limit greatest(1,least(coalesce(p_limit,30),100))
   ) r;
@@ -50,7 +50,7 @@ declare r public.klsbet_game_rounds%rowtype; v_revealed boolean;
 begin
   select * into r from public.klsbet_game_rounds where id=p_round_id and game='aviator';
   if not found then return jsonb_build_object('available',false,'message','Preuve introuvable.'); end if;
-  v_revealed := now() >= r.starts_at + (ln(r.crash_at::double precision)/0.07::double precision)*interval '1 second';
+  v_revealed := now() >= r.starts_at + (ln(r.crash_at::double precision)/0.07::double precision)*interval '1 second' + interval '3 seconds';
   return jsonb_build_object(
     'available',true,
     'revealed',v_revealed,
