@@ -11,8 +11,9 @@ create table if not exists public.madbet_public_ads (
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default clock_timestamp()
 );
-create unique index if not exists madbet_public_ads_one_active
-  on public.madbet_public_ads ((active)) where active;
+drop index if exists public.madbet_public_ads_one_active;
+create unique index madbet_public_ads_one_active
+  on public.madbet_public_ads (active) where active = true;
 alter table public.madbet_public_ads enable row level security;
 create or replace function public.madbet_is_admin()
 returns boolean language sql stable security definer set search_path = '' as $fn$
