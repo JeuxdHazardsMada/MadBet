@@ -659,7 +659,7 @@ document.querySelectorAll('[data-bottom]').forEach(button => button.addEventList
 }));
 $('#walletShortcut').addEventListener('click', () => { showView('profile'); loadDemoWallet(); setProfileTab('deposit'); });
 
-$('#profileLogout').addEventListener('click', logout);
+$('#profileLogout')?.addEventListener('click', logout);
 $('#adminBack').addEventListener('click', () => showView('menu'));
 
 function adminNode(tag, className, text) {
