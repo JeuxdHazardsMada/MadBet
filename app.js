@@ -1227,7 +1227,7 @@ const aviatorCashGame = (() => {
         resetPlane();
       }
     }else{
-      phase='FLYING';currentMultiplier=Math.exp(((now-starts)/1000)*0.115);
+      phase='FLYING';currentMultiplier=Math.exp(((now-starts)/1000)*0.06);
       if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
       if(el('liveStatus'))el('liveStatus').textContent='EN VOL';
       setMessage('Le tour continue. Vous pouvez encaisser vos mises actives.');setPlane(currentMultiplier);
@@ -1260,7 +1260,6 @@ const aviatorCashGame = (() => {
   }
   async function refreshPublicActivity(){
     if(!sb||!currentUser?.id)return;
-    loadAviatorHistory();
     if(!round?.round_id)return;
     const data=await api(`/aviator/round/${encodeURIComponent(round.round_id)}/activity`);
     publicActivity=data||publicActivity;
@@ -1372,12 +1371,12 @@ const aviatorCashGame = (() => {
   });
   async function refreshState(){
     if(busy||!currentUser?.id||!sb)return;busy=true;
-    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){await loadAviatorHistory();cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
+    try{const data=await api('/aviator/state');const previousRoundId=lastActivityRoundId;const previousPhase=phase;applyState(data);const now=Date.now();const roundChanged=previousRoundId!==data.round_id;const roundJustFinished=String(data.status||'').toLowerCase()==='crashed'&&previousPhase!=='CRASHED';if(roundJustFinished)await loadAviatorHistory();if(roundChanged||now-lastActivityAt>3000){lastActivityRoundId=data.round_id;lastActivityAt=now;await refreshPublicActivity();if(roundChanged){cachedProof=null; if(el('proofRevealPanel'))el('proofRevealPanel').hidden=true; if(el('verifyAviatorProof'))el('verifyAviatorProof').disabled=true;} if(roundChanged || (data.status==='crashed' && !cachedProof?.revealed)){await loadAviatorProof();}}await refreshCashBalance();}
     catch(e){if(el('liveStatus'))el('liveStatus').textContent='CONNEXION';setMessage(e.message||'Connexion au serveur impossible.');}
     finally{busy=false;}
   }
-  window.addEventListener('online',()=>{refreshState();loadAviatorHistory();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.querySelector('[data-view="game"]:not([hidden])')){refreshState();loadAviatorHistory();}});
+  window.addEventListener('online',()=>{refreshState();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.querySelector('[data-view="game"]:not([hidden])')){refreshState();}});
   async function refreshCashBalance(){
     if(!currentUser?.id||!sb)return;
     const {data,error}=await sb.from('cash_wallets').select('balance').eq('user_id',currentUser.id).maybeSingle();
@@ -1416,7 +1415,7 @@ const aviatorCashGame = (() => {
   ['demoStakeOne','demoStakeTwo'].forEach(id=>el(id)?.addEventListener('input',updateCards));
   function start(){
     if(pollTimer){KLSBET_AUDIO.play('aviator',phase);return;}
-    KLSBET_AUDIO.unlock();updateWallet();loadAviatorHistory();refreshState();
+    KLSBET_AUDIO.unlock();updateWallet();refreshState();
     pollTimer=setInterval(refreshState,700);
     const animate=()=>{
       if(phase==='WAITING'&&round){
@@ -1428,7 +1427,7 @@ const aviatorCashGame = (() => {
         const elapsed=(Date.now()+serverOffsetMs-new Date(round.starts_at).getTime())/1000;
         // Same frame-driven interpolation style as JetAv: server-synchronised clock,
         // smooth repaint every animation frame, no dependency on the 700ms poll.
-        currentMultiplier=Math.exp(Math.max(0,elapsed)*0.115);
+        currentMultiplier=Math.exp(Math.max(0,elapsed)*0.06);
         if(el('liveMultiplier'))el('liveMultiplier').textContent=`${currentMultiplier.toFixed(2)}x`;
         setPlane(currentMultiplier);updateCards();
         ['one','two'].forEach(key=>{
