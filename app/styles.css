@@ -1247,27 +1247,3 @@ body.aviator-history-open{overflow:hidden}
 .vf-wallet-card>div{display:flex;flex-direction:column;gap:5px}.vf-wallet-card small{font-size:9px;color:#e5c36b}.vf-wallet-card strong{font-size:20px;color:#fff}.vf-wallet-card span{font-size:10px;color:#aeb8c8}
 .vf-wallet-card button{padding:9px 11px;border:1px solid #80672c;border-radius:9px;background:#342b18;color:#f5d982;font-size:10px;font-weight:800}
 @media(max-width:560px){.vf-market-grid{grid-template-columns:1fr}.vf-wallet-card{align-items:flex-start;flex-direction:column}.vf-wallet-card button{width:100%}.vf-status{align-items:flex-start;flex-direction:column}}
-
-
-/* KLSBET — nouvel onglet Avantages remplaçant Casino dans la navigation basse. */
-.avantages-page{padding:18px 14px 28px;color:#f4f7f4}
-.avantages-heading{padding:8px 2px 18px}
-.avantages-kicker{color:#c9a95d;font-size:10px;font-weight:900;letter-spacing:2px}
-.avantages-heading h1{margin:7px 0 5px;font-size:28px;letter-spacing:-.5px}
-.avantages-heading p{margin:0;color:#aab6ae;font-size:12px;line-height:1.6}
-.avantages-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.avantage-card{min-height:150px;display:flex;flex-direction:column;align-items:flex-start;gap:13px;padding:15px 13px;border:1px solid #2d4034;border-radius:16px;background:linear-gradient(145deg,#1a2920,#101713);color:#f4f7f4;text-align:left;box-shadow:0 8px 22px #0003;cursor:pointer}
-.avantage-card:last-child{grid-column:1/-1;min-height:112px}
-.avantage-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid #5b5030;border-radius:13px;background:linear-gradient(145deg,#3a3320,#24271d);font-size:22px}
-.avantage-card>span:nth-child(2){display:grid;gap:6px;min-width:0}
-.avantage-card b{font-size:13px;line-height:1.25}
-.avantage-card small{color:#aab6ae;font-size:10px;line-height:1.45}
-.avantage-card>strong{align-self:flex-end;margin-top:auto;color:#d9bd73;font-size:19px}
-.avantages-note{margin:16px 2px 0;padding:12px;border:1px solid #344236;border-radius:12px;background:#151e18;color:#aebbb1;font-size:11px;line-height:1.55}
-.avantages-detail{margin-top:16px;padding:17px;border:1px solid #3c503f;border-radius:15px;background:#17231b;color:#f4f7f4}
-.avantages-detail[hidden]{display:none}
-.avantages-back{padding:8px 0;border:0;background:none;color:#d7bd79;font:inherit;font-size:12px;font-weight:800}
-.avantages-detail-icon{margin-top:15px;font-size:30px}
-.avantages-detail h2{margin:8px 0;font-size:20px}
-.avantages-detail p{color:#b9c5bc;font-size:13px;line-height:1.7}
-@media(max-width:360px){.avantages-grid{gap:8px}.avantage-card{padding:12px 10px;min-height:140px}.avantage-card b{font-size:11px}}
