@@ -36,6 +36,22 @@
   </header>
   <div id="notice" class="notice" hidden role="alert"></div>
   <main>
+    <section data-view="game-maintenance" hidden class="game-maintenance-view" aria-live="polite" aria-labelledby="gameMaintenanceTitle">
+      <div class="game-maintenance-shell">
+        <div class="game-maintenance-brand"><span class="game-maintenance-crown">♛</span><span>MADBET <b>PREMIUM</b></span></div>
+        <div data-maintenance-loading class="game-maintenance-loading"><span class="maintenance-spinner" aria-hidden="true"></span><h1>Préparation de votre espace</h1><p>Veuillez patienter quelques instants…</p></div>
+        <div data-maintenance-content hidden class="game-maintenance-content">
+          <span class="maintenance-status-icon" aria-hidden="true">◷</span>
+          <p class="maintenance-eyebrow">INFORMATION · GAME ARENA</p>
+          <h1 id="gameMaintenanceTitle">Jeu temporairement indisponible</h1>
+          <p data-maintenance-message class="maintenance-message">Jeu en cours de mise à jour. Merci de revenir bientôt.</p>
+          <div class="maintenance-divider"></div>
+          <p class="maintenance-hint">Notre équipe effectue les vérifications nécessaires. Merci de votre patience.</p>
+          <button type="button" class="maintenance-return-btn" data-maintenance-return><span aria-hidden="true">←</span> Confirmer et revenir aux Jeux</button>
+        </div>
+        <div class="game-maintenance-footer"><span>✦</span> MADBET · VOTRE UNIVERS DE JEUX <span>✦</span></div>
+      </div>
+    </section>
     <section data-view="auth" class="auth-welcome">
       <div class="auth-brand"><img src="assets/klsbet-logo.svg" alt="MadBet"></div>
       <p class="eyebrow">VOTRE ESPACE DE DIVERTISSEMENT</p><h1>Bienvenue</h1>
