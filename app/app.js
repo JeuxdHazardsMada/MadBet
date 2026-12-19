@@ -401,14 +401,17 @@ $('#authClose').addEventListener('click', () => $('#authDialog').close());
 $('#authSwitch').addEventListener('click', () => openAuth(authMode === 'register' ? 'login' : 'register'));
 function showLoginWelcome(){
   const dialog=$('#loginWelcomeDialog');
-  if(!dialog)return Promise.resolve();
-  return new Promise(resolve=>{
-    const finish=()=>{if(dialog.open)dialog.close();resolve();};
-    const button=$('#loginWelcomeContinue');
-    button?.addEventListener('click',finish,{once:true});
-    dialog.addEventListener('cancel',event=>{event.preventDefault();},{once:true});
-    if(!dialog.open)dialog.showModal();
-  });
+  if(!dialog)return;
+  const button=$('#loginWelcomeContinue');
+  if(button && !button.dataset.bound){
+    button.addEventListener('click',()=>{ if(dialog.open) dialog.close(); });
+    button.dataset.bound='true';
+  }
+  // Fenêtre informative non bloquante : l'application est déjà affichée.
+  if(!dialog.open){
+    try { dialog.showModal(); }
+    catch(error) { console.warn('Fenêtre de confirmation indisponible:',error); }
+  }
 }
 
 $('#authForm').addEventListener('submit', async event => {
@@ -455,13 +458,12 @@ $('#authForm').addEventListener('submit', async event => {
         role:'user',isSuspended:false};
       setUserUI();
     }
-    // Afficher l’espace MadBet immédiatement après l’authentification.
-    // La confirmation est une fenêtre de bienvenue au-dessus de l’application,
-    // elle ne doit jamais bloquer la navigation depuis l’écran Auth.
     $('#authDialog').close();
+    // Naviguer d'abord vers l'espace principal : aucune boîte de dialogue
+    // ne doit suspendre la transition après une connexion valide.
     await showView('menu');
-    showLoginWelcome();
     showNotice('Connexion réussie. Bienvenue sur MadBet.','success');
+    showLoginWelcome();
     // Les données secondaires se chargent ensuite sans bloquer la navigation.
     refreshAccount().then(ok=>{
       if (ok===false) console.warn('Session MadBet non restaurée après la connexion.');
