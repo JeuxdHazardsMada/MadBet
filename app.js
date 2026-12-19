@@ -108,20 +108,18 @@ async function showView(view) {
   const previousView = document.querySelector('[data-view]:not([hidden])')?.dataset.view || null;
   const activeGameViews = new Set(['game','jetx','v29-game','minos']);
   if (previousView && previousView !== view && activeGameViews.has(previousView) && typeof sb !== 'undefined' && sb?.rpc) {
-    // Abandon only the active ticket(s) belonging to the game being left.
+    // Wait for the server to settle the active bet before hiding the game.
     const gameKey = previousView === 'game' ? 'aviator'
       : previousView === 'jetx' ? 'jetx'
       : previousView === 'minos' ? 'minos'
       : document.querySelector('[data-view="v29-game"]')?.dataset.game;
     if (gameKey && ['aviator','jetx','skyme','oriz','protex','splix','minos'].includes(gameKey)) {
       try {
-        // Wait for server settlement before hiding the game view.
-        const { data, error } = await sb.rpc('madbet_abandon_active_bets', { p_game: gameKey });
+        const { error } = await sb.rpc('madbet_abandon_active_bets', { p_game: gameKey });
         if (error) throw error;
-        console.info('Abandon confirmé:', data);
       } catch (error) {
-        console.error('Abandon non confirmé :', error?.message || error);
-        showNotice('Impossible de confirmer la clôture de votre mise. Vérifiez votre connexion avant de quitter.', 'error');
+        console.warn('Abandon de mise non confirmé :', error?.message || error);
+        showNotice('Impossible de confirmer la perte de la mise auprès du serveur. Vérifiez la connexion puis réessayez de quitter.', 'error');
         return false;
       }
     }
@@ -144,7 +142,6 @@ async function showView(view) {
   if (view === 'game') startLive();
   if (view === 'jetx') startJetX();
   window.scrollTo({top:0, behavior:'smooth'});
-  return true;
 }
 async function openGuardedGame(view, gameKey) {
   try {
@@ -158,29 +155,6 @@ async function openGuardedGame(view, gameKey) {
     showNotice(error?.message || 'Impossible de vérifier la disponibilité du jeu.', 'error');
   }
 }
-
-// Best-effort protection for browser close/reload. In-app navigation awaits the RPC in showView().
-function installGameAbandonKeepalive() {
-  let sentForPage = false;
-  window.addEventListener('pagehide', () => {
-    if (sentForPage || !sb || !token) return;
-    const visible = document.querySelector('[data-view]:not([hidden])')?.dataset.view || '';
-    const keys = { game: 'aviator', jetx: 'jetx', minos: 'minos' };
-    let gameKey = keys[visible];
-    if (visible === 'v29-game') gameKey = document.querySelector('[data-view="v29-game"]')?.dataset.game || '';
-    if (!['aviator','jetx','skyme','oriz','protex','splix','minos'].includes(gameKey)) return;
-    const supabaseUrl = window.KLSBET_SUPABASE_URL || window.MadBet_SUPABASE_URL;
-    const anonKey = window.KLSBET_SUPABASE_KEY || window.MadBet_SUPABASE_KEY;
-    if (!supabaseUrl || !anonKey) return;
-    sentForPage = true;
-    fetch(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/madbet_abandon_active_bets`, {
-      method: 'POST', keepalive: true,
-      headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ p_game: gameKey })
-    }).catch(error => console.warn('Abandon keepalive non confirmé :', error?.message || error));
-  });
-}
-installGameAbandonKeepalive();
 
 function numericAccountId(value) {
   const source=String(value||'klsbet-user'); let hash=2166136261;
@@ -577,6 +551,8 @@ function showUnavailableCrash(name) {
   $('#categoryDetailContent [data-back-games]')?.addEventListener('click',()=>showView('games'));
 }
 document.addEventListener('click',async event=>{
+  const menuV30=event.target.closest('[data-menu-open-v30]');
+  if(menuV30){const key=String(menuV30.dataset.menuOpenV30||'').toLowerCase();if(['skyme','oriz','protex','splix'].includes(key)){try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:key});if(error)throw error;if(data?.active===false){showNotice(data.message||'Jeu temporairement indisponible.','info');return;}window.MADBET_V30_OPEN?.(key);}catch(error){showNotice(error?.message||'Impossible de vérifier le jeu.','error');}}return;}
   const keno=event.target.closest('[data-open-keno]');if(keno){window.KLSBET_KENO_OPEN?.();return;}const minos=event.target.closest('[data-open-minos]');if(minos){window.KLSBET_MINOS_OPEN?.();return;}
   const button=event.target.closest('[data-crash-game]'); if(!button)return;
   const game=crashCatalogue[Number(button.dataset.crashGame)]; if(!game)return;
@@ -2090,6 +2066,6 @@ document.addEventListener('click',async event=>{
  $v('v30HistoryPrev')?.addEventListener('click',async()=>{if(historyPage>0){historyPage--;try{await loadHistoryPage();}catch(e){message(e.message||'Chargement de l’historique impossible.');}}});
  $v('v30HistoryNext')?.addEventListener('click',async()=>{historyPage++;try{await loadHistoryPage();}catch(e){historyPage=Math.max(0,historyPage-1);message(e.message||'Chargement de l’historique impossible.');}});
  function stop(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}if(visualTimer){clearInterval(visualTimer);visualTimer=null;}closePremiumHistory();game=null;round=null;ownBets=[];delete document.body.dataset.madbetV31Game;}
- window.MADBET_V30_OPEN=async key=>{if(!configs[key])return;const previousGame=game;if(previousGame&&previousGame!==key){try{const {error:abandonError}=await sb.rpc('madbet_abandon_active_bets',{p_game:previousGame});if(abandonError)throw abandonError;}catch(e){showNotice('Impossible de confirmer la clôture de la mise précédente. Réessayez avant de changer de jeu.','error');return;}}try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:key});if(error)throw error;if(data?.active===false){showNotice(data.message||'Jeu en cours de mise à jour.','info');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}stop();lastHistoryAt=0;historyPage=0;game=key;$v('v29Stage').dataset.game=key;$v('v29Actions').dataset.signature='';const gamePage=document.querySelector('[data-view="v29-game"]');if(gamePage)gamePage.dataset.game=key;document.body.dataset.madbetV31Game=key;$v('v31IdentityMark').textContent=configs[key].mark;$v('v31IdentityKicker').textContent=configs[key].kicker;$v('v31IdentityTitle').textContent=configs[key].identity;$v('v31IdentityDesc').textContent=configs[key].identityDesc;$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Proof').hidden=true;$v('v29Actions').hidden=false;$v('v29RoundNo').textContent='TOUR —';$v('v29RoundPhase').textContent='SYNCHRONISATION';$v('v29Countdown').textContent='—';showView('v29-game');message('Connexion au tour commun du serveur…');await balance();await refresh();pollTimer=setInterval(refresh,500);startVisualTicker();};
+ window.MADBET_V30_OPEN=async key=>{if(!configs[key])return;try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:key});if(error)throw error;if(data?.active===false){showNotice(data.message||'Jeu en cours de mise à jour.','info');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}stop();lastHistoryAt=0;historyPage=0;game=key;$v('v29Stage').dataset.game=key;$v('v29Actions').dataset.signature='';const gamePage=document.querySelector('[data-view="v29-game"]');if(gamePage)gamePage.dataset.game=key;document.body.dataset.madbetV31Game=key;$v('v31IdentityMark').textContent=configs[key].mark;$v('v31IdentityKicker').textContent=configs[key].kicker;$v('v31IdentityTitle').textContent=configs[key].identity;$v('v31IdentityDesc').textContent=configs[key].identityDesc;$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Proof').hidden=true;$v('v29Actions').hidden=false;$v('v29RoundNo').textContent='TOUR —';$v('v29RoundPhase').textContent='SYNCHRONISATION';$v('v29Countdown').textContent='—';showView('v29-game');message('Connexion au tour commun du serveur…');await balance();await refresh();pollTimer=setInterval(refresh,500);startVisualTicker();};
  window.MADBET_V30_CLOSE=stop;
 })();
