@@ -164,10 +164,16 @@ function numericAccountId(value) {
 function setUserUI() {
   if (currentUser) localStorage.setItem('klsbet_user', JSON.stringify(currentUser));
   const name = currentUser?.fullName || 'Joueur';
-  $('#profileName').textContent = name;
-  $('#profileEmail').textContent = currentUser?.email || '—';
-  $('#profileNumericId')?.replaceChildren(document.createTextNode(numericAccountId(currentUser?.id))); 
-  $('#profileAvatar').textContent = name.trim().charAt(0).toUpperCase() || '♙';
+  // Certains anciens éléments de profil ne figurent pas dans la version HTML
+  // actuelle. Leur absence ne doit jamais interrompre une connexion valide.
+  const profileName = $('#profileName');
+  const profileEmail = $('#profileEmail');
+  const profileAvatar = $('#profileAvatar');
+  if (profileName) profileName.textContent = name;
+  if (profileEmail) profileEmail.textContent = currentUser?.email || '—';
+  const profileNumericId = $('#profileNumericId');
+  if (profileNumericId) profileNumericId.replaceChildren(document.createTextNode(numericAccountId(currentUser?.id)));
+  if (profileAvatar) profileAvatar.textContent = name.trim().charAt(0).toUpperCase() || '♙';
   const adminCard = $('#profileAdminCard');
   if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); }
   document.querySelectorAll('[data-profile-admin], [data-view-link="admin"], [data-nav="admin"]').forEach(el => {
@@ -429,8 +435,6 @@ $('#authForm').addEventListener('submit', async event => {
     if (!result?.data?.session) throw new Error('Compte créé. Confirmez votre adresse e-mail puis connectez-vous.');
     token=result.data.session.access_token; refreshToken=result.data.session.refresh_token;
     localStorage.setItem('klsbet_token',token); localStorage.setItem('klsbet_refresh_token',refreshToken);
-    // La session Supabase est déjà valide : ne pas attendre les tables profil,
-    // portefeuille, RPC admin ou Realtime pour quitter l'écran Auth.
     const signedUser=result.data.user || result.data.session.user;
     if (signedUser) {
       currentUser={id:signedUser.id,email:signedUser.email,
