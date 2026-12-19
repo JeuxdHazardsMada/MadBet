@@ -164,12 +164,15 @@ function numericAccountId(value) {
 function setUserUI() {
   if (currentUser) localStorage.setItem('klsbet_user', JSON.stringify(currentUser));
   const name = currentUser?.fullName || 'Joueur';
+  // Certains anciens éléments de profil ne figurent pas dans la version HTML
+  // actuelle. Leur absence ne doit jamais interrompre une connexion valide.
   const profileName = $('#profileName');
   const profileEmail = $('#profileEmail');
   const profileAvatar = $('#profileAvatar');
   if (profileName) profileName.textContent = name;
   if (profileEmail) profileEmail.textContent = currentUser?.email || '—';
-  $('#profileNumericId')?.replaceChildren(document.createTextNode(numericAccountId(currentUser?.id)));
+  const profileNumericId = $('#profileNumericId');
+  if (profileNumericId) profileNumericId.replaceChildren(document.createTextNode(numericAccountId(currentUser?.id)));
   if (profileAvatar) profileAvatar.textContent = name.trim().charAt(0).toUpperCase() || '♙';
   const adminCard = $('#profileAdminCard');
   if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); }
@@ -178,7 +181,6 @@ function setUserUI() {
     el.setAttribute('aria-hidden', String(!canOpenAdmin()));
   });
 }
-
 async function startPresence() {
   if (!currentUser?.id || !window.supabase?.createClient) return;
   try {
@@ -237,72 +239,53 @@ async function startAccountRealtime() {
 }
 async function refreshAccount() {
   if (!sb) throw new Error('Le client Supabase ne se charge pas. Vérifiez la connexion Internet et le script Supabase.');
-  const { data, error } = await sb.auth.getSession();
-  if (error) throw error;
-  const session = data?.session;
-  if (!session) {
-    token = null; refreshToken = null; currentUser = null; adminAccessVerified = false;
-    $('#profileAdminCard')?.setAttribute('hidden', '');
-    return false;
-  }
-
-  // La session Supabase est déjà authentifiée : ne pas bloquer l'ouverture
-  // de l'application sur les requêtes secondaires (profil, rôles, portefeuilles).
-  token = session.access_token;
-  refreshToken = session.refresh_token;
-  localStorage.setItem('klsbet_token', token);
-  localStorage.setItem('klsbet_refresh_token', refreshToken);
-  const user = session.user;
-  if (!user?.id) throw new Error('Session utilisateur invalide. Reconnectez-vous.');
-
-  currentUser = {
-    id: user.id,
-    email: user.email || '',
-    fullName: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',
-    role: 'user',
-    isSuspended: false
-  };
-  adminAccessVerified = false;
-  setUserUI();
-
-  // Les données complémentaires sont chargées après l'entrée dans l'application.
-  // Une panne de profil ou de portefeuille ne doit jamais renvoyer l'utilisateur
-  // vers Auth ni empêcher l'accès aux autres écrans.
-  void (async () => {
+  try {
+    const {data:{session},error:sessionError}=await sb.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session) { token=null; refreshToken=null; currentUser=null; adminAccessVerified=false; $('#profileAdminCard')?.setAttribute('hidden',''); return false; }
+    token=session.access_token; refreshToken=session.refresh_token;
+    localStorage.setItem('klsbet_token',token); localStorage.setItem('klsbet_refresh_token',refreshToken);
+    const {data:{user},error:userError}=await sb.auth.getUser();
+    if (userError || !user) throw userError || new Error('Session utilisateur invalide.');
+    let profile=null, access=null;
     try {
-      const [profileResult, accessResult] = await Promise.allSettled([
-        sb.from('profiles').select('full_name,role,is_suspended').eq('user_id', user.id).maybeSingle(),
-        sb.rpc('klsbet_my_admin_access')
-      ]);
-      const profile = profileResult.status === 'fulfilled' && !profileResult.value.error
-        ? profileResult.value.data : null;
-      const rawAccess = accessResult.status === 'fulfilled' && !accessResult.value.error
-        ? accessResult.value.data : null;
-      const access = Array.isArray(rawAccess) ? rawAccess[0] : rawAccess;
-      const suspended = Boolean(access?.is_suspended ?? profile?.is_suspended);
-      if (suspended) {
-        showNotice('Ce compte est temporairement suspendu. Contactez le service client.', 'error');
-        await logout();
-        return;
-      }
-      const designatedAdmin = String(user.email || '').trim().toLowerCase() === 'madbet.mg@gmail.com';
-      const hasAdminRole = String(profile?.role || '').trim().toLowerCase() === 'admin';
-      currentUser.role = designatedAdmin && hasAdminRole ? 'admin' : 'user';
-      currentUser.fullName = profile?.full_name || currentUser.fullName;
-      adminAccessVerified = designatedAdmin && hasAdminRole;
-      setUserUI();
-    } catch (backgroundError) {
-      console.warn('Chargement du profil en arrière-plan :', backgroundError?.message || backgroundError);
-    }
-    try { await loadDemoWallet(); } catch (walletError) {
-      console.warn('Chargement du portefeuille en arrière-plan :', walletError?.message || walletError);
-    }
+      const {data,error}=await sb.rpc('klsbet_my_admin_access');
+      if (!error) access=Array.isArray(data)?data[0]:data;
+    } catch {}
+    try {
+      const {data,error}=await sb.from('profiles').select('full_name,role,is_suspended').eq('user_id',user.id).maybeSingle();
+      if (!error) profile=data;
+    } catch {}
+    const isSuspended=Boolean(access?.is_suspended ?? profile?.is_suspended);
+    if (isSuspended) { await sb.auth.signOut(); token=null; refreshToken=null; localStorage.removeItem('klsbet_token'); localStorage.removeItem('klsbet_refresh_token'); localStorage.removeItem('klsbet_user'); throw new Error('Ce compte est temporairement suspendu. Contactez le service client.'); }
+    const normalizedEmail=String(user.email||'').trim().toLowerCase();
+    // Le profil personnel Supabase est la source de vérité du rôle MadBet.
+    // Le RPC historique peut renvoyer un rôle provenant d'un ancien schéma
+    // MadBet : il ne doit jamais écraser le rôle réellement stocké dans profiles.
+    const roleFromDatabase=String(profile?.role || '').trim().toLowerCase();
+    const isDesignatedAdmin = normalizedEmail === 'madbet.mg@gmail.com';
+    const hasAdminRole = Boolean(profile) && roleFromDatabase === 'admin';
+    const role = (hasAdminRole && isDesignatedAdmin) ? 'admin' : 'user';
+    adminAccessVerified = !isSuspended && hasAdminRole && isDesignatedAdmin;
+    currentUser={id:user.id,email:user.email,fullName:profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',role,isSuspended};
+    setUserUI();
+    await loadDemoWallet();
     startPresence();
     startAccountRealtime();
-  })();
-  return true;
+    return true;
+  } catch (error) {
+    // A network/database outage must not erase a valid Supabase session.
+    console.warn('Session/profil indisponible:',error.message);
+    adminAccessVerified = false;
+    const {data:{session}}=await sb.auth.getSession().catch(()=>({data:{session:null}}));
+    if (session) {
+      token=session.access_token; refreshToken=session.refresh_token;
+      if (!currentUser) { try { const {data:{user}}=await sb.auth.getUser(); currentUser=user?{id:user.id,email:user.email,fullName:user.user_metadata?.full_name||user.email?.split('@')[0]||'Joueur',role:'user',isSuspended:false}:null; } catch {} }
+      if (currentUser) { setUserUI(); return null; }
+    }
+    return false;
+  }
 }
-
 async function getAccountDb() {
   if (!sb || !currentUser?.id) return null;
   return sb;
@@ -319,15 +302,11 @@ async function loadDemoWallet() {
     if (cashResult.error) throw cashResult.error;
     demoBalance = Number(demoResult.data?.balance || 0);
     cashBalance = Number(cashResult.data?.balance || 0);
-    const balanceElement = $('#profileBalance');
-    if (balanceElement) {
-      balanceElement.textContent = `${cashBalance.toLocaleString('fr-FR')} MGA`;
-      if (document.body.classList.contains('profile-balance-hidden')) balanceElement.textContent = '•••••• MGA';
-    }
+    $('#profileBalance').textContent = `${cashBalance.toLocaleString('fr-FR')} MGA`;
+    if (document.body.classList.contains('profile-balance-hidden')) $('#profileBalance').textContent = '•••••• MGA';
   } catch (error) {
     console.warn('Portefeuille MadBet indisponible :', error.message);
-    const balanceElement = $('#profileBalance');
-    if (balanceElement) balanceElement.textContent = 'Indisponible';
+    $('#profileBalance').textContent = 'Indisponible';
   }
 }
 let mesParisRows = [];
@@ -456,11 +435,20 @@ $('#authForm').addEventListener('submit', async event => {
     if (!result?.data?.session) throw new Error('Compte créé. Confirmez votre adresse e-mail puis connectez-vous.');
     token=result.data.session.access_token; refreshToken=result.data.session.refresh_token;
     localStorage.setItem('klsbet_token',token); localStorage.setItem('klsbet_refresh_token',refreshToken);
+    const signedUser=result.data.user || result.data.session.user;
+    if (signedUser) {
+      currentUser={id:signedUser.id,email:signedUser.email,
+        fullName:signedUser.user_metadata?.full_name || signedUser.email?.split('@')[0] || 'Joueur',
+        role:'user',isSuspended:false};
+      setUserUI();
+    }
     $('#authDialog').close();
-    const ok=await refreshAccount();
-    if (ok===false) throw new Error('Connexion non confirmée. Vérifiez votre adresse e-mail et réessayez.');
-    showView('menu');
+    await showView('menu');
     showNotice('Connexion réussie. Bienvenue sur MadBet.','success');
+    // Les données secondaires se chargent ensuite sans bloquer la navigation.
+    refreshAccount().then(ok=>{
+      if (ok===false) console.warn('Session MadBet non restaurée après la connexion.');
+    }).catch(error=>console.warn('Actualisation du compte en arrière-plan:',error));
   } catch(error) {
     const message=error?.message||'Une erreur est survenue.';
     feedback.textContent=/already registered|already been registered/i.test(message)?'Cette adresse e-mail possède déjà un compte. Connectez-vous.':message;
@@ -1514,12 +1502,17 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
     if (session) {
       token=session.access_token; refreshToken=session.refresh_token;
       localStorage.setItem('klsbet_token',token); localStorage.setItem('klsbet_refresh_token',refreshToken);
-      const authenticated=await refreshAccount();
-      if (authenticated!==false) {
-        // Une session valide ouvre toujours le Menu principal, jamais l'écran
-        // de connexion ni une ancienne vue de jeu restaurée automatiquement.
-        showView('menu');
-      } else showView('auth');
+      const signedUser=session.user;
+      if (signedUser) {
+        currentUser={id:signedUser.id,email:signedUser.email,
+          fullName:signedUser.user_metadata?.full_name || signedUser.email?.split('@')[0] || 'Joueur',
+          role:'user',isSuspended:false};
+        setUserUI();
+      }
+      // Ouvrir le menu immédiatement ; profil et portefeuille sont actualisés
+      // après le rendu et ne peuvent plus laisser l'application bloquée sur Auth.
+      await showView('menu');
+      refreshAccount().catch(error=>console.warn('Actualisation du compte au démarrage:',error));
     } else showView('auth');
   } catch(error) {
     console.warn('Initialisation MadBet:',error);
