@@ -1,6 +1,6 @@
 /**
  * MadBet Native Game Registry
- * Catalogue metadata only. Wagering and settlement are implemented in later steps.
+ * Catalogue metadata and native wagering readiness.
  */
 export const GAME_CATEGORIES = Object.freeze([
   { id: 'casino', title: 'CASINO', subtitle: 'CLASSIC CASINO GAMES', order: 1 },
@@ -9,6 +9,11 @@ export const GAME_CATEGORIES = Object.freeze([
   { id: 'lucky-games', title: 'LUCKY GAMES', subtitle: 'SPIN YOUR LUCK', order: 4 },
   { id: 'live-casino', title: 'LIVE CASINO', subtitle: 'REAL-TIME CASINO EXPERIENCE', order: 5 }
 ]);
+
+const implemented = {
+  roulette: 'native-european-roulette',
+  blackjack: 'native-classic-blackjack'
+};
 
 export const MADBET_GAMES = Object.freeze([
   { id: 'roulette', name: 'Roulette', category: 'casino', mode: 'rng', order: 1 },
@@ -24,8 +29,8 @@ export const MADBET_GAMES = Object.freeze([
   { id: 'live-baccarat', name: 'Live Baccarat', category: 'live-casino', mode: 'live', order: 2 }
 ].map(game => Object.freeze({
   ...game,
-  implementation: game.id === 'roulette' ? 'native-european-roulette' : 'planned',
-  wageringEnabled: game.id === 'roulette'
+  implementation: implemented[game.id] || 'planned',
+  wageringEnabled: Boolean(implemented[game.id])
 })));
 
 export function getGameById(id) {
