@@ -2735,3 +2735,21 @@ body.native-game-open{overflow:hidden!important}
 @keyframes madbetDice{0%{transform:rotateX(0) rotateY(0)}100%{transform:rotateX(360deg) rotateY(540deg)}}
 @keyframes madbetCards{0%{transform:rotateY(-35deg) translateX(-8px)}100%{transform:rotateY(35deg) translateX(8px)}}
 @media(max-width:600px){.native-game-room.native-room-fullscreen{padding:10px 12px 22px!important}.native-game-room.native-room-fullscreen .native-room-head{gap:8px}.native-game-room.native-room-fullscreen .native-room-head>span{max-width:105px;font-size:8px}.native-live-stage{min-height:205px;border-radius:18px}.native-game-room.native-room-fullscreen .native-game-form{padding:14px!important}}
+
+
+/* MadBet 2.8.1 — catalogue Découvrir restauré sur le conteneur natif existant */
+.native-games-grid.native-games-catalogue{display:block!important;min-width:0}
+.native-games-catalogue .discover-category{margin:18px 0 24px;padding:0 0 18px;border-bottom:1px solid rgba(220,190,130,.14)}
+.native-games-catalogue .discover-category-head{display:flex;align-items:center;gap:12px;margin:0 2px 12px;padding:12px 13px;border:1px solid rgba(218,184,117,.2);border-radius:15px;background:linear-gradient(110deg,rgba(205,166,91,.11),rgba(255,255,255,.018))}
+.native-games-catalogue .discover-category-head>span{display:grid;place-items:center;flex:0 0 35px;height:35px;border:1px solid rgba(220,190,130,.35);border-radius:11px;color:#e8c985;font-size:11px;font-weight:950}
+.native-games-catalogue .discover-category-head>div{min-width:0;flex:1}
+.native-games-catalogue .discover-category-head small{color:#d7b875;font-size:8px;font-weight:900;letter-spacing:.16em}
+.native-games-catalogue .discover-category-head h3{margin:3px 0;color:#f7edda;font-size:14px;letter-spacing:.035em}
+.native-games-catalogue .discover-category-head p{margin:0;color:#9da9b8;font-size:10px;line-height:1.4}
+.native-games-catalogue .discover-category-head>b{color:#dfc17e;font-size:19px;font-variant-numeric:tabular-nums}
+.native-games-catalogue .discover-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.native-games-catalogue .native-game-tile{min-width:0}
+.native-game-room[hidden]{display:none!important}
+.native-game-room.native-room-fullscreen{overscroll-behavior:contain;touch-action:pan-y}
+@media(min-width:720px){.native-games-catalogue .discover-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}}
+@media(max-width:360px){.native-games-catalogue .discover-category-grid{gap:7px}.native-games-catalogue .native-game-tile{padding:11px 9px!important;min-height:132px!important}.native-games-catalogue .native-game-tile>b{font-size:11px!important}}
