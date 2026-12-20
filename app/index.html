@@ -2,9 +2,9 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111111"><meta name="klsbet-version" content="2.8.1"><meta name="application-name" content="MadBet"><meta name="description" content="MadBet">
+  <meta name="theme-color" content="#111111"><meta name="klsbet-version" content="2.8.0"><meta name="application-name" content="MadBet"><meta name="description" content="MadBet">
   <title>MadBet</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=2.8.1">
+  <link rel="icon" type="image/png" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=2.8.0">
 
 <style id="klsbet-premium-pages-v238">
 /* MadBet v2.3.8 — premium sombre pages */
@@ -36,13 +36,29 @@
   </header>
   <div id="notice" class="notice" hidden role="alert"></div>
   <main>
+    <section data-view="game-maintenance" hidden class="game-maintenance-view" aria-live="polite" aria-labelledby="gameMaintenanceTitle">
+      <div class="game-maintenance-shell">
+        <div class="game-maintenance-brand"><span class="game-maintenance-crown">♛</span><span>MADBET <b>PREMIUM</b></span></div>
+        <div data-maintenance-loading class="game-maintenance-loading"><span class="maintenance-spinner" aria-hidden="true"></span><h1>Préparation de votre espace</h1><p>Veuillez patienter quelques instants…</p></div>
+        <div data-maintenance-content hidden class="game-maintenance-content">
+          <span class="maintenance-status-icon" aria-hidden="true">◷</span>
+          <p class="maintenance-eyebrow">INFORMATION · GAME ARENA</p>
+          <h1 id="gameMaintenanceTitle">Jeu temporairement indisponible</h1>
+          <p data-maintenance-message class="maintenance-message">Jeu en cours de mise à jour. Merci de revenir bientôt.</p>
+          <div class="maintenance-divider"></div>
+          <p class="maintenance-hint">Notre équipe effectue les vérifications nécessaires. Merci de votre patience.</p>
+          <button type="button" class="maintenance-return-btn" data-maintenance-return><span aria-hidden="true">←</span> Confirmer et revenir aux Jeux</button>
+        </div>
+        <div class="game-maintenance-footer"><span>✦</span> MADBET · VOTRE UNIVERS DE JEUX <span>✦</span></div>
+      </div>
+    </section>
     <section data-view="auth" class="auth-welcome">
       <div class="auth-brand"><img src="assets/klsbet-logo.svg" alt="MadBet"></div>
       <p class="eyebrow">VOTRE ESPACE DE DIVERTISSEMENT</p><h1>Bienvenue</h1>
       <p class="muted">Connectez-vous ou créez votre compte pour découvrir nos jeux.</p>
       <div class="auth-promo-marquee" aria-label="Annonces et nouveautés"><div class="auth-promo-track"><span>✦ Découvrez nos jeux disponibles</span><span>♛ Consultez les nouveautés</span><span>🎁 Offres et annonces à venir</span><span>✦ Découvrez nos jeux disponibles</span><span>♛ Consultez les nouveautés</span><span>🎁 Offres et annonces à venir</span></div></div>
       <div class="auth-actions"><button class="primary-btn auth-main-btn" id="openLogin">Connexion <b>→</b></button><button class="secondary-auth-btn" id="openRegister">Créer un compte</button></div>
-      <footer class="auth-brand-footer"><img src="assets/klsbet-logo.svg" alt="Logo MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.7.4</strong></footer>
+      <footer class="auth-brand-footer"><img src="assets/klsbet-logo.svg" alt="Logo MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.8.0</strong></footer>
     </section>
 
     <section data-view="home" hidden class="casino-home">
@@ -50,13 +66,10 @@
     </section>
 
     <section data-view="games" hidden class="section discover-page">
-      <header class="discover-header"><div><small>MADBET · UNIVERS EXCLUSIF</small><h1>Découvrir</h1><p>Explorez chaque univers et choisissez votre expérience.</p></div><span>✦</span></header>
-      <div class="discover-hero discover-luxe-hero"><div><small>♛ MADBET PRIVATE ARENA</small><h2>Le jeu, en version prestige.</h2><p>Des expériences distinctes, des interfaces dédiées et un parcours clair pour chaque jeu.</p><div class="discover-hero-tags"><span>✦ UNIVERS PREMIUM</span><span>◈ MGA</span><span>⌁ HISTORIQUE</span></div></div><b>♛</b></div>
-      <section class="discover-category-block"><div class="native-games-heading"><small>01 · TABLES DE CASINO</small><h2>Les grands classiques</h2><p>Stratégie, cartes et roulette — chaque table possède son propre espace.</p></div><div class="native-games-grid" id="nativeTablesGrid"></div></section>
-      <section class="discover-category-block"><div class="native-games-heading"><small>02 · JEUX INSTANTANÉS</small><h2>Action & précision</h2><p>Des parties rapides avec des mécaniques différentes.</p></div><div class="native-games-grid" id="nativeInstantGrid"></div></section>
-      <section class="discover-category-block"><div class="native-games-heading"><small>03 · MACHINES À SOUS</small><h2>Slots & jackpots</h2><p>Trois univers visuels, trois identités de machine.</p></div><div class="native-games-grid" id="nativeSlotsGrid"></div></section>
-      <section class="discover-category-block"><div class="native-games-heading"><small>04 · BONUS</small><h2>La roue de fortune</h2><p>Tentez votre chance sur une roue dédiée.</p></div><div class="native-games-grid" id="nativeChanceGrid"></div></section>
-      <section class="discover-category-block"><div class="native-games-heading"><small>05 · LIVE DEALER</small><h2>Tables en direct</h2><p>Disponibilité conditionnée à l’intégration d’un fournisseur officiel.</p></div><div class="native-games-grid" id="nativeLiveGrid"></div></section>
+      <header class="discover-header"><div><small>MADBET · DÉCOUVRIR</small><h1>Découvrir MadBet</h1></div><span>✦</span></header>
+      <div class="discover-hero"><div><small>CASINO MADBET</small><h2>11 jeux · un seul espace</h2><p>9 jeux natifs actifs connectés au solde MGA et 2 tables Live en attente d’un fournisseur officiel.</p></div><b>♛</b></div>
+      <div class="native-games-heading"><small>JEUX DISPONIBLES</small><h2>Casino & jeux instantanés</h2><p>Choisissez un jeu pour ouvrir son interface.</p></div>
+      <div class="native-games-grid" id="nativeGamesGrid"></div>
       <section class="native-game-room" id="nativeGameRoom" hidden aria-live="polite"></section>
       <div class="discover-info-grid native-discover-info">
         <article><span>🎧</span><h3>Assistance</h3><p>Choisissez votre opérateur pour contacter notre équipe.</p><button type="button" data-open-contact>Contacter MadBet →</button></article>
@@ -217,7 +230,7 @@
       <section class="profile-card profile-money-card"><div class="profile-section-heading"><div><span class="profile-kicker">OPÉRATIONS</span><h2>Dépôts et retraits</h2></div><span class="profile-section-icon">⇄</span></div><div class="profile-money-actions"><button type="button" class="profile-money-btn" data-profile-tab="deposit"><span>＋</span><span><strong>Déposer</strong><small>Recharger le solde</small></span></button><button type="button" class="profile-money-btn" data-profile-tab="withdraw"><span>↗</span><span><strong>Retirer</strong><small>Recevoir vos fonds</small></span></button></div><div class="profile-shortcuts"><button type="button" class="profile-row" data-profile-tab="transactions"><span class="profile-row-icon">⇄</span><span>Historique des dépôts et retraits<small>Suivi de vos opérations</small></span><b>›</b></button></div></section>
       <section class="profile-card profile-admin-card" id="profileAdminCard" hidden><div class="profile-admin-title"><span>♛</span><div><strong>Compte administrateur</strong><small>Accès réservé à l’administration</small></div><b class="admin-live-badge">ADMIN</b></div><button type="button" class="profile-row" data-profile-admin="dashboard"><span class="profile-row-icon">▦</span><span>Ouvrir le compte administrateur</span><b>›</b></button></section>
       <div class="profile-card profile-panel" id="profilePanel"><h2>Historique des dépôts et retraits</h2><div class="empty-state">Vos opérations apparaîtront ici.</div></div>
-      <section class="profile-support"><div class="profile-support-heading"><span class="profile-kicker">INFORMATIONS</span><strong>À propos de MadBet</strong></div><p>MadBet · Plateforme de divertissement en ligne.</p><div class="profile-responsible">Jeu responsable · Réservé aux personnes majeures</div><button type="button" class="profile-row profile-logout-row" id="profileLogout"><span class="profile-row-icon">↪</span><span>Se déconnecter<small>Fermer cette session MadBet</small></span><b>›</b></button><div class="profile-copyright profile-brand-footer"><img src="assets/klsbet-logo.svg" alt="MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.7.4</strong></div></section>
+      <section class="profile-support"><div class="profile-support-heading"><span class="profile-kicker">INFORMATIONS</span><strong>À propos de MadBet</strong></div><p>MadBet · Plateforme de divertissement en ligne.</p><div class="profile-responsible">Jeu responsable · Réservé aux personnes majeures</div><button type="button" class="profile-row profile-logout-row" id="profileLogout"><span class="profile-row-icon">↪</span><span>Se déconnecter<small>Fermer cette session MadBet</small></span><b>›</b></button><div class="profile-copyright profile-brand-footer"><img src="assets/klsbet-logo.svg" alt="MadBet"><span>© 2026 MadBet · Tous droits réservés</span><strong>Version 2.8.0</strong></div></section>
     </section>
     <section data-view="admin" hidden class="section admin-page">
       <div class="admin-heading"><div><p class="eyebrow">CENTRE DE CONTRÔLE SÉCURISÉ</p><h1>Administration</h1><p class="muted">Gestion des comptes, suivi de la plateforme et journal des actions.</p></div><button class="admin-refresh" id="adminRefresh" type="button" aria-label="Actualiser">↻ Actualiser</button></div>
@@ -290,6 +303,6 @@
 </div>
 <dialog id="authDialog"><form id="authForm" class="auth-box"><button type="button" class="close" id="authClose" aria-label="Fermer">×</button><a class="brand centered" aria-label="MadBet"><img src="assets/klsbet-logo.svg" alt="MadBet"></a><h2 id="authTitle">Connexion</h2><p class="muted" id="authSubtitle">Accédez à votre espace.</p><div class="auth-secure-steps" aria-label="Parcours sécurisé"><span class="auth-step is-current"><i>1</i><b>Identité</b></span><span class="auth-step"><i>2</i><b>Sécurité</b></span><span class="auth-step"><i>3</i><b>Accès</b></span></div><label id="fullNameField" hidden>Nom complet<input id="authFullName" autocomplete="name" placeholder="Votre nom"></label><label id="emailField">Adresse e-mail<input id="authEmail" type="email" autocomplete="email" placeholder="exemple@email.com" required></label><label id="passwordField">Mot de passe<input id="authPassword" type="password" autocomplete="current-password" minlength="10" required></label><label id="otpField" hidden>Code de vérification e-mail<input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code reçu par e-mail"></label><p id="authFeedback" class="auth-feedback" role="alert" aria-live="polite" hidden></p><label id="ageField" hidden class="age-confirm"><input id="ageConfirmed" type="checkbox"> Je confirme avoir 18 ans ou plus.</label><button class="primary-btn full auth-submit" id="authSubmit" type="submit">Se connecter</button><button class="text-link full" id="authSwitch" type="button">Créer un compte</button><small id="authHelp">Inscription avec une adresse e-mail valide.</small></form></dialog>
 <dialog id="loginWelcomeDialog" class="login-welcome-dialog"><section class="login-welcome-card"><div class="login-welcome-mark">✓</div><p class="eyebrow">ACCÈS SÉCURISÉ</p><h2>Connexion confirmée</h2><p>Votre session MadBet est prête. Confirmez pour accéder à votre espace et à vos jeux.</p><button type="button" class="primary-btn full" id="loginWelcomeContinue">Continuer vers MadBet <span>→</span></button></section></dialog>
-  <script>window.MadBet_API_URL='https://madbet-1.onrender.com/api';window.MadBet_SUPABASE_URL='https://abvxuyygzlsxmmlhmjdk.supabase.co';window.MadBet_SUPABASE_KEY='sb_publishable_YZ4LE8pQ4Y9mbx5ghiEoWg_AANigRA2';window.KLSBET_API_URL=window.MadBet_API_URL;window.KLSBET_SUPABASE_URL=window.MadBet_SUPABASE_URL;window.KLSBET_SUPABASE_KEY=window.MadBet_SUPABASE_KEY;</script>
-  <script src="network-status.js?v=2.8.1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=2.8.1"></script><script src="admin-enhancements.js?v=2.8.1"></script>
+  <script>window.MADBET_VERSION='2.8.0';window.MadBet_API_URL='https://madbet-1.onrender.com/api';window.MadBet_SUPABASE_URL='https://abvxuyygzlsxmmlhmjdk.supabase.co';window.MadBet_SUPABASE_KEY='sb_publishable_YZ4LE8pQ4Y9mbx5ghiEoWg_AANigRA2';window.KLSBET_API_URL=window.MadBet_API_URL;window.KLSBET_SUPABASE_URL=window.MadBet_SUPABASE_URL;window.KLSBET_SUPABASE_KEY=window.MadBet_SUPABASE_KEY;</script>
+  <script src="network-status.js?v=2.8.0"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=2.8.0"></script><script src="admin-enhancements.js?v=2.8.0"></script>
 </body></html>
