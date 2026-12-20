@@ -1,9 +1,7 @@
-Ajouter dans src/server.js :
+Add this import beside the existing route imports in the deployed src/server.js:
+import blackjackRoutes from './routes/blackjack.js';
 
-1) Avec les autres imports :
-import rouletteRoutes from './routes/roulette.js';
+Add this mount beside the other app.use route mounts, preserving all existing routes:
+app.use('/api/v1/blackjack', blackjackRoutes);
 
-2) Avec les autres montages de routes API :
-app.use('/api/v1/roulette', rouletteRoutes);
-
-Conserver toutes les routes et le scheduler existants. Ne pas remplacer le fichier entier.
+Do not replace src/server.js with a standalone sample. Keep the current scheduler, auth, JetX, Aviator and Virtual routes.
