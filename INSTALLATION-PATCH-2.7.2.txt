@@ -1,0 +1,18 @@
+MADBET PATCH 2.7.2 — VERSION + GAME VIEW FIX
+
+Fichiers à remplacer à la racine du projet :
+- app.js
+- styles.css
+- index.html
+- manifest.json
+- scripts/bump-version.js
+- package.json (ajouté pour la commande de version)
+
+Correctif jeu : la salle SkyMe / OriZ / ProteX / SpliX s'affiche avant la première lecture réseau, les commandes et l'identité du jeu sont rendues immédiatement, et les erreurs de synchronisation sont affichées dans la zone de message au lieu de laisser un écran vide. Les mises et résultats restent exclusivement validés par les RPC Supabase existants ; aucune simulation locale n'est ajoutée.
+
+Version : 2.7.2. Les références de cache des scripts et styles sont actualisées.
+
+Incrémentation automatique : le workflow GitHub `.github/workflows/version-bump.yml` lance le script à chaque push sur `main` ou `master`, puis enregistre la nouvelle version et les références de cache. Pour le faire manuellement, exécuter à la racine :
+  node scripts/bump-version.js
+
+Important : le fonctionnement réel des mises nécessite que les migrations SQL madbet_v30_* soient déjà appliquées au projet Supabase. Ce patch ne modifie aucune table, donnée de compte, solde, authentification, historique ni API métier.
