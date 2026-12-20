@@ -90,7 +90,7 @@ async function renewSession() {
 async function api(path, options={}) {
   let result;
   try { result = await rawRequest(path, options); }
-  catch { throw new Error(`Serveur inaccessible (${API}). Votre session est conservée ; réessayez lorsque le serveur sera disponible.`); }
+  catch (cause) { const endpoint = `${API}${path}`; const detail = cause?.name === 'AbortError' ? 'Délai de réponse dépassé' : (cause?.message || 'Échec réseau ou DNS'); throw new Error(`Impossible de joindre l’API MadBet. Cause : ${detail}. URL : ${endpoint}. Votre session et vos données locales sont conservées.`); }
   if (result.response.status === 401 && path !== '/auth/refresh' && refreshToken) {
     const renewed = await renewSession();
     if (renewed === true) {
@@ -98,7 +98,7 @@ async function api(path, options={}) {
       catch { throw new Error('Serveur temporairement inaccessible. Votre session reste enregistrée.'); }
     }
   }
-  if (!result.response.ok) throw new Error(result.data.error || `Erreur serveur (${result.response.status}).`);
+  if (!result.response.ok) { const detail = result.data.error || result.data.message || result.response.statusText || 'Réponse serveur invalide'; throw new Error(`L’API MadBet a répondu HTTP ${result.response.status}. Cause : ${detail}. URL : ${API}${path}`); }
   return result.data;
 }
 async function showView(view) {
