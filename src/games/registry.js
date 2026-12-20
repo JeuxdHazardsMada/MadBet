@@ -22,7 +22,11 @@ export const MADBET_GAMES = Object.freeze([
   { id: 'lucky-wheel', name: 'Lucky Wheel', category: 'lucky-games', mode: 'rng', order: 1 },
   { id: 'live-roulette', name: 'Live Roulette', category: 'live-casino', mode: 'live', order: 1 },
   { id: 'live-baccarat', name: 'Live Baccarat', category: 'live-casino', mode: 'live', order: 2 }
-].map(game => Object.freeze({ ...game, implementation: 'planned', wageringEnabled: false })));
+].map(game => Object.freeze({
+  ...game,
+  implementation: game.id === 'roulette' ? 'native-european-roulette' : 'planned',
+  wageringEnabled: game.id === 'roulette'
+})));
 
 export function getGameById(id) {
   return MADBET_GAMES.find(game => game.id === id) || null;
