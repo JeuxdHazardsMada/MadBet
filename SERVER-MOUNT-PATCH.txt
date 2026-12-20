@@ -1,5 +1,12 @@
-Add this import beside the existing native game route imports in src/server.js:
-import baccaratRoutes from './routes/baccarat.js';
+Add this import to the existing src/server.js (do not replace the file):
+import instantRoutes from './routes/instant.js';
 
-Mount it beside the existing game routes, without replacing any route or scheduler:
-app.use('/api/v1/baccarat', baccaratRoutes);
+Mount it alongside the existing API routes:
+app.use('/api/v1/instant', instantRoutes);
+
+Authenticated endpoints:
+GET  /api/v1/instant/rules
+POST /api/v1/instant/plinko/drop   { stake, risk: 'low'|'medium'|'high', reference }
+POST /api/v1/instant/dice/roll     { stake, target: 2..98, direction: 'over'|'under', reference }
+GET  /api/v1/instant/plinko/history?limit=30
+GET  /api/v1/instant/dice/history?limit=30
