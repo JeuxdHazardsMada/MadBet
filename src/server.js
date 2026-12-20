@@ -18,6 +18,9 @@ import slotsRoutes from './routes/slots.js';
 import luckyWheelRoutes from './routes/lucky-wheel.js';
 
 const app = express();
+// Render terminates TLS and forwards the client IP in X-Forwarded-For.
+// Trust exactly one proxy hop so express-rate-limit can identify clients safely.
+app.set('trust proxy', 1);
 app.use(helmet());
 const origins = (process.env.FRONTEND_ORIGIN || 'http://localhost:5500').split(',').map(v => v.trim());
 app.use(cors({ origin: origins, credentials:true }));
