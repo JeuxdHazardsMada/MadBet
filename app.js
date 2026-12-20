@@ -2287,3 +2287,26 @@ document.addEventListener('click',async event=>{
  window.MADBET_V30_OPEN=async key=>{if(!configs[key])return;try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:key});if(error)throw error;if(data?.active===false){showGameMaintenance(data.message||'Jeu en cours de mise à jour.');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}stop();lastHistoryAt=0;historyPage=0;game=key;$v('v29Stage').dataset.game=key;$v('v29Actions').dataset.signature='';const gamePage=document.querySelector('[data-view="v29-game"]');if(gamePage)gamePage.dataset.game=key;document.body.dataset.madbetV31Game=key;$v('v31IdentityMark').textContent=configs[key].mark;$v('v31IdentityKicker').textContent=configs[key].kicker;$v('v31IdentityTitle').textContent=configs[key].identity;$v('v31IdentityDesc').textContent=configs[key].identityDesc;$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Proof').hidden=true;$v('v29Actions').hidden=false;$v('v29RoundNo').textContent='TOUR —';$v('v29RoundPhase').textContent='SYNCHRONISATION';$v('v29Countdown').textContent='—';showView('v29-game');message('Connexion au tour commun du serveur…');await balance();await refresh();pollTimer=setInterval(refresh,500);startVisualTicker();};
  window.MADBET_V30_CLOSE=stop;
 })();
+
+// Catalogue visible des 11 jeux MadBet. Les cartes Live indiquent explicitement
+// qu'un fournisseur vidéo/dealer est nécessaire avant toute diffusion réelle.
+const madbetCatalogInfo = {
+  roulette: 'Roulette : le jeu est listé dans le catalogue. Son interface et son API doivent être raccordées au serveur de production avant les mises.',
+  blackjack: 'Blackjack : le jeu est listé dans le catalogue. Son interface et son API doivent être raccordées au serveur de production avant les mises.',
+  baccarat: 'Baccarat : le jeu est listé dans le catalogue. Son interface et son API doivent être raccordées au serveur de production avant les mises.',
+  plinko: 'Plinko : le jeu est listé dans le catalogue. Son interface et son API doivent être raccordées au serveur de production avant les mises.',
+  dice: 'Dice : le jeu est listé dans le catalogue. Son interface et son API doivent être raccordées au serveur de production avant les mises.',
+  '777': '777 : le jeu est listé dans le catalogue. Son interface et son API doivent être raccordées au serveur de production avant les mises.',
+  fruit: 'Fruit : le jeu est listé dans le catalogue. Son interface et son API doivent être raccordées au serveur de production avant les mises.',
+  gems: 'Gems : le jeu est listé dans le catalogue. Son interface et son API doivent être raccordées au serveur de production avant les mises.',
+  'lucky-wheel': 'Lucky Wheel : le jeu est listé dans le catalogue. Son interface et son API doivent être raccordées au serveur de production avant les mises.',
+  'live-roulette': 'Live Roulette : une vraie diffusion avec croupier nécessite un fournisseur Live Dealer, un flux vidéo et une intégration certifiée. Cette carte ne simule pas un vrai direct.',
+  'live-baccarat': 'Live Baccarat : une vraie diffusion avec croupier nécessite un fournisseur Live Dealer, un flux vidéo et une intégration certifiée. Cette carte ne simule pas un vrai direct.'
+};
+document.addEventListener('click', event => {
+  const card = event.target.closest('[data-catalog-game]');
+  if (!card) return;
+  const key = card.dataset.catalogGame;
+  const message = madbetCatalogInfo[key];
+  if (message) showNotice(message, 'info');
+});
