@@ -1,7 +1,7 @@
-Add this import to the existing deployed src/server.js (do not replace the file):
-import slotsRoutes from './routes/slots.js';
+Add to the existing deployed src/server.js (do not replace the file):
+import wheelRoutes from './routes/wheel.js';
 
 Mount alongside the other native game routes:
-app.use('/api/v1/slots', slotsRoutes);
+app.use('/api/v1/wheel', wheelRoutes);
 
 Preserve all existing routes, middleware, schedulers and Supabase configuration.
