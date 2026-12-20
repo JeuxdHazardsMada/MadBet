@@ -1,0 +1,23 @@
+MADBET — PATCH DÉCOUVRIR PREMIUM 2.7.2
+
+Fichiers à remplacer à la racine du projet :
+- app.js
+- styles.css
+
+Ce patch ne remplace aucun autre fichier et ne modifie ni Supabase, ni les routes API,
+ni les moteurs de jeu, ni les historiques, ni le portefeuille.
+
+Changements :
+- Découvrir réorganisé en 5 catégories distinctes : Casino, Jeux instantanés,
+  Machines à sous, Jeux chance et Live Casino.
+- Présentation premium sombre et dorée, responsive.
+- Chaque jeu dispose d'une salle avec identité visuelle dédiée et formulaire adapté.
+- Les jeux Live restent explicitement signalés comme nécessitant un fournisseur officiel.
+- Les appels API et les règles de mise existants sont conservés.
+
+Installation :
+1. Faire une copie de sauvegarde de app.js et styles.css.
+2. Remplacer ces deux fichiers par ceux du patch.
+3. Déployer puis recharger l'application (vider le cache si l'ancien CSS persiste).
+
+Contrôle effectué : syntaxe JavaScript vérifiée avec node --check.
