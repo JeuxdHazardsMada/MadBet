@@ -9,6 +9,13 @@ import aviatorRoutes from './routes/aviator.js';
 import jetxRoutes from './routes/jetx.js';
 import virtualRoutes from './routes/virtual.js';
 import walletRoutes from './routes/native-wallet.js';
+// Native casino game APIs (authenticated routes)
+import rouletteRoutes from './routes/roulette.js';
+import blackjackRoutes from './routes/blackjack.js';
+import baccaratRoutes from './routes/baccarat.js';
+import instantRoutes from './routes/instant.js';
+import slotsRoutes from './routes/slots.js';
+import luckyWheelRoutes from './routes/lucky-wheel.js';
 
 const app = express();
 app.use(helmet());
@@ -22,6 +29,13 @@ app.use('/api/aviator', aviatorRoutes);
 app.use('/api/jetx', jetxRoutes);
 app.use('/api/virtual', virtualRoutes);
 app.use('/api/v1/wallet', walletRoutes);
+// All 9 non-live games are exposed below /api/v1.
+app.use('/api/v1/roulette', rouletteRoutes);
+app.use('/api/v1/blackjack', blackjackRoutes);
+app.use('/api/v1/baccarat', baccaratRoutes);
+app.use('/api/v1/instant', instantRoutes); // Plinko + Dice
+app.use('/api/v1/slots', slotsRoutes); // 777 + Fruit + Gems
+app.use('/api/v1/lucky-wheel', luckyWheelRoutes);
 app.use((req,res) => res.status(404).json({ error:`Route API introuvable: ${req.method} ${req.path}` }));
 app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({ error:'Erreur serveur MadBet.' }); });
 // Always-on round driver: it advances both shared crash games even when no player is connected.
@@ -43,7 +57,6 @@ if (gameSchedulerEnabled) {
     if (schedulerBusy) return;
     schedulerBusy = true;
     try {
-      // The SQL RPC is idempotent and serializes round creation with an advisory lock.
       let tickFailed = false;
       for (const game of ['aviator', 'jetx', 'skyme', 'oriz', 'protex', 'splix']) {
         const rpc = game === 'aviator' ? 'klsbet_aviator_state' : game === 'jetx' ? 'klsbet_jetx_live' : 'madbet_v30_tick';
