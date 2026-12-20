@@ -1,0 +1,23 @@
+# A) Add these imports immediately after the existing walletRoutes import:
+
+import nativeRoutes from './routes/native.js';
+import rouletteRoutes from './routes/roulette.js';
+import blackjackRoutes from './routes/blackjack.js';
+import baccaratRoutes from './routes/baccarat.js';
+import instantRoutes from './routes/instant.js';
+import slotsRoutes from './routes/slots.js';
+import luckyWheelRoutes from './routes/lucky-wheel.js';
+
+# B) Add these mounts immediately after app.use('/api/virtual', virtualRoutes)
+# and app.use('/api/v1/wallet', walletRoutes):
+
+app.use('/api/v1/native', nativeRoutes);
+app.use('/api/v1/roulette', rouletteRoutes);
+app.use('/api/v1/blackjack', blackjackRoutes);
+app.use('/api/v1/baccarat', baccaratRoutes);
+app.use('/api/v1/instant', instantRoutes);
+app.use('/api/v1/slots', slotsRoutes);
+app.use('/api/v1/lucky-wheel', luckyWheelRoutes);
+
+# IMPORTANT: Keep the existing imports, middleware, auth routes, scheduler,
+# error handlers, and server startup. Do not replace src/server.js wholesale.
