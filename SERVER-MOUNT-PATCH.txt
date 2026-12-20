@@ -1,7 +1,5 @@
-Add this import beside the existing route imports in the deployed src/server.js:
-import blackjackRoutes from './routes/blackjack.js';
+Add this import beside the existing native game route imports in src/server.js:
+import baccaratRoutes from './routes/baccarat.js';
 
-Add this mount beside the other app.use route mounts, preserving all existing routes:
-app.use('/api/v1/blackjack', blackjackRoutes);
-
-Do not replace src/server.js with a standalone sample. Keep the current scheduler, auth, JetX, Aviator and Virtual routes.
+Mount it beside the existing game routes, without replacing any route or scheduler:
+app.use('/api/v1/baccarat', baccaratRoutes);
