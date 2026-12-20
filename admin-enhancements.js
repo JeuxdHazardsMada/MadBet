@@ -229,11 +229,11 @@
       dashboard: ['#adminFeedback','#adminStats','#adminPlatformNote'],
       users: ['#adminUsersModule'],
       finance: ['#adminCashModule','#adminFinancePanel'],
-      games: ['#adminGamesPanel'],
+      games: ['#adminGamesPanel','#adminGamesModule'],
       controls: ['#adminGameControlsPanel'],
       security: ['#adminSecurityPanel','#adminAuditModule']
     };
-    ['#adminFeedback','#adminStats','#adminPlatformNote','#adminUsersModule','#adminCashModule','#adminAuditModule','#adminFinancePanel','#adminGamesPanel','#adminGameControlsPanel','#adminSecurityPanel'].forEach(sel => {
+    ['#adminFeedback','#adminStats','#adminPlatformNote','#adminUsersModule','#adminCashModule','#adminAuditModule','#adminFinancePanel','#adminGamesPanel','#adminGamesModule','#adminGameControlsPanel','#adminSecurityPanel'].forEach(sel => {
       const item = $(sel,root); if (item) item.hidden = !(groups[key] || []).includes(sel);
     });
     const note = $('.admin-platform-note',root); if (note) note.hidden = key !== 'dashboard';
@@ -320,7 +320,7 @@
       const all = []; let page = 1, total = 0;
       do { const d = await rpc('klsbet_admin_finance_report',financeArgs(page,50)); total = Number(d.total || 0); all.push(...(d.items || [])); page++; } while (all.length < total && page <= 200);
       csvDownload([['Référence','Type','Opérateur','Montant MGA','Statut','Nom','Email','Téléphone','Créée le','Décidée le','Note Admin'],...all.map(t => [t.reference,t.kind,t.method,t.amount,t.status,t.full_name,t.email,t.phone,t.created_at,t.decided_at,t.admin_note])],'klsbet-transactions.csv');
-    } catch (e) { window.alert(`Export impossible : ${e.message}`); }
+    } catch (e) { showNotice(`Export impossible : ${e.message}`,'error'); }
   }
 
   async function exportUsersCsv() {
@@ -329,7 +329,7 @@
       const all = []; let page = 1, total = 0;
       do { const d = await rpc('klsbet_admin_users_page',{p_page:page,p_page_size:50,p_search:($('#adminSearch')?.value || '').trim() || null}); total = Number(d.totalCount || 0); all.push(...(d.users || [])); page++; } while (all.length < total && page <= 200);
       csvDownload([['ID','Nom','Email','Rôle','Statut','Solde démo MGA','Inscription'],...all.map(u => [u.user_id,u.full_name,u.email,u.role,u.is_suspended?'Suspendu':'Actif',u.balance,u.created_at])],'klsbet-utilisateurs.csv');
-    } catch (e) { window.alert(`Export impossible : ${e.message}`); }
+    } catch (e) { showNotice(`Export impossible : ${e.message}`,'error'); }
   }
 
   async function loadGameControls() {
@@ -450,7 +450,7 @@
       const deleteButton = node('button','admin-action action-suspend','Supprimer définitivement le compte'); deleteButton.type = 'button';
       deleteButton.addEventListener('click', async () => {
         const identity = d.email || d.full_name || d.user_id;
-        if (!window.confirm(`ATTENTION : supprimer définitivement le compte ${identity} ? L’utilisateur sera déconnecté et son adresse e-mail sera bloquée pour toute nouvelle inscription. Cette action est irréversible.`)) return;
+        if (!await window.madbetDialog({title:'Suppression définitive du compte',message:`ATTENTION : supprimer définitivement le compte ${identity} ? L’utilisateur sera déconnecté et son adresse e-mail sera bloquée pour toute nouvelle inscription. Cette action est irréversible.`,confirmLabel:'Supprimer définitivement',cancelLabel:'Annuler',tone:'danger'})) return;
         deleteButton.disabled = true; deleteButton.textContent = 'Suppression en cours…';
         try {
           const { data, error } = await sb.rpc('madbet_admin_delete_account', { p_user_id: id });
@@ -459,13 +459,13 @@
           dialog.close(); showNotice('Compte supprimé définitivement. Adresse e-mail bloquée.', 'success'); usersPage = 1; await loadUsersPage();
         } catch (error) {
           deleteButton.disabled = false; deleteButton.textContent = 'Supprimer définitivement le compte';
-          window.alert(`Suppression impossible : ${error.message}`);
+          showNotice(`Suppression impossible : ${error.message}`,'error');
         }
       });
       const close = node('button','admin-action admin-user-close-action','Fermer'); close.type = 'button'; close.addEventListener('click',()=>dialog.close());
       actions.append(deleteButton,close); card.append(actions);
       dialog.append(card); document.body.append(dialog); dialog.addEventListener('close',()=>dialog.remove()); dialog.showModal();
-    } catch (e) { window.alert(`Fiche utilisateur indisponible : ${e.message}`); }
+    } catch (e) { showNotice(`Fiche utilisateur indisponible : ${e.message}`,'error'); }
   }
 
   function exportVisible(selector, filename) {

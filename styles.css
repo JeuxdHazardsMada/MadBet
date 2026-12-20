@@ -2912,3 +2912,55 @@ body.native-game-open{overflow:hidden!important}
 .bottom-nav>button.active svg{filter:drop-shadow(0 0 8px rgba(255,204,55,.7))!important}
 @media(max-width:420px){.crash-lobby{padding-inline:9px!important}.crash-catalogue-part{padding:11px!important;border-radius:19px!important}.crash-game-card{grid-template-columns:64px minmax(0,1fr) auto!important;gap:9px!important;min-height:96px!important;padding:10px!important;border-radius:19px!important}.crash-art-symbol{width:64px!important;height:64px!important;min-width:64px!important;border-radius:16px!important;font-size:31px!important}.crash-art-title{font-size:15px!important}.crash-game-state{min-width:70px!important;min-height:38px!important;padding-inline:8px!important;font-size:9px!important}.bottom-nav>button{min-height:61px!important}.bottom-nav>button small{font-size:11px!important}}
 @media(prefers-reduced-motion:reduce){.crash-game-card{transition:none!important}}
+
+
+/* MadBet 2.8.4 — Admin games, fullscreen cash history and premium maintenance */
+.notice{gap:12px!important;border-radius:18px!important;padding:15px 16px!important;letter-spacing:.01em!important}
+.notice-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border:1px solid currentColor;border-radius:12px;background:#ffffff0c;font-size:17px;font-weight:1000;box-shadow:0 0 18px currentColor 22}
+.notice-message{font-size:13px!important;font-weight:750!important;color:inherit!important}
+.admin-games-module{overflow:hidden}
+.admin-games-tables{display:grid;gap:16px}
+.admin-game-table-group{overflow:hidden;border:1px solid rgba(216,181,102,.24);border-radius:17px;background:linear-gradient(145deg,#171a1b,#0b1012);box-shadow:0 14px 32px #0005}
+.admin-game-table-group>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;border-bottom:1px solid #ffffff12;background:linear-gradient(110deg,#30271855,transparent)}
+.admin-game-table-group>header small{color:#d7b66b;font-size:9px;font-weight:950;letter-spacing:.16em}
+.admin-game-table-group>header h3{margin:5px 0 0;color:#fff;font-size:16px}
+.admin-game-table-group>header>b{display:grid;place-items:center;min-width:43px;height:38px;border:1px solid #d7b66b66;border-radius:12px;background:#d7b66b14;color:#f4d996;font-size:15px}
+.admin-game-table-scroll{overflow-x:auto}
+.admin-game-table-scroll table{width:100%;min-width:390px;border-collapse:collapse;color:#e9ecea;font-size:12px}
+.admin-game-table-scroll th{text-align:left;padding:11px 14px;background:#ffffff08;color:#c7b17c;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.admin-game-table-scroll td{padding:12px 14px;border-top:1px solid #ffffff0d;color:#d7dfdb}
+.admin-game-table-scroll td strong{display:block;color:#fff;font-size:12px}
+.admin-game-table-scroll td small{display:block;margin-top:3px;color:#82918a;font:10px ui-monospace,monospace}
+.admin-game-table-scroll tbody tr:hover{background:#d7b66b0b}
+.cash-subpage-open{overflow:hidden!important}
+.profile-panel.cash-history-active,.profile-panel.cash-operation-active{position:fixed!important;z-index:10020!important;inset:env(safe-area-inset-top,0px) 0 0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% -10%,#5b4724 0,transparent 42%),linear-gradient(180deg,#101514,#070b0c 72%)!important;color:#f5f7f5!important}
+.profile-panel.cash-history-active h2,.profile-panel.cash-history-active h3,.profile-panel.cash-history-active p,.profile-panel.cash-history-active span,.profile-panel.cash-history-active strong,.profile-panel.cash-history-active b,.profile-panel.cash-operation-active h2,.profile-panel.cash-operation-active h3,.profile-panel.cash-operation-active p,.profile-panel.cash-operation-active span,.profile-panel.cash-operation-active strong,.profile-panel.cash-operation-active b{color:inherit}
+.cash-history-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto 24px;padding-bottom:14px;border-bottom:1px solid #d7b66b38}
+.cash-history-topbar>span{color:#d7b66b;font-size:10px;font-weight:950;letter-spacing:.16em}
+.cash-history-active .profile-subpage-heading,.cash-history-active #cashTransactionHistory{width:min(100%,760px);margin-inline:auto}
+.cash-history-active .profile-subpage-heading{margin-bottom:20px}
+.cash-history-active .profile-subpage-heading h2{color:#fff!important;font-size:clamp(22px,5vw,30px)}
+.cash-history-active .profile-subpage-heading p{color:#bdc7c1!important}
+.cash-history-active .cash-transaction{padding:16px!important;margin-bottom:10px;border:1px solid #d7b66b30!important;border-radius:16px!important;background:linear-gradient(145deg,#19201f,#0c1112)!important;color:#f3f6f3!important;box-shadow:0 12px 28px #0005}
+.cash-history-active .cash-transaction strong,.cash-history-active .cash-transaction b{color:#fff!important}
+.cash-history-active .cash-transaction small{color:#bdc8c1!important;overflow-wrap:anywhere}
+.cash-history-active .cash-status{display:inline-flex;padding:6px 9px;border:1px solid #d7b66b55;border-radius:99px;background:#d7b66b12;color:#f2d995!important;font-size:10px;font-weight:900}
+.cash-history-active .empty-state{padding:24px;border:1px solid #d7b66b33;border-radius:16px;background:#151c1b;color:#e6ece8!important}
+.profile-panel.cash-operation-active .cash-operation-shell{width:min(100%,720px);margin:0 auto}
+.profile-panel.cash-operation-active .cash-operation-hero,.profile-panel.cash-operation-active .cash-form{color:#f5f7f5!important}
+.profile-panel.cash-operation-active .cash-form label,.profile-panel.cash-operation-active .cash-field-help,.profile-panel.cash-operation-active .cash-warning,.profile-panel.cash-operation-active .cash-hint{color:#d4ddd7!important}
+.profile-panel.cash-operation-active .cash-form input,.profile-panel.cash-operation-active .cash-form select,.profile-panel.cash-operation-active .cash-phone-field input,.profile-panel.cash-operation-active .cash-phone-field select{background:#080d0e!important;color:#fff!important;border:1px solid #5b5037!important;color-scheme:dark}
+.profile-panel.cash-operation-active .cash-instructions,.profile-panel.cash-operation-active .payment-pending{background:#151d1c!important;color:#f0f5f1!important;border:1px solid #d7b66b45!important;border-radius:16px!important;padding:16px!important}
+.game-maintenance-screen{position:relative;isolation:isolate;min-height:calc(100dvh - 30px);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:24px 18px 34px;border:1px solid #d7b66b44;border-radius:24px;background:radial-gradient(ellipse at 50% 36%,#4b382655,transparent 42%),linear-gradient(160deg,#151b1b,#070b0d 72%);color:#fff;text-align:center;box-shadow:0 22px 70px #0009}
+.game-maintenance-top{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center}
+.game-maintenance-brand{color:#f3d58f;font-weight:1000;letter-spacing:.15em;font-size:12px}.game-maintenance-brand i{margin-left:5px;font-style:normal;color:#fff;font-size:9px}
+.game-maintenance-top button{width:38px;height:38px;border:1px solid #d7b66b55;border-radius:50%;background:#ffffff0a;color:#fff;font-size:24px}
+.game-maintenance-art{position:relative;display:grid;place-items:center;width:164px;height:164px;margin:20px auto 24px;border:1px solid #d7b66b66;border-radius:50%;background:radial-gradient(circle,#6a512b55,#0c1112 68%);box-shadow:0 0 50px #d7b66b22,inset 0 0 35px #d7b66b1a}
+.game-maintenance-art>b{font-size:54px;color:#f3d58f;text-shadow:0 0 30px #f3d58f88;animation:maintenancePulse 2s ease-in-out infinite}
+.game-maintenance-orbit{position:absolute;inset:-12px;border:1px solid #d7b66b44;border-radius:50%;animation:maintenanceSpin 12s linear infinite}.game-maintenance-orbit:after{content:"";position:absolute;top:14px;left:22px;width:9px;height:9px;border-radius:50%;background:#f5d58b;box-shadow:0 0 15px #f5d58b}.game-maintenance-orbit.orbit-two{inset:10px;border-style:dashed;animation-direction:reverse;animation-duration:18s}
+.game-maintenance-kicker{color:#d7b66b;font-size:10px;font-weight:950;letter-spacing:.2em}.game-maintenance-screen h1{margin:10px 0 14px;color:#fff;font-size:clamp(30px,8vw,44px);font-weight:1000}
+.game-maintenance-status{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #d7b66b66;border-radius:99px;background:#d7b66b13;color:#f3d58f;font-size:10px;font-weight:950;letter-spacing:.1em}.game-maintenance-status i{width:7px;height:7px;border-radius:50%;background:#e8c46f;box-shadow:0 0 12px #e8c46f;animation:maintenancePulse 1.2s infinite}
+.game-maintenance-screen>p{max-width:390px;margin:18px auto;color:#c8d0cb;font-size:14px;line-height:1.7}.game-maintenance-progress{width:min(270px,80%);height:5px;margin:5px auto 14px;overflow:hidden;border-radius:99px;background:#ffffff16}.game-maintenance-progress i{display:block;width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#8c682d,#f5d58b,#8c682d);animation:maintenanceLoad 2s ease-in-out infinite alternate}.game-maintenance-foot{color:#87948d;font-size:10px}.game-maintenance-back{min-height:48px;margin-top:30px;padding:0 22px;border:1px solid #d7b66b;border-radius:14px;background:linear-gradient(110deg,#967139,#f2d38a 55%,#9a7438);color:#17130b;font-size:11px;font-weight:1000;letter-spacing:.1em}
+@keyframes maintenanceSpin{to{transform:rotate(360deg)}}@keyframes maintenancePulse{50%{opacity:.45;transform:scale(.92)}}@keyframes maintenanceLoad{to{width:92%}}
+@media(prefers-reduced-motion:reduce){.game-maintenance-art>b,.game-maintenance-orbit,.game-maintenance-status i,.game-maintenance-progress i{animation:none!important}}
+@media(max-width:520px){.profile-panel.cash-history-active,.profile-panel.cash-operation-active{padding-inline:13px!important}.cash-history-active .cash-transaction{gap:10px}.cash-history-active .cash-transaction-side{align-items:flex-end}}
