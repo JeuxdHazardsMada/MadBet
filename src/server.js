@@ -8,7 +8,7 @@ import authRoutes from './routes/auth.js';
 import aviatorRoutes from './routes/aviator.js';
 import jetxRoutes from './routes/jetx.js';
 import virtualRoutes from './routes/virtual.js';
-import nativeRoutes from './routes/native.js';
+import walletRoutes from './routes/native-wallet.js';
 
 const app = express();
 app.use(helmet());
@@ -21,7 +21,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/aviator', aviatorRoutes);
 app.use('/api/jetx', jetxRoutes);
 app.use('/api/virtual', virtualRoutes);
-app.use('/api/v1', nativeRoutes);
+app.use('/api/v1/wallet', walletRoutes);
 app.use((req,res) => res.status(404).json({ error:`Route API introuvable: ${req.method} ${req.path}` }));
 app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({ error:'Erreur serveur MadBet.' }); });
 // Always-on round driver: it advances both shared crash games even when no player is connected.
