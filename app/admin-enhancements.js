@@ -69,6 +69,49 @@
       .admin-chart-title{font-size:12px;color:#b7c7bd;margin:12px 0 6px}
       @media(min-width:650px){.admin-extra-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-finance-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
       @media(max-width:380px){.admin-tabs{gap:3px;padding:5px}.admin-tabs button{font-size:9px;padding:10px 1px}.admin-finance-filters{grid-template-columns:1fr}}
+
+      .admin-user-dialog{width:min(760px,calc(100vw - 22px));max-width:none;max-height:min(92dvh,900px);padding:0;border:1px solid #286247;border-radius:23px;background:#09150f;color:#f4fff7;box-shadow:0 24px 90px #000c}
+      .admin-user-dialog::backdrop{background:#020806d9;backdrop-filter:blur(5px)}
+      .admin-user-dialog-card{padding:clamp(14px,3vw,22px);max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+      .admin-user-detail-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 17px;border-bottom:1px solid #244533}
+      .admin-user-detail-identity{display:flex;align-items:center;gap:13px;min-width:0}
+      .admin-user-avatar{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border:1px solid #2cbd70;border-radius:17px;background:linear-gradient(145deg,#164a2c,#0a2014);color:#8dffae;font-size:30px}
+      .admin-user-detail-identity h2{margin:0;font-size:clamp(18px,4vw,24px);overflow-wrap:anywhere}
+      .admin-user-detail-identity p{margin:5px 0 8px;color:#a9c1b1;font-size:13px;overflow-wrap:anywhere}
+      .admin-user-status{display:inline-block;padding:5px 9px;border:1px solid #27794a;border-radius:99px;background:#0b2a19;color:#8affad;font-size:10px;font-weight:900}
+      .admin-user-status.is-suspended{border-color:#a64b40;background:#321713;color:#ffb0a5}
+      .admin-user-close{width:36px;height:36px;flex:0 0 36px;border:1px solid #315640;border-radius:12px;background:#11271a;color:#d8f6e2;font-size:23px}
+      .admin-user-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
+      .admin-user-stat{min-width:0;padding:12px;border:1px solid #214c35;border-radius:14px;background:linear-gradient(145deg,#10271a,#0b1710)}
+      .admin-user-stat small{display:block;margin-bottom:6px;color:#a9c1b1;font-size:10px}
+      .admin-user-stat strong{display:block;color:#8bffad;font-size:clamp(13px,3.4vw,17px);overflow-wrap:anywhere}
+      .admin-user-section{margin-top:14px;padding:14px;border:1px solid #244b36;border-radius:16px;background:#0d1b13}
+      .admin-user-section h3{margin:0 0 12px;color:#80e9ad;font-size:14px}
+      .admin-user-detail-grid{display:grid;grid-template-columns:1fr}
+      .admin-user-detail-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start;gap:12px;padding:11px 0;border-bottom:1px solid #20382a;font-size:12px;line-height:1.5}
+      .admin-user-detail-line:last-child{border-bottom:0}
+      .admin-user-detail-line span{color:#a8bdb0}
+      .admin-user-detail-line b{text-align:right;color:#f3fff6;overflow-wrap:anywhere;word-break:break-word}
+      .admin-user-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      .admin-user-section-heading h3{margin:0}
+      .admin-user-section-count{padding:4px 8px;border:1px solid #2a5a40;border-radius:99px;color:#a4d9b6;font-size:10px;white-space:nowrap}
+      .admin-user-records{display:grid;gap:7px;margin-top:12px}
+      .admin-user-record{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid #203c2b;border-radius:12px;background:#0a160f}
+      .admin-record-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#123923;color:#8effae;font-size:17px;font-weight:900}
+      .admin-record-icon.is-withdrawal{background:#352116;color:#ffc18a}
+      .admin-record-icon.is-bet{background:#182b3a;color:#9bdcff}
+      .admin-record-main,.admin-record-side{display:flex;flex-direction:column;gap:4px;min-width:0}
+      .admin-record-main{flex:1}
+      .admin-record-main b,.admin-record-side b{font-size:12px;overflow-wrap:anywhere}
+      .admin-record-main small,.admin-record-side small{color:#9db4a5;font-size:10px;line-height:1.4}
+      .admin-record-side{text-align:right;max-width:48%}
+      .admin-record-status{color:#9df5b6}
+      .admin-user-empty{margin:12px 0 2px;color:#aabdb0;font-size:12px}
+      .admin-user-actions{display:grid;gap:9px;margin-top:16px}
+      .admin-user-actions .admin-action{width:100%;min-height:46px;border-radius:12px;font-size:12px;font-weight:850}
+      .admin-user-actions .admin-user-close-action{border:1px solid #286247;background:#10291b;color:#a5f2bd}
+      @media(min-width:560px){.admin-user-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.admin-user-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}.admin-user-detail-line:nth-last-child(-n+2){border-bottom:0}}
+      @media(max-width:390px){.admin-user-dialog{width:calc(100vw - 12px)}.admin-user-dialog-card{padding:12px}.admin-user-detail-line{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);font-size:11px}.admin-user-section{padding:11px}}
     `;
     document.head.append(style);
   }
@@ -186,11 +229,11 @@
       dashboard: ['#adminFeedback','#adminStats','#adminPlatformNote'],
       users: ['#adminUsersModule'],
       finance: ['#adminCashModule','#adminFinancePanel'],
-      games: ['#adminGamesPanel'],
+      games: ['#adminGamesPanel','#adminGamesModule'],
       controls: ['#adminGameControlsPanel'],
       security: ['#adminSecurityPanel','#adminAuditModule']
     };
-    ['#adminFeedback','#adminStats','#adminPlatformNote','#adminUsersModule','#adminCashModule','#adminAuditModule','#adminFinancePanel','#adminGamesPanel','#adminGameControlsPanel','#adminSecurityPanel'].forEach(sel => {
+    ['#adminFeedback','#adminStats','#adminPlatformNote','#adminUsersModule','#adminCashModule','#adminAuditModule','#adminFinancePanel','#adminGamesPanel','#adminGamesModule','#adminGameControlsPanel','#adminSecurityPanel'].forEach(sel => {
       const item = $(sel,root); if (item) item.hidden = !(groups[key] || []).includes(sel);
     });
     const note = $('.admin-platform-note',root); if (note) note.hidden = key !== 'dashboard';
@@ -277,7 +320,7 @@
       const all = []; let page = 1, total = 0;
       do { const d = await rpc('klsbet_admin_finance_report',financeArgs(page,50)); total = Number(d.total || 0); all.push(...(d.items || [])); page++; } while (all.length < total && page <= 200);
       csvDownload([['Référence','Type','Opérateur','Montant MGA','Statut','Nom','Email','Téléphone','Créée le','Décidée le','Note Admin'],...all.map(t => [t.reference,t.kind,t.method,t.amount,t.status,t.full_name,t.email,t.phone,t.created_at,t.decided_at,t.admin_note])],'klsbet-transactions.csv');
-    } catch (e) { window.alert(`Export impossible : ${e.message}`); }
+    } catch (e) { showNotice(`Export impossible : ${e.message}`,'error'); }
   }
 
   async function exportUsersCsv() {
@@ -286,7 +329,7 @@
       const all = []; let page = 1, total = 0;
       do { const d = await rpc('klsbet_admin_users_page',{p_page:page,p_page_size:50,p_search:($('#adminSearch')?.value || '').trim() || null}); total = Number(d.totalCount || 0); all.push(...(d.users || [])); page++; } while (all.length < total && page <= 200);
       csvDownload([['ID','Nom','Email','Rôle','Statut','Solde démo MGA','Inscription'],...all.map(u => [u.user_id,u.full_name,u.email,u.role,u.is_suspended?'Suspendu':'Actif',u.balance,u.created_at])],'klsbet-utilisateurs.csv');
-    } catch (e) { window.alert(`Export impossible : ${e.message}`); }
+    } catch (e) { showNotice(`Export impossible : ${e.message}`,'error'); }
   }
 
   async function loadGameControls() {
@@ -344,41 +387,85 @@
   }
 
   async function showUserDetail(id) {
-    if (!isAdmin()) return;
+    if (!isAdmin() || !id) return;
     try {
       const d = await rpc('klsbet_admin_user_detail',{p_user_id:id});
-      const dialog = node('dialog','admin-user-dialog'); const card = node('div','admin-user-dialog-card');
-      card.append(node('h2','',d.full_name || d.email || 'Utilisateur'),node('p','',d.email || ''));
-      [['Identifiant',d.user_id],['Rôle',d.role],['Statut',d.is_suspended ? 'Suspendu' : 'Actif'],['Inscription',d.created_at ? new Date(d.created_at).toLocaleString('fr-FR') : '—'],['Dernière connexion',d.last_sign_in_at ? new Date(d.last_sign_in_at).toLocaleString('fr-FR') : 'Inconnue'],['Solde démo',money(d.demo_balance)],['Solde portefeuille',money(d.cash_balance)],['Nombre de transactions',d.cash_transactions],['Dépôts validés',money(d.cash_deposits)],['Retraits validés',money(d.cash_withdrawals)]].forEach(([label,value]) => {
-        const line = node('div','admin-user-detail-line'); line.append(node('span','',label),node('b','',safe(value))); card.append(line);
+      if (!d || String(d.user_id) !== String(id)) throw new Error('Les informations du compte demandé ne correspondent pas.');
+      const dialog = node('dialog','admin-user-dialog');
+      const card = node('div','admin-user-dialog-card');
+      const header = node('header','admin-user-detail-header');
+      const identity = node('div','admin-user-detail-identity');
+      identity.append(node('span','admin-user-avatar','♙'));
+      const who = node('div',''); who.append(node('h2','',d.full_name || d.email || 'Utilisateur'),node('p','',d.email || 'Adresse e-mail indisponible'));
+      const status = node('span',`admin-user-status ${d.is_suspended ? 'is-suspended' : 'is-active'}`,d.is_suspended ? '● Compte suspendu' : '● Compte actif');
+      who.append(status); identity.append(who); header.append(identity);
+      const closeTop = node('button','admin-user-close','×'); closeTop.type='button'; closeTop.setAttribute('aria-label','Fermer la fiche'); closeTop.addEventListener('click',()=>dialog.close()); header.append(closeTop);
+      card.append(header);
+
+      const stats = node('section','admin-user-stats');
+      [['Solde portefeuille',money(d.cash_balance)],['Solde démo',money(d.demo_balance)],['Transactions',Number(d.cash_transactions||0).toLocaleString('fr-FR')],['Rôle',safe(d.role)]].forEach(([label,value])=>{
+        const item=node('article','admin-user-stat'); item.append(node('small','',label),node('strong','',value)); stats.append(item);
       });
-      const txs = node('div','admin-detail-list'); txs.append(node('h3','','5 dernières transactions'));
-      (d.recent_transactions || []).forEach(tx => txs.append(node('p','',`${tx.kind === 'deposit' ? 'Dépôt' : 'Retrait'} · ${money(tx.amount)} · ${tx.status} · ${new Date(tx.created_at).toLocaleString('fr-FR')}`)));
-      if (!(d.recent_transactions || []).length) txs.append(node('p','','Aucune transaction.')); card.append(txs);
-      const bets = node('div','admin-detail-list'); bets.append(node('h3','','5 derniers paris JetX / Aviator GM'));
-      (d.recent_bets || []).forEach(bet => bets.append(node('p','',`${bet.game} · Mise ${money(bet.stake)} · Gain ${money(bet.payout)} · ${bet.status} · ${new Date(bet.created_at).toLocaleString('fr-FR')}`)));
-      if (!(d.recent_bets || []).length) bets.append(node('p','','Aucun pari récent.')); card.append(bets);
+      card.append(stats);
+
+      const info = node('section','admin-user-section');
+      info.append(node('h3','','Informations du compte'));
+      const details = node('div','admin-user-detail-grid');
+      const detailRows=[
+        ['Identifiant du compte',d.user_id],
+        ['Rôle',d.role],
+        ['Statut',d.is_suspended?'Suspendu':'Actif'],
+        ['Inscription',d.created_at?new Date(d.created_at).toLocaleString('fr-FR'):'—'],
+        ['Dernière connexion',d.last_sign_in_at?new Date(d.last_sign_in_at).toLocaleString('fr-FR'):'Inconnue'],
+        ['Nombre de transactions',d.cash_transactions],
+        ['Dépôts validés',money(d.cash_deposits)],
+        ['Retraits validés',money(d.cash_withdrawals)]
+      ];
+      detailRows.forEach(([label,value])=>{const line=node('div','admin-user-detail-line');line.append(node('span','',label),node('b','',safe(value)));details.append(line);});
+      info.append(details); card.append(info);
+
+      const txs = node('section','admin-user-section admin-detail-list');
+      txs.append(node('div','admin-user-section-heading'));
+      txs.querySelector('.admin-user-section-heading').append(node('h3','','5 dernières transactions'),node('span','admin-user-section-count',`${(d.recent_transactions||[]).length} / 5`));
+      const txRows=d.recent_transactions||[];
+      if(txRows.length){const list=node('div','admin-user-records');txRows.forEach(tx=>{
+        const row=node('article','admin-user-record');
+        const kind=node('span',`admin-record-icon ${tx.kind==='deposit'?'is-deposit':'is-withdrawal'}`,tx.kind==='deposit'?'↓':'↑');
+        const main=node('div','admin-record-main');main.append(node('b','',tx.kind==='deposit'?'Dépôt':'Retrait'),node('small','',tx.created_at?new Date(tx.created_at).toLocaleString('fr-FR'):'Date inconnue'));
+        const side=node('div','admin-record-side');side.append(node('b','',money(tx.amount)),node('small',`admin-record-status status-${String(tx.status||'').toLowerCase()}`,safe(tx.status)));
+        row.append(kind,main,side);list.append(row);
+      });txs.append(list);}else txs.append(node('p','admin-user-empty','Aucune transaction enregistrée pour ce compte.'));
+      card.append(txs);
+
+      const bets=node('section','admin-user-section admin-detail-list');
+      const betsHead=node('div','admin-user-section-heading');betsHead.append(node('h3','','5 derniers paris JetX / Aviator GM'),node('span','admin-user-section-count',`${(d.recent_bets||[]).length} / 5`));bets.append(betsHead);
+      const betRows=d.recent_bets||[];
+      if(betRows.length){const list=node('div','admin-user-records');betRows.forEach(bet=>{
+        const row=node('article','admin-user-record');const main=node('div','admin-record-main');main.append(node('b','',safe(bet.game)),node('small','',bet.created_at?new Date(bet.created_at).toLocaleString('fr-FR'):'Date inconnue'));
+        const side=node('div','admin-record-side');side.append(node('b','',`Mise ${money(bet.stake)}`),node('small','',`Gain ${money(bet.payout)} · ${safe(bet.status)}`));row.append(node('span','admin-record-icon is-bet','◆'),main,side);list.append(row);
+      });bets.append(list);}else bets.append(node('p','admin-user-empty','Aucun pari récent disponible pour ce compte.'));
+      card.append(bets);
+
+      const actions=node('footer','admin-user-actions');
       const deleteButton = node('button','admin-action action-suspend','Supprimer définitivement le compte'); deleteButton.type = 'button';
       deleteButton.addEventListener('click', async () => {
         const identity = d.email || d.full_name || d.user_id;
-        if (!window.confirm(`ATTENTION : supprimer définitivement le compte ${identity} ? L’utilisateur sera déconnecté et son adresse e-mail sera bloquée pour toute nouvelle inscription. Cette action est irréversible.`)) return;
+        if (!await window.madbetDialog({title:'Suppression définitive du compte',message:`ATTENTION : supprimer définitivement le compte ${identity} ? L’utilisateur sera déconnecté et son adresse e-mail sera bloquée pour toute nouvelle inscription. Cette action est irréversible.`,confirmLabel:'Supprimer définitivement',cancelLabel:'Annuler',tone:'danger'})) return;
         deleteButton.disabled = true; deleteButton.textContent = 'Suppression en cours…';
         try {
           const { data, error } = await sb.rpc('madbet_admin_delete_account', { p_user_id: id });
           if (error) throw error;
           if (!data?.success || !data?.email_blocked) throw new Error(data?.message || 'La suppression n’a pas été confirmée.');
-          dialog.close();
-          showNotice('Compte supprimé définitivement. Adresse e-mail bloquée.', 'success');
-          usersPage = 1; await loadUsersPage();
+          dialog.close(); showNotice('Compte supprimé définitivement. Adresse e-mail bloquée.', 'success'); usersPage = 1; await loadUsersPage();
         } catch (error) {
           deleteButton.disabled = false; deleteButton.textContent = 'Supprimer définitivement le compte';
-          window.alert(`Suppression impossible : ${error.message}`);
+          showNotice(`Suppression impossible : ${error.message}`,'error');
         }
       });
-      const close = node('button','admin-action','Fermer'); close.type = 'button'; close.addEventListener('click',() => dialog.close());
-      card.append(deleteButton, close);
-      dialog.append(card); document.body.append(dialog); dialog.addEventListener('close',() => dialog.remove()); dialog.showModal();
-    } catch (e) { window.alert(`Fiche utilisateur indisponible : ${e.message}`); }
+      const close = node('button','admin-action admin-user-close-action','Fermer'); close.type = 'button'; close.addEventListener('click',()=>dialog.close());
+      actions.append(deleteButton,close); card.append(actions);
+      dialog.append(card); document.body.append(dialog); dialog.addEventListener('close',()=>dialog.remove()); dialog.showModal();
+    } catch (e) { showNotice(`Fiche utilisateur indisponible : ${e.message}`,'error'); }
   }
 
   function exportVisible(selector, filename) {

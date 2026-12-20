@@ -39,6 +39,10 @@ function showNotice(message, kind='info') {
   const box = $('#notice');
   if (!box) return;
   box.replaceChildren();
+  const icon = document.createElement('span');
+  icon.className = 'notice-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = kind === 'success' ? '✓' : kind === 'error' ? '!' : kind === 'warning' ? '⚠' : '✦';
   const text = document.createElement('span');
   text.className = 'notice-message';
   text.textContent = String(message ?? '');
@@ -53,8 +57,10 @@ function showNotice(message, kind='info') {
     window.setTimeout(() => { box.hidden = true; box.classList.remove('notice-leaving'); }, 180);
   };
   close.addEventListener('click', dismiss);
-  box.append(text, close);
+  box.append(icon, text, close);
   box.dataset.kind = kind;
+  box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  box.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
   box.hidden = false;
   box.classList.remove('notice-leaving');
   window.clearTimeout(showNotice.timer);
@@ -149,7 +155,7 @@ async function openGuardedGame(view, gameKey) {
     if (typeof sb !== 'undefined' && sb?.rpc) {
       const { data, error } = await sb.rpc('madbet_game_is_enabled', { p_game: gameKey });
       if (error) throw error;
-      if (data?.active === false) { showNotice(data.message || 'Jeu en cours de mise à jour. Merci de revenir bientôt.', 'info'); return; }
+      if (data?.active === false) { showGameMaintenance(gameKey==='aviator'?'AviaD MG':gameKey==='jetx'?'JetAv MG':gameKey, data.message || 'Jeu en cours de mise à jour. Merci de revenir bientôt.'); return; }
     }
     showView(view);
   } catch (error) {
@@ -535,7 +541,7 @@ if(crashGrid&&!crashGrid.querySelector('[data-open-minos]'))crashGrid.insertAdja
  function exportKenoCsv(){const data=[['Date','Choisis','Tirés','Correspondances','Mise MGA','Multiplicateur','Gain MGA','Solde après','Hash'],...historyRows.map(r=>[r.created_at,(r.selected_numbers||[]).join(' '),(r.drawn_numbers||[]).join(' '),r.matches,r.stake,r.multiplier,r.payout,r.balance_after,r.server_seed_hash])];const csv=data.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='kenod-mg-historique.csv';a.click();URL.revokeObjectURL(a.href);}
  $('#kenoExport')?.addEventListener('click',exportKenoCsv);
  paint();$('#kenoBalance')&&balance();
- window.KLSBET_KENO_OPEN=async()=>{try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:'kenod'});if(error)throw error;if(data?.active===false){showNotice(data.message||'Jeu en cours de mise à jour.','info');return;}showView('keno');balance();loadHistory();loadKenoAnalytics();}catch(e){showNotice(e.message||'État du jeu indisponible.','error');}};
+ window.KLSBET_KENO_OPEN=async()=>{try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:'kenod'});if(error)throw error;if(data?.active===false){showGameMaintenance('KenoD MG', data.message||'Jeu en cours de mise à jour.');return;}showView('keno');balance();loadHistory();loadKenoAnalytics();}catch(e){showNotice(e.message||'État du jeu indisponible.','error');}};
 })();
 
 // MINOS MG — serveur autoritaire Supabase, aucune position de mine côté client.
@@ -552,12 +558,12 @@ if(crashGrid&&!crashGrid.querySelector('[data-open-minos]'))crashGrid.insertAdja
  function notice(msg){if(typeof showNotice==='function')showNotice(msg,'error');else $m('minosResult').textContent=msg;}
  $m('minosStart').addEventListener('click',async()=>{const amount=Number($m('minosStake').value),mines=Number($m('minosMines').value);if(!Number.isSafeInteger(amount)||amount<100){notice('Mise minimale : 100 MGA.');return;}const btn=$m('minosStart');btn.disabled=true;try{const d=await call('klsbet_minos_start',{p_stake:amount,p_mine_count:mines,p_client_seed:crypto.randomUUID()});gameId=d.game_id;opened=new Set();stakeNow=amount;currentMultiplier=1;active=true;$m('minosFair').innerHTML=`Hash avant partie : <code>${d.server_seed_hash}</code>`;$m('minosResult').textContent='Partie commencée. Ouvrez les cases !';$m('minosCashout').disabled=true;$m('minosMines').disabled=true;$m('minosStake').disabled=true;render();await getBalance();}catch(e){notice(e.message||'Impossible de démarrer MINOS MG.');}finally{btn.disabled=false;}});
  $m('minosCashout').addEventListener('click',async()=>{if(!active||!gameId)return;const b=$m('minosCashout');b.disabled=true;try{const d=await call('klsbet_minos_cashout',{p_game_id:gameId});active=false;$m('minosResult').textContent=`CASH OUT confirmé · Gain ${fmt(d.payout)} · Solde ${fmt(d.balance)}`;$m('minosFair').innerHTML+=`<br>Server seed révélé : <code>${d.server_seed}</code> · Client seed : <code>${d.client_seed}</code> · Nonce : ${d.nonce}`;$m('minosMines').disabled=false;$m('minosStake').disabled=false;await getBalance();page=0;await history();await loadMinosAnalytics();}catch(e){notice(e.message||'Cash out impossible.');b.disabled=false;}});
- $m('minosBack').addEventListener('click',()=>{if(active&&!confirm('Quitter cette partie ? La mise active sera abandonnée et considérée comme perdue, sans remboursement.'))return;showView('games');});$m('minosPrev').addEventListener('click',()=>{if(page){page--;history();}});$m('minosNext').addEventListener('click',()=>{if(rows.length===10){page++;history();}});
+ $m('minosBack').addEventListener('click',async()=>{if(active&&!await madbetDialog({title:'Quitter la partie ?',message:'La mise active sera abandonnée et considérée comme perdue, sans remboursement. Voulez-vous continuer ?',confirmLabel:'Quitter la partie',tone:'danger'}))return;showView('games');});$m('minosPrev').addEventListener('click',()=>{if(page){page--;history();}});$m('minosNext').addEventListener('click',()=>{if(rows.length===10){page++;history();}});
  async function loadMinosAnalytics(){try{const d=await call('klsbet_minos_analytics',{p_days:30});$m('minosStatGames').textContent=Number(d.total_games||0).toLocaleString('fr-FR');$m('minosStatWinRate').textContent=Number(d.win_rate||0).toFixed(2)+' %';$m('minosStatStake').textContent=fmt(d.total_stake);$m('minosStatPayout').textContent=fmt(d.total_payout);const net=Number(d.net_result||0);$m('minosStatNet').textContent=(net>0?'+':'')+fmt(net);$m('minosStatMultiplier').textContent=Number(d.average_multiplier||0).toFixed(2)+'×';}catch(e){$m('minosStatGames').textContent='—';}}
  function exportMinosCsv(){const data=[['Date','Statut','Mines','Cases ouvertes','Mise MGA','Multiplicateur','Gain MGA','Hash'],...rows.map(r=>[r.created_at,r.status,r.mine_count,(r.opened_cells||[]).join(' '),r.stake,r.multiplier,r.payout,r.server_seed_hash])];const csv=data.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='minos-mg-historique.csv';a.click();URL.revokeObjectURL(a.href);}
  $m('minosExport')?.addEventListener('click',exportMinosCsv);
  board.innerHTML=Array.from({length:25},(_,i)=>`<button type="button" class="minos-cell" data-minos-cell="${i+1}" disabled>?</button>`).join('');
- window.KLSBET_MINOS_OPEN=async()=>{try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:'minos'});if(error)throw error;if(data?.active===false){showNotice(data.message||'Jeu en cours de mise à jour.','info');return;}showView('minos');getBalance();history();loadMinosAnalytics();}catch(e){showNotice(e.message||'État du jeu indisponible.','error');}};
+ window.KLSBET_MINOS_OPEN=async()=>{try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:'minos'});if(error)throw error;if(data?.active===false){showGameMaintenance('MinoS MG', data.message||'Jeu en cours de mise à jour.');return;}showView('minos');getBalance();history();loadMinosAnalytics();}catch(e){showNotice(e.message||'État du jeu indisponible.','error');}};
 })();
 
 const crashExtraGrid = $('#crashExtraGrid');
@@ -576,19 +582,23 @@ if (crashExtraGrid) {
 }
 crashMoreToggle?.addEventListener('click', () => showView('crash-more'));
 $('#crashMoreBack')?.addEventListener('click', () => showView('games'));
+function showGameMaintenance(name,message='Ce jeu est temporairement en cours de vérification et de mise à jour. Revenez bientôt.'){
+  const content=$('#categoryDetailContent'); if(!content)return;
+  const back=document.querySelector('.category-detail-page > [data-back-menu]'); if(back)back.hidden=true;
+  content.innerHTML=`<section class="game-maintenance-screen"><div class="game-maintenance-top"><span class="game-maintenance-brand">MADBET <i>PREMIUM</i></span><button type="button" data-maintenance-back aria-label="Retour">×</button></div><div class="game-maintenance-art"><span class="game-maintenance-orbit orbit-one"></span><span class="game-maintenance-orbit orbit-two"></span><b>✦</b></div><small class="game-maintenance-kicker">EXPÉRIENCE MADBET</small><h1>${escapeHtml(name)}</h1><div class="game-maintenance-status"><i></i> MISE À JOUR EN COURS</div><p>${escapeHtml(message)}</p><div class="game-maintenance-progress"><i></i></div><small class="game-maintenance-foot">Nous préparons votre expérience de jeu.</small><button type="button" class="game-maintenance-back" data-maintenance-back>RETOURNER AUX JEUX</button></section>`;
+  showView('category');
+  content.querySelectorAll('[data-maintenance-back]').forEach(b=>b.addEventListener('click',()=>showView('menu')));
+}
+
 function showUnavailableCrash(name) {
   const normalized=String(name||'').toLowerCase().replace(/[^a-z]/g,'');
   const activeKey=normalized.includes('skyme')?'skyme':normalized.includes('oriz')?'oriz':normalized.includes('protex')?'protex':(normalized.includes('splix')||normalized.includes('splitx'))?'splix':null;
   if(activeKey && typeof window.MADBET_V30_OPEN==='function'){window.MADBET_V30_OPEN(activeKey);return;}
-  const content=$('#categoryDetailContent');
-  const oldBack=document.querySelector('.category-detail-page > [data-back-menu]'); if(oldBack) oldBack.hidden=true;
-  content.innerHTML=`<button type="button" class="category-back" data-back-games>← Retour aux Crash games</button><section class="crash-unavailable"><span class="pending-game-icon">◷</span><h1>${escapeHtml(name)}</h1><strong>EN ATTENTE DE VÉRIFICATION ET DE MISE À JOUR</strong><p>Ce jeu reste fermé jusqu’à la fin des vérifications et de son activation officielle.</p></section>`;
-  showView('category');
-  $('#categoryDetailContent [data-back-games]')?.addEventListener('click',()=>showView('games'));
+  showGameMaintenance(name,'Ce jeu reste fermé jusqu’à la fin des vérifications et de son activation officielle.');
 }
 document.addEventListener('click',async event=>{
   const menuV30=event.target.closest('[data-menu-open-v30]');
-  if(menuV30){const key=String(menuV30.dataset.menuOpenV30||'').toLowerCase();if(['skyme','oriz','protex','splix'].includes(key)){try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:key});if(error)throw error;if(data?.active===false){showNotice(data.message||'Jeu temporairement indisponible.','info');return;}window.MADBET_V30_OPEN?.(key);}catch(error){showNotice(error?.message||'Impossible de vérifier le jeu.','error');}}return;}
+  if(menuV30){const key=String(menuV30.dataset.menuOpenV30||'').toLowerCase();if(['skyme','oriz','protex','splix'].includes(key)){try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:key});if(error)throw error;if(data?.active===false){showGameMaintenance(({skyme:'SkyMe MG',oriz:'OriZ MG',protex:'ProteX',splix:'SpliX MG'})[key]||key,data.message||'Jeu temporairement indisponible.');return;}window.MADBET_V30_OPEN?.(key);}catch(error){showNotice(error?.message||'Impossible de vérifier le jeu.','error');}}return;}
   const keno=event.target.closest('[data-open-keno]');if(keno){window.KLSBET_KENO_OPEN?.();return;}const minos=event.target.closest('[data-open-minos]');if(minos){window.KLSBET_MINOS_OPEN?.();return;}
   const button=event.target.closest('[data-crash-game]'); if(!button)return;
   const game=crashCatalogue[Number(button.dataset.crashGame)]; if(!game)return;
@@ -599,7 +609,7 @@ document.addEventListener('click',async event=>{
   const activeAlias=visibleName.includes('skyme')?'skyme':visibleName.includes('oriz')?'oriz':visibleName.includes('protex')?'protex':visibleName.includes('splix')?'splix':null;
   if(activeAlias){window.MADBET_V30_OPEN?.(activeAlias);return;}
   const slug=visibleName.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:slug});if(error)throw error;if(data?.active===false){showNotice(data.message||'Jeu en cours de mise à jour.','info');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}
+  try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:slug});if(error)throw error;if(data?.active===false){showGameMaintenance(game.name, data.message||'Jeu en cours de mise à jour.');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}
   showUnavailableCrash(game.name);
 });
 $('#casinoWalletShortcut')?.addEventListener('click',()=>{showView('profile');loadDemoWallet();setProfileTab('deposit');});
@@ -704,6 +714,7 @@ function madbetDialog({title='Confirmation',message='',confirmLabel='Confirmer',
     (field||panel.querySelector('.mb-dialog-confirm')).focus();
   });
 }
+window.madbetDialog = madbetDialog;
 $('#profileLogout')?.addEventListener('click', async () => {
   const confirmed = await madbetDialog({title:'Déconnexion',message:'Voulez-vous fermer votre session MadBet sur cet appareil ?',confirmLabel:'Se déconnecter'});
   if (!confirmed) return;
@@ -797,9 +808,31 @@ async function reviewCashRequest(tx,decision){
   showNotice('Demande traitée.','success');await loadAdminOverview();
 }
 
+const ADMIN_FEATURE_GAMES = [
+  ['Foot Virtuel','Sports virtuels','football','Partie partagée'],
+  ['JetAv MG','Crash · multiplicateur','jetx','Moteur JetAv'],
+  ['AviaD MG','Crash · multiplicateur','aviator','Moteur AviaD'],
+  ['SkyMe MG','Crash · multiplicateur','skyme','Moteur MadBet'],
+  ['OriZ MG','Crash · multiplicateur','oriz','Moteur MadBet'],
+  ['ProteX','Crash · multiplicateur','protex','Moteur MadBet'],
+  ['SpliX MG','Crash · multiplicateur','splix','Moteur MadBet']
+];
+const ADMIN_NATIVE_GAMES = [
+  ['Roulette Royale','Table','roulette'],['Blackjack 21','Table','blackjack'],['Baccarat Privé','Table','baccarat'],
+  ['Plinko Drop','Instantané','plinko'],['Dice Precision','Instantané','dice'],['777 Grand Slots','Slots','777'],
+  ['Fruit Palace','Slots','fruit'],['Diamond Vault','Slots','gems'],['Lucky Wheel','Chance','lucky-wheel'],
+  ['Live Roulette','Live Dealer','live-roulette'],['Live Baccarat','Live Dealer','live-baccarat']
+];
+function renderAdminGameTables(){
+  const host=$('#adminGamesTable'); if(!host)return;
+  const row=(name,type,key,detail)=>`<tr><td><strong>${escapeHtml(name)}</strong><small>${escapeHtml(key)}</small></td><td>${escapeHtml(type)}</td><td>${escapeHtml(detail)}</td></tr>`;
+  host.innerHTML=`<div class="admin-game-table-group"><header><div><small>JEUX MADBET</small><h3>Les 7 jeux principaux</h3></div><b>07</b></header><div class="admin-game-table-scroll"><table><thead><tr><th>Jeu</th><th>Catégorie</th><th>Moteur / accès</th></tr></thead><tbody>${ADMIN_FEATURE_GAMES.map(g=>row(...g)).join('')}</tbody></table></div></div><div class="admin-game-table-group"><header><div><small>CASINO NATIF</small><h3>Les 11 jeux du catalogue</h3></div><b>11</b></header><div class="admin-game-table-scroll"><table><thead><tr><th>Jeu</th><th>Catégorie</th><th>Accès</th></tr></thead><tbody>${ADMIN_NATIVE_GAMES.map(g=>row(g[0],g[1],g[2],g[1]==='Live Dealer'?'Fournisseur Live Dealer requis':'API MadBet')).join('')}</tbody></table></div></div>`;
+}
+
 async function loadAdminOverview(searchValue) {
   if(!canOpenAdmin()) return showNotice('Accès réservé aux administrateurs.','error');
   const feedback=$('#adminFeedback'), stats=$('#adminStats'), users=$('#adminUsers'), audit=$('#adminAudit');
+  renderAdminGameTables();
   feedback.textContent='Chargement des données administrateur…'; stats.replaceChildren(); users.replaceChildren(); audit.replaceChildren();
   try {
     const search=searchValue===undefined?($('#adminSearch')?.value||'').trim():String(searchValue||'').trim();
@@ -951,7 +984,7 @@ function setProfileTab(tab) {
   const panel = $('#profilePanel');
   const templates = {
     bets: '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Historiques</h2><p>Historique réel de vos activités de jeu</p></div></div><div class="empty-state">Aucun historique enregistré.</div>',
-    transactions: '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">⇄</span><div><h2>Historique des dépôts et retraits</h2><p>Historique de votre portefeuille MadBet</p></div></div><div id="cashTransactionHistory" class="cash-transaction-list"><p class="muted">Chargement…</p></div>',
+    transactions: '<div class="cash-history-topbar"><button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><span>PORTEFEUILLE MADBET</span></div><div class="profile-subpage-heading"><span class="profile-subpage-icon">⇄</span><div><h2>Historique des dépôts et retraits</h2><p>Historique de votre portefeuille MadBet</p></div></div><div id="cashTransactionHistory" class="cash-transaction-list"><p class="muted">Chargement…</p></div>',
     account: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♙</span><div><h2>Informations du compte</h2><p>Vos informations personnelles</p></div></div><div class="profile-detail"><span>Nom complet</span><strong>${escapeHtml(currentUser?.fullName || 'Joueur')}</strong></div><div class="profile-detail"><span>Adresse e-mail</span><strong>${escapeHtml(currentUser?.email || '—')}</strong></div><div class="profile-detail"><span>Identifiant du compte</span><strong id="profileNumericId">${numericAccountId(currentUser?.id)}</strong></div><div class="profile-detail"><span>Solde disponible</span><strong>${cashFormat(cashBalance)}</strong></div><div class="profile-detail"><span>Statut</span><strong class="status-active">Compte connecté</strong></div>`,
     deposit: `<button type="button" class="profile-panel-back" data-profile-back>‹ Retour au compte</button><section class="cash-operation-shell cash-deposit-shell"><header class="cash-operation-hero"><span class="cash-operation-mark">＋</span><div><small>PORTEFEUILLE MADBET · OPÉRATION 01</small><h2>Nouveau dépôt</h2><p>Ajoutez des fonds à votre portefeuille en toute sécurité.</p></div><b class="cash-operation-status">DÉPÔT</b></header><div class="cash-operation-steps"><span class="is-current"><i>1</i> Informations</span><span><i>2</i> Paiement</span><span><i>3</i> Confirmation</span></div><div class="cash-operation-limit"><span>Montant autorisé</span><strong>1 000 – 100 000 Ar</strong></div>
       <form id="cashDepositForm" class="cash-form cash-form-premium"><label>Moyen de dépôt<select id="depositMethod"><option value="mvola">MVola</option><option value="orange">Orange Money</option></select></label><label>Numéro ayant effectué le dépôt</label><div class="cash-phone-field"><select id="depositPhonePrefix" aria-label="Préfixe du numéro"><option value="034">034</option><option value="036">036</option><option value="038">038</option><option value="032" hidden>032</option><option value="037" hidden>037</option></select><input id="depositPhoneDigits" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="7" pattern="[0-9]{7}" placeholder="7 chiffres" aria-label="Les sept chiffres restants" required></div><small class="cash-field-help">Saisissez le numéro utilisé pour effectuer le paiement.</small><label>Montant du dépôt (Ar)<input id="depositAmount" type="number" min="1000" max="100000" step="1" inputmode="numeric" placeholder="Ex. 10 000" required></label><div class="cash-amount-presets" aria-label="Montants rapides"><button type="button" data-cash-preset="depositAmount" data-value="5000">5 000 Ar</button><button type="button" data-cash-preset="depositAmount" data-value="10000">10 000 Ar</button><button type="button" data-cash-preset="depositAmount" data-value="20000">20 000 Ar</button><button type="button" data-cash-preset="depositAmount" data-value="50000">50 000 Ar</button></div><p class="cash-hint" id="depositHint">Code USSD : <b id="depositCodePreview">#111*1*2*0383955105*1000*1*21#</b></p><button class="primary-btn full cash-operation-submit" type="submit">Continuer vers le paiement <span>→</span></button></form><div id="depositInstructions"></div><p class="cash-warning">Après le paiement, revenez ici et appuyez sur « Valider le dépôt » pour préparer le SMS de confirmation. Le dépôt sera crédité uniquement après vérification par l’administrateur. Ne communiquez jamais votre code secret ou OTP.</p></section>`,
@@ -961,10 +994,12 @@ function setProfileTab(tab) {
     preferences: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">⚙</span><div><h2>Préférences du compte</h2><p>Personnalisez l’affichage de votre espace personnel.</p></div></div><div class="profile-preference-row"><div><strong>Masquer mon solde</strong><small>Cache le montant de votre portefeuille sur cet appareil.</small></div><label class="profile-switch"><input id="profilePrivacyToggle" type="checkbox"><span></span></label></div><div class="profile-preference-note">Ce réglage est enregistré sur cet appareil uniquement. Il ne modifie pas votre solde ni vos opérations.</div>`
   };
   panel.classList.toggle('cash-operation-active', tab === 'deposit' || tab === 'withdraw');
+  panel.classList.toggle('cash-history-active', tab === 'transactions');
   panel.dataset.cashOperation = tab === 'deposit' || tab === 'withdraw' ? tab : '';
+  document.body.classList.toggle('cash-subpage-open', ['deposit','withdraw','transactions'].includes(tab));
   panel.innerHTML = templates[tab] || templates.bets;
   panel.querySelectorAll('[data-cash-preset]').forEach(button=>button.addEventListener('click',()=>{const input=document.getElementById(button.dataset.cashPreset);if(input){input.value=button.dataset.value;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}}));
-  panel.querySelector('[data-profile-back]')?.addEventListener('click',()=>{panel.hidden=true;panel.classList.remove('cash-operation-active');panel.dataset.cashOperation='';document.querySelectorAll('.profile-card').forEach(card=>{if(card!==panel)card.hidden=false;});});
+  panel.querySelector('[data-profile-back]')?.addEventListener('click',()=>{panel.hidden=true;panel.classList.remove('cash-operation-active','cash-history-active');panel.dataset.cashOperation='';document.body.classList.remove('cash-subpage-open');document.querySelectorAll('.profile-card').forEach(card=>{if(card!==panel)card.hidden=false;});});
   document.querySelectorAll('.profile-card').forEach(card=>{if(card!==panel)card.hidden=true;});
   panel.hidden=false;
   if (tab === 'preferences') { const privacy=$('#profilePrivacyToggle'); const saved=localStorage.getItem('klsbet-profile-hide-balance')==='true'; privacy.checked=saved; document.body.classList.toggle('profile-balance-hidden',saved); $('#toggleProfileBalance').setAttribute('aria-pressed',String(saved)); $('#toggleProfileBalance').textContent=saved?'◉ Afficher le solde':'◉ Masquer le solde'; $('#profileBalance').textContent=saved?'•••••• MGA':cashFormat(cashBalance); privacy.addEventListener('change',()=>{localStorage.setItem('klsbet-profile-hide-balance',String(privacy.checked));document.body.classList.toggle('profile-balance-hidden',privacy.checked);$('#toggleProfileBalance').setAttribute('aria-pressed',String(privacy.checked));$('#toggleProfileBalance').textContent=privacy.checked?'◉ Afficher le solde':'◉ Masquer le solde';$('#profileBalance').textContent=privacy.checked?'•••••• MGA':cashFormat(cashBalance);}); }
@@ -1838,7 +1873,7 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
     if(refreshDebounce){clearTimeout(refreshDebounce);refreshDebounce=null;}
     if(realtimeChannel&&sb){sb.removeChannel(realtimeChannel);realtimeChannel=null;}
   }
-  async function open(){try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:'foot-virtuel'});if(error)throw error;if(data?.active===false){showNotice(data.message||'Jeu en cours de mise à jour.','info');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}showView('virtual-football');selected.clear();pages={upcoming:1,live:1};eventPages={};couponStage='selection';$v('vfStakeStage').hidden=true;$v('vfCouponItems').hidden=false;$v('vfValidateCoupon').hidden=false;renderCoupon();disconnectRealtime();refreshMatches();refreshWallet();if(refreshTimer)clearInterval(refreshTimer);if(eventSyncTimer)clearInterval(eventSyncTimer);if(clockTimer)clearInterval(clockTimer);eventSyncTimer=setInterval(syncLiveEvents,1500);clockTimer=setInterval(tickClocks,1000);}
+  async function open(){try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:'foot-virtuel'});if(error)throw error;if(data?.active===false){showGameMaintenance('Foot Virtuel',data.message||'Jeu en cours de mise à jour.');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}showView('virtual-football');selected.clear();pages={upcoming:1,live:1};eventPages={};couponStage='selection';$v('vfStakeStage').hidden=true;$v('vfCouponItems').hidden=false;$v('vfValidateCoupon').hidden=false;renderCoupon();disconnectRealtime();refreshMatches();refreshWallet();if(refreshTimer)clearInterval(refreshTimer);if(eventSyncTimer)clearInterval(eventSyncTimer);if(clockTimer)clearInterval(clockTimer);eventSyncTimer=setInterval(syncLiveEvents,1500);clockTimer=setInterval(tickClocks,1000);}
   document.addEventListener('click',e=>{
     if(e.target.closest('[data-open-virtual]')){e.preventDefault();open();return;}
     if(e.target.closest('[data-back-menu]')){if(refreshTimer)clearInterval(refreshTimer);if(clockTimer)clearInterval(clockTimer);if(eventSyncTimer)clearInterval(eventSyncTimer);disconnectRealtime();showView('menu');return;}
@@ -2231,7 +2266,7 @@ document.addEventListener('click',async event=>{
  $v('v30HistoryPrev')?.addEventListener('click',async()=>{if(historyPage>0){historyPage--;try{await loadHistoryPage();}catch(e){message(e.message||'Chargement de l’historique impossible.');}}});
  $v('v30HistoryNext')?.addEventListener('click',async()=>{historyPage++;try{await loadHistoryPage();}catch(e){historyPage=Math.max(0,historyPage-1);message(e.message||'Chargement de l’historique impossible.');}});
  function stop(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}if(visualTimer){clearInterval(visualTimer);visualTimer=null;}closePremiumHistory();game=null;round=null;ownBets=[];delete document.body.dataset.madbetV31Game;}
- window.MADBET_V30_OPEN=async key=>{if(!configs[key])return;try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:key});if(error)throw error;if(data?.active===false){showNotice(data.message||'Jeu en cours de mise à jour.','info');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}stop();lastHistoryAt=0;historyPage=0;game=key;$v('v29Stage').dataset.game=key;$v('v29Actions').dataset.signature='';const gamePage=document.querySelector('[data-view="v29-game"]');if(gamePage)gamePage.dataset.game=key;document.body.dataset.madbetV31Game=key;$v('v31IdentityMark').textContent=configs[key].mark;$v('v31IdentityKicker').textContent=configs[key].kicker;$v('v31IdentityTitle').textContent=configs[key].identity;$v('v31IdentityDesc').textContent=configs[key].identityDesc;$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Proof').hidden=true;$v('v29Actions').hidden=false;$v('v29RoundNo').textContent='TOUR —';$v('v29RoundPhase').textContent='SYNCHRONISATION';$v('v29Countdown').textContent='—';showView('v29-game');message('Connexion au tour commun du serveur…');await balance();await refresh();pollTimer=setInterval(refresh,500);startVisualTicker();};
+ window.MADBET_V30_OPEN=async key=>{if(!configs[key])return;try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:key});if(error)throw error;if(data?.active===false){showGameMaintenance(key==='aviator'?'AviaD MG':key==='jetx'?'JetAv MG':key, data.message||'Jeu en cours de mise à jour.');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}stop();lastHistoryAt=0;historyPage=0;game=key;$v('v29Stage').dataset.game=key;$v('v29Actions').dataset.signature='';const gamePage=document.querySelector('[data-view="v29-game"]');if(gamePage)gamePage.dataset.game=key;document.body.dataset.madbetV31Game=key;$v('v31IdentityMark').textContent=configs[key].mark;$v('v31IdentityKicker').textContent=configs[key].kicker;$v('v31IdentityTitle').textContent=configs[key].identity;$v('v31IdentityDesc').textContent=configs[key].identityDesc;$v('v29Title').textContent=configs[key].title;$v('v29Orb').textContent=configs[key].orb;$v('v29Description').textContent=configs[key].desc;$v('v29Status').textContent=configs[key].status;$v('v29Multiplier').textContent='1.00×';$v('v29Proof').hidden=true;$v('v29Actions').hidden=false;$v('v29RoundNo').textContent='TOUR —';$v('v29RoundPhase').textContent='SYNCHRONISATION';$v('v29Countdown').textContent='—';showView('v29-game');message('Connexion au tour commun du serveur…');await balance();await refresh();pollTimer=setInterval(refresh,500);startVisualTicker();};
  window.MADBET_V30_CLOSE=stop;
 })();
 
