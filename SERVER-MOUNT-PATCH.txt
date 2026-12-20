@@ -1,0 +1,9 @@
+Ajouter dans src/server.js :
+
+1) Avec les autres imports :
+import rouletteRoutes from './routes/roulette.js';
+
+2) Avec les autres montages de routes API :
+app.use('/api/v1/roulette', rouletteRoutes);
+
+Conserver toutes les routes et le scheduler existants. Ne pas remplacer le fichier entier.
