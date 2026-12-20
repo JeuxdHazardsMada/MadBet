@@ -1,0 +1,25 @@
+Dans src/server.js :
+
+1. Ajouter avec les autres imports :
+   import gamesRoutes from './routes/games.js';
+
+2. Supprimer les imports individuels suivants :
+   rouletteRoutes, blackjackRoutes, baccaratRoutes, instantRoutes,
+   slotsRoutes et luckyWheelRoutes.
+
+3. Supprimer les six app.use individuels correspondants et les remplacer par :
+   app.use('/api/v1', gamesRoutes);
+
+Ny endpoint API 9 efa misy dia tsy miova ny URL:
+- /api/v1/roulette/*
+- /api/v1/blackjack/*
+- /api/v1/baccarat/*
+- /api/v1/instant/* (Plinko sy Dice)
+- /api/v1/slots/* (777, Fruit, Gems)
+- /api/v1/lucky-wheel/*
+
+Endpoints Live (miverina HTTP 501 mandra-pisy provider tena izy):
+- /api/v1/live-roulette/status
+- /api/v1/live-roulette/bet
+- /api/v1/live-baccarat/status
+- /api/v1/live-baccarat/bet
