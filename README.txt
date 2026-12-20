@@ -1,15 +1,9 @@
-KLSBET — correctif UI premium (additif)
+MadBet — Étape 11 : Integration & QA
 
-Fichier à remplacer : styles.css
+Ce paquet regroupe les patches précédemment livrés (wallet integration, Roulette,
+Blackjack, Baccarat, Plinko/Dice, Slots, Lucky Wheel) et les fichiers frontend du
+catalogue 11 jeux. Il contient le rapport QA et un script local de tests.
 
-Contenu :
-- Typographie stable des coefficients AviaD / JetAv.
-- Finition visuelle premium des scènes de jeu.
-- Logos MinoS / KenoD mieux dimensionnés.
-- Corrections de débordement/chevauchement sur petits écrans.
-- Transitions légères et prise en compte de prefers-reduced-motion.
-
-Important : ce correctif ne prétend pas activer les moteurs automatiques MinoS/KenoD.
-Les tours partagés, le calendrier serveur, la reprise des parties et l'automatisation
-nécessitent une migration SQL/RPC et un processus serveur planifié, qui ne sont pas
-inclus dans ce correctif UI. Aucun historique fictif n'est ajouté.
+IMPORTANT : ce n'est pas un ZIP complet de l'application. Ne remplacez pas le
+projet entier. Suivez delivery/qa/VERIFICATION-REPORT.md avant toute intégration.
+Les tests unitaires locaux ne constituent pas une validation Supabase de production.
