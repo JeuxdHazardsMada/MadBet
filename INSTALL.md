@@ -1,26 +1,20 @@
-# MadBet — Dingana 12: API route mounting
+# MadBet — Dingana 12 / Fizarana 2 (Roulette)
 
-## File included
-- `src/server.js` — version based on the current `main` branch, with six native game routers imported and mounted.
+## Rakitra
+- `roulette-ui.js` — interface Roulette mifandray amin'ny API `/api/v1/roulette`.
 
-## Routes added
-- `/api/v1/roulette` — Roulette
-- `/api/v1/blackjack` — Blackjack
-- `/api/v1/baccarat` — Baccarat
-- `/api/v1/instant` — Plinko and Dice
-- `/api/v1/slots` — 777, Fruit, Gems
-- `/api/v1/lucky-wheel` — Lucky Wheel
+## Fametrahana ao amin'ny GitHub
+1. Ampidiro ao amin'ny root repository (mitovy toerana amin'ny `app.js`) ny `roulette-ui.js`.
+2. Ao amin'ny `index.html`, tadiavo ny faran'ny script:
+   `<script src="app.js?v=2.6.4"></script>`
+3. Ampidiro avy hatrany aorian'io:
+   `<script src="roulette-ui.js?v=12.2"></script>`
+4. Commit ireo fanovana roa ireo.
 
-All these routers apply `requireAuth`. Requests therefore need the user's valid Supabase access token as `Authorization: Bearer <token>`.
+Ny script dia misakana ny old catalogue notice ho an'ny Roulette ihany, manokatra interface vaovao, miantso `/api/v1/roulette/rules`? (not required for play), `/spin` ary `/history`.
 
-## Apply safely
-1. Make a backup of the current `src/server.js` in GitHub.
-2. Replace only `src/server.js` with the supplied file.
-3. Do not replace `.env`, database migrations, wallet tables, or any other files in this step.
-4. Deploy to a staging environment first and check server startup and authenticated route responses.
-
-## Important limitations
-- This patch only mounts existing route modules. It does not create or apply SQL migrations, and it does not prove that the required RPCs/tables exist in the target Supabase project.
-- It does not connect the browser game interfaces to these endpoints.
-- Live Roulette and Live Baccarat are not included: real dealer/video infrastructure is still required.
-- Do not enable real-money wagering until the migrations, RPC permissions, wallet debit/credit atomicity, idempotency, and per-user history are verified against staging.
+## Fepetra
+- Mila efa tafapetraka ny API mount ao amin'ny `src/server.js`.
+- Mila efa nampiharina tao amin'ny Supabase ny migration Roulette sy RPC `madbet_roulette_spin`.
+- Mila `SUPABASE_SERVICE_ROLE_KEY` ao amin'ny backend ihany; aza apetraka ao amin'ny frontend.
+- Tsy voasedra amin'ny Supabase production ity patch ity. Aza manao mise tena izy raha tsy vita ny fitsapana amin'ny staging sy fanamarinana ny RPC.
