@@ -1,19 +1,14 @@
-MADBET 2.4.44 — KenoD / MinoS REAL UI FIX
+MADBET — CORRECTIFS CIBLÉS À INTÉGRER
 
-Fichiers inclus :
+Fichiers à remplacer à leur emplacement exact dans le projet :
 - app/index.html
-- index.html
+- app/app.js
 - app/styles.css
-- styles.css
+- app/network-status.js
+- manifest.json
 
-Correctifs :
-- Retrait du faux bloc de tirage KenoD avec numéros codés en dur.
-- Retrait du bloc décoratif MinoS qui affichait des glyphes incorrects et des titres collés.
-- Espacement responsive des grilles, cartes, titres et statistiques.
-- Ajout de marge basse compatible avec la navigation fixe pour éviter qu'elle recouvre les cases/actions.
-- Styles premium sobres pour KenoD et MinoS.
+Les autres fichiers, données, migrations SQL, configuration serveur et ressources ne sont pas inclus ni supprimés.
 
-Installation : remplacez les quatre fichiers correspondants dans le dépôt source puis commit/push. Si le projet déploie uniquement le dossier app/, les fichiers app/ sont prioritaires; gardez les copies racine synchronisées.
+VERSION : le projet source fourni contient déjà 2.7.4 dans l'interface et le manifest, alors que package.json indique 2.7.1. Ce correctif conserve 2.7.4 côté interface/manifest afin d'éviter un downgrade incohérent. Vérifier et harmoniser package.json séparément avant une publication complète.
 
-Aucune modification du JavaScript, des RPC, du schéma Supabase, des soldes, de l'authentification, des dépôts/retraits ou des moteurs de jeu.
-Tests : vérification de la structure HTML, des sélecteurs CSS, de l'archive ZIP; aucun déploiement Cloudflare ni test Supabase distant effectué.
+LIMITES RÉELLES : les jeux non-Live dépendent des routes API actives et de la configuration serveur/Supabase. Live Roulette et Live Baccarat nécessitent un fournisseur Live Dealer officiel et ses identifiants/flux. Le correctif affiche explicitement cette indisponibilité plutôt que de simuler des résultats.
