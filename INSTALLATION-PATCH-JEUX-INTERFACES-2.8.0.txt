@@ -1,0 +1,13 @@
+MADBET — PATCH INTERFACES DE JEUX 2.8.0
+
+Fichiers à remplacer dans le dossier servi par votre application :
+- app.js
+- styles.css
+
+Ce patch se base sur MadBet-main (1).zip. Il transforme la salle native en vue plein écran indépendante, avec retour au catalogue, et ajoute des animations de lancement/résultat par famille de jeux.
+
+Les résultats, gains, soldes et historiques continuent de provenir des routes API existantes (/v1/...). Aucune donnée gagnante n'est fabriquée côté navigateur. Les deux tables Live Dealer restent indiquées comme non activées tant qu'un fournisseur vidéo officiel n'est pas connecté.
+
+Après remplacement : redémarrer/déployer le serveur puis vider le cache du navigateur. Tester d'abord en mode démo ou avec une mise minimale.
+
+Validation effectuée : syntaxe JavaScript (node --check). Les appels API réels et le comportement de paiement nécessitent un environnement serveur connecté et n'ont pas été exécutés ici.
