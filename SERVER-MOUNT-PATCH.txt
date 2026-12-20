@@ -1,12 +1,7 @@
-Add this import to the existing src/server.js (do not replace the file):
-import instantRoutes from './routes/instant.js';
+Add this import to the existing deployed src/server.js (do not replace the file):
+import slotsRoutes from './routes/slots.js';
 
-Mount it alongside the existing API routes:
-app.use('/api/v1/instant', instantRoutes);
+Mount alongside the other native game routes:
+app.use('/api/v1/slots', slotsRoutes);
 
-Authenticated endpoints:
-GET  /api/v1/instant/rules
-POST /api/v1/instant/plinko/drop   { stake, risk: 'low'|'medium'|'high', reference }
-POST /api/v1/instant/dice/roll     { stake, target: 2..98, direction: 'over'|'under', reference }
-GET  /api/v1/instant/plinko/history?limit=30
-GET  /api/v1/instant/dice/history?limit=30
+Preserve all existing routes, middleware, schedulers and Supabase configuration.
