@@ -943,6 +943,8 @@ function setProfileTab(tab) {
   if (tab === 'bets') {
     document.querySelectorAll('[data-profile-tab]').forEach(button => button.classList.toggle('active', button.dataset.profileTab === tab));
     const panel = $('#profilePanel');
+    document.body.classList.add('profile-subpage-open');
+    if (panel) panel.classList.add('profile-subpage-active');
     document.querySelectorAll('.profile-card').forEach(card => { if (card !== panel) card.hidden = true; });
     if (panel) panel.hidden = false;
     loadDemoBets();
@@ -950,6 +952,8 @@ function setProfileTab(tab) {
   }
   document.querySelectorAll('[data-profile-tab]').forEach(button => button.classList.toggle('active', button.dataset.profileTab === tab));
   const panel = $('#profilePanel');
+  document.body.classList.add('profile-subpage-open');
+  panel?.classList.add('profile-subpage-active');
   const templates = {
     bets: '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Historiques</h2><p>Historique réel de vos activités de jeu</p></div></div><div class="empty-state">Aucun historique enregistré.</div>',
     'game-stats': '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">▥</span><div><h2>Statistiques des jeux</h2><p>Vos résultats personnels enregistrés</p></div></div><div id="profileGameStats" class="profile-game-stats"><p class="muted">Chargement des statistiques…</p></div>',
@@ -968,7 +972,7 @@ function setProfileTab(tab) {
   document.body.classList.toggle('cash-subpage-open', ['deposit','withdraw','transactions'].includes(tab));
   panel.innerHTML = templates[tab] || templates.bets;
   panel.querySelectorAll('[data-cash-preset]').forEach(button=>button.addEventListener('click',()=>{const input=document.getElementById(button.dataset.cashPreset);if(input){input.value=button.dataset.value;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}}));
-  panel.querySelector('[data-profile-back]')?.addEventListener('click',()=>{panel.hidden=true;panel.classList.remove('cash-operation-active','cash-history-active');panel.dataset.cashOperation='';document.body.classList.remove('cash-subpage-open');document.querySelectorAll('.profile-card').forEach(card=>{if(card!==panel)card.hidden=false;});});
+  panel.querySelector('[data-profile-back]')?.addEventListener('click',()=>{panel.hidden=true;panel.classList.remove('cash-operation-active','cash-history-active','profile-subpage-active');panel.dataset.cashOperation='';document.body.classList.remove('cash-subpage-open','profile-subpage-open');document.querySelectorAll('.profile-card').forEach(card=>{if(card!==panel)card.hidden=false;});});
   document.querySelectorAll('.profile-card').forEach(card=>{if(card!==panel)card.hidden=true;});
   panel.hidden=false;
   if (tab === 'preferences') { const privacy=$('#profilePrivacyToggle'); const saved=localStorage.getItem('klsbet-profile-hide-balance')==='true'; privacy.checked=saved; document.body.classList.toggle('profile-balance-hidden',saved); $('#toggleProfileBalance').setAttribute('aria-pressed',String(saved)); $('#toggleProfileBalance').textContent=saved?'◉ Afficher le solde':'◉ Masquer le solde'; $('#profileBalance').textContent=saved?'•••••• MGA':cashFormat(cashBalance); privacy.addEventListener('change',()=>{localStorage.setItem('klsbet-profile-hide-balance',String(privacy.checked));document.body.classList.toggle('profile-balance-hidden',privacy.checked);$('#toggleProfileBalance').setAttribute('aria-pressed',String(privacy.checked));$('#toggleProfileBalance').textContent=privacy.checked?'◉ Afficher le solde':'◉ Masquer le solde';$('#profileBalance').textContent=privacy.checked?'•••••• MGA':cashFormat(cashBalance);}); }
