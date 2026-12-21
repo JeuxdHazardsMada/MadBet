@@ -546,27 +546,15 @@ $('#authForm').addEventListener('submit', async event => {
 
 // Catalogue des crash games MadBet : les quatre moteurs partagés sont accessibles.
 const crashCatalogue = [
-  {name:'JetX',provider:'SmartSoft',art:'jetx',mark:'✈'},
-  {name:'Aviator',provider:'Spribe',key:'aviator',art:'aviator',mark:'➤'},
+  {name:'JetX',provider:'MadBet',key:'jetx',art:'jetx',mark:'✈'},
+  {name:'Aviator',provider:'MadBet',key:'aviator',art:'aviator',mark:'➤'},
   {name:'SpliX MG',key:'splix',provider:'MadBet',art:'splitx',mark:'✂'},
   {name:'SkyMe MG',key:'skyme',provider:'MadBet',art:'skydot',mark:'☁'},
   {name:'OriZ MG',key:'oriz',provider:'MadBet',art:'orizon',mark:'◎'},
-  {name:'ProteX',key:'protex',provider:'MadBet',art:'propel',mark:'🚀'},
-  {name:'Infinity Crash',provider:'Jeu de casino',art:'infinity',mark:'∞'},
-  {name:'AviaShow',provider:'Jeu de casino',art:'aviashow',mark:'✈'},
-  {name:'Nebula Crash',provider:'Jeu de casino',art:'nebula',mark:'✦'},
-  {name:'BalloonX',provider:'SmartSoft',art:'balloon',mark:'●'},
-  {name:'Air Boss',provider:'Jeu de casino',art:'airboss',mark:'✈'},
-  {name:'Rocketon',provider:'Galaxsys',art:'rocketon',mark:'🚀'},
-  {name:"Don't Crash",provider:'Jeu de casino',art:'dontcrash',mark:'🎮'},
-  {name:'HelicopterX',provider:'SmartSoft',art:'helicopter',mark:'🚁'},
-  {name:'Spaceman',provider:'Pragmatic Play',art:'spaceman',mark:'♙'},
-  {name:'CricketX',provider:'SmartSoft',art:'cricket',mark:'🏏'},
-  {name:'Limbo Rider',provider:'Jeu de casino',art:'limbo',mark:'🏎'}
+  {name:'ProteX',key:'protex',provider:'MadBet',art:'propel',mark:'🚀'}
 ];
 const crashGrid = $('#crashGameGrid');
 const crashMoreToggle = $('#crashMoreToggle');
-let showRemainingCrashGames = false;
 function renderCrashGames() {
   if (!crashGrid) return;
   const start = 0;
@@ -577,11 +565,7 @@ function renderCrashGames() {
     const displayName = game.name === 'JetX' ? 'JetAv MG' : game.key === 'aviator' ? 'AviaD MG' : game.name;
     return `<button type="button" class="crash-game-card art-${game.art} ${active?'is-active':'is-pending'}" data-crash-game="${index}" aria-label="${active?'Ouvrir':'Jeu en attente'} ${displayName}"><span class="crash-art-symbol" aria-hidden="true">${game.mark}</span><span class="crash-art-title">${displayName}</span><span class="crash-game-state">${active?'ACTIF':'EN ATTENTE'}</span></button>`;
   }).join('');
-  if (crashMoreToggle) {
-    crashMoreToggle.hidden = false;
-    crashMoreToggle.setAttribute('aria-expanded', String(showRemainingCrashGames));
-    crashMoreToggle.textContent = 'Découvrir les 11 autres jeux →';
-  }
+  if (crashMoreToggle) crashMoreToggle.hidden = true;
 }
 renderCrashGames();
 if(crashGrid&&!crashGrid.querySelector('[data-open-keno]'))crashGrid.insertAdjacentHTML('beforeend','<button type="button" class="crash-game-card art-keno is-active" data-open-keno><span class="crash-art-symbol">🎱</span><span class="crash-art-title"><img class="casino-game-logo" src="assets/kenod-mg-logo.svg" alt="KenoD MG"></span><span class="crash-game-state">KENOD MG · ACTIF</span></button>');
@@ -645,8 +629,6 @@ if (crashExtraGrid) {
     return `<button type="button" class="crash-game-card art-${game.art} ${active?'is-active':'is-pending'}" data-crash-game="${index}" aria-label="${active?'Ouvrir':'Jeu en attente'} ${displayName}"><span class="crash-art-symbol" aria-hidden="true">${game.mark}</span><span class="crash-art-title">${displayName}</span><span class="crash-game-state">${active?'ACTIF':'EN ATTENTE'}</span></button>`;
   }).join('')}</div></section>`).join('');
 }
-crashMoreToggle?.addEventListener('click', () => showView('crash-more'));
-$('#crashMoreBack')?.addEventListener('click', () => showView('games'));
 function showUnavailableCrash(name) {
   const normalized=String(name||'').toLowerCase().replace(/[^a-z]/g,'');
   const activeKey=normalized.includes('skyme')?'skyme':normalized.includes('oriz')?'oriz':normalized.includes('protex')?'protex':(normalized.includes('splix')||normalized.includes('splitx'))?'splix':null;
