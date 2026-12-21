@@ -3040,3 +3040,117 @@ body.native-game-open{overflow:hidden!important}
 .profile-panel.profile-subpage-active .profile-game-stat>small,.profile-panel.profile-subpage-active .profile-game-stats-note{color:#9ba9a0!important}
 .profile-panel.profile-subpage-active .profile-detail{border-color:rgba(215,182,107,.2)!important;color:#f3f3ec!important}
 @media(max-width:520px){.profile-panel.profile-subpage-active{padding-inline:14px!important}.profile-panel.profile-subpage-active .profile-game-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.profile-panel.profile-subpage-active .profile-game-stat{padding:12px 9px!important}}
+
+
+/* MadBet — Compte final: sections sans cartes, plein écran et alignement */
+.profile-page{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:100%!important;
+  margin:0!important;
+  padding:clamp(14px,3vw,26px)!important;
+}
+.profile-page .profile-premium-heading,
+.profile-page .profile-money-card,
+.profile-page #profilePanel,
+.profile-page .profile-admin-card,
+.profile-page .profile-support{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.profile-page .profile-money-card,
+.profile-page .profile-admin-card,
+.profile-page #profilePanel{
+  padding:clamp(13px,2.5vw,22px) 0!important;
+  background:transparent!important;
+}
+.profile-page .profile-money-card,
+.profile-page .profile-admin-card{
+  border-bottom:1px solid rgba(180,190,182,.22)!important;
+}
+.profile-page .profile-section-heading,
+.profile-page .profile-admin-title,
+.profile-page .profile-support-heading{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  width:100%!important;
+  margin:0 0 14px!important;
+  padding:0!important;
+  background:transparent!important;
+}
+.profile-page .profile-money-actions{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+  width:100%!important;
+  padding:0 0 12px!important;
+}
+.profile-page .profile-money-btn{
+  width:100%!important;
+  min-width:0!important;
+  border-radius:12px!important;
+}
+.profile-page .profile-shortcuts,
+.profile-page .profile-row{
+  width:100%!important;
+  max-width:100%!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.profile-page .profile-row{
+  padding:13px 2px!important;
+  border-radius:0!important;
+  border-top:1px solid rgba(180,190,182,.2)!important;
+  text-align:left!important;
+}
+.profile-page .profile-admin-title{
+  justify-content:flex-start!important;
+}
+.profile-page .profile-admin-title .admin-live-badge{
+  margin-left:auto!important;
+}
+.profile-page .profile-support{
+  margin-top:12px!important;
+  padding:18px 0 calc(24px + env(safe-area-inset-bottom))!important;
+  background:transparent!important;
+  color:inherit!important;
+}
+.profile-page .profile-support-heading{
+  justify-content:flex-start!important;
+}
+.profile-page .profile-support details{
+  width:100%!important;
+  padding:13px 0!important;
+  border-bottom:1px solid rgba(180,190,182,.2)!important;
+}
+.profile-page .profile-support details>a,
+.profile-page .profile-support details>button{
+  width:100%!important;
+}
+.profile-page .profile-support p,
+.profile-page .profile-responsible,
+.profile-page .profile-copyright{
+  color:inherit!important;
+}
+.profile-page .profile-responsible,
+.profile-page .profile-copyright{
+  text-align:center!important;
+}
+.profile-page .profile-copyright img{
+  display:block!important;
+  margin:0 auto 8px!important;
+  object-fit:contain!important;
+}
+@media(max-width:520px){
+ .profile-page{padding-left:15px!important;padding-right:15px!important}
+ .profile-page .profile-money-actions{grid-template-columns:1fr!important;gap:9px!important}
+}
