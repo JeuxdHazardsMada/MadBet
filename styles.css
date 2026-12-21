@@ -2914,7 +2914,7 @@ body.native-game-open{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){.crash-game-card{transition:none!important}}
 
 
-/* MadBet 2.8.4 — Admin games, fullscreen cash history and premium maintenance */
+/* MadBet 3.0.0 — Admin games, fullscreen cash history and premium maintenance */
 .notice{gap:12px!important;border-radius:18px!important;padding:15px 16px!important;letter-spacing:.01em!important}
 .notice-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border:1px solid currentColor;border-radius:12px;background:#ffffff0c;font-size:17px;font-weight:1000;box-shadow:0 0 18px currentColor 22}
 .notice-message{font-size:13px!important;font-weight:750!important;color:inherit!important}
@@ -2966,22 +2966,77 @@ body.native-game-open{overflow:hidden!important}
 @media(max-width:520px){.profile-panel.cash-history-active,.profile-panel.cash-operation-active{padding-inline:13px!important}.cash-history-active .cash-transaction{gap:10px}.cash-history-active .cash-transaction-side{align-items:flex-end}}
 
 
-/* MadBet — Compte : supprimer uniquement les grands conteneurs visuels */
-.profile-page .profile-card,
-.profile-page .profile-page-card,
-.profile-page .profile-panel,
-.profile-page .profile-money-card,
-.profile-page .profile-admin-card {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+/* MadBet UI refresh — flat two-column game launcher, compact page and modal backdrop */
+.menu-restored .menu-active-games{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 18px!important;margin:14px 0 0!important;padding:0!important;}
+.menu-restored .menu-active-game{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;min-height:66px!important;padding:8px 2px!important;border:0!important;border-bottom:1px solid rgba(226,194,132,.16)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
+.menu-restored .menu-active-game:active{transform:translateY(1px)!important;background:transparent!important;}
+.menu-restored .menu-game-logo{flex:0 0 42px!important;width:42px!important;height:42px!important;border:0!important;border-radius:12px!important;background:rgba(214,178,105,.12)!important;font-size:22px!important;}
+.menu-restored .menu-game-copy{flex:1!important;min-width:0!important;display:grid!important;gap:4px!important;}
+.menu-restored .menu-game-copy b{font-size:13px!important;}
+.menu-restored .menu-game-copy small{font-size:9px!important;line-height:1.35!important;}
+.menu-restored .menu-active-game em{display:none!important;}
+.menu-restored .menu-active-game>strong{display:block!important;margin-left:auto!important;color:#e7c879!important;font-size:18px!important;}
+.menu-restored{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important;}
+.menu-restored .menu-games-section{padding-bottom:4px!important;}
+.discover-page{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important;}
+.profile-page{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important;}
+.cash-subpage-open:before{content:"";position:fixed;inset:0;z-index:10010;background:rgba(0,0,0,.58);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);pointer-events:none;}
+.profile-panel.cash-history-active,.profile-panel.cash-operation-active{z-index:10020!important;}
+.profile-game-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px;}
+.profile-game-stat{min-width:0;padding:14px 12px;border-bottom:1px solid rgba(215,182,107,.28);background:rgba(255,255,255,.025);}
+.profile-game-stat h3{margin:0 0 10px;color:#e8ca8e;font-size:14px;}
+.profile-game-stat>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:11px;border-bottom:1px solid #ffffff0d;}
+.profile-game-stat>div span{color:#aab4ae;}.profile-game-stat>div b{text-align:right;overflow-wrap:anywhere;}
+.profile-game-stat>small,.profile-game-stats-note{display:block;margin-top:10px;color:#9da9a2;font-size:10px;line-height:1.5;}
+@media(max-width:420px){.menu-restored .menu-active-games{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 10px!important}.menu-restored .menu-active-game{gap:7px!important;min-height:64px!important}.menu-restored .menu-game-logo{flex-basis:34px!important;width:34px!important;height:34px!important;font-size:19px!important}.menu-restored .menu-game-copy b{font-size:11px!important}.menu-restored .menu-game-copy small{font-size:8px!important}.profile-game-stats{grid-template-columns:1fr 1fr;gap:7px}.profile-game-stat{padding:10px 8px}}
+
+
+/* MadBet 3.0.0 — premium games catalogue and immersive profile subpages */
+.native-games-heading{max-width:900px;margin:28px auto 14px!important;padding:0 2px}
+.native-games-heading small{color:#d9b96e!important;font-weight:950;letter-spacing:.19em}
+.native-games-heading h2{margin:7px 0 5px!important;color:#f8f4e9!important;font-size:clamp(21px,4vw,29px)!important;letter-spacing:-.025em}
+.native-games-heading p{color:#aab7b0!important;font-size:12px!important}
+.native-games-grid{width:min(100%,920px)!important;margin:0 auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;align-items:stretch!important}
+.native-game-tile{position:relative!important;isolation:isolate!important;min-height:158px!important;padding:19px 17px!important;gap:9px!important;overflow:hidden!important;border:1px solid rgba(213,180,105,.25)!important;border-radius:19px!important;background:linear-gradient(145deg,#1c2927 0%,#101918 58%,#0b1112 100%)!important;box-shadow:0 13px 28px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.045)!important;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+.native-game-tile:before{content:"";position:absolute;z-index:-1;right:-34px;top:-42px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(216,183,105,.16),transparent 68%)}
+.native-game-tile:hover,.native-game-tile:focus-visible{transform:translateY(-2px)!important;border-color:rgba(226,193,120,.68)!important;box-shadow:0 18px 34px rgba(0,0,0,.32),0 0 0 1px rgba(216,183,105,.08)!important}
+.native-game-tile>span{display:grid!important;place-items:center;width:48px;height:48px;border:1px solid rgba(218,185,112,.28);border-radius:15px;background:linear-gradient(145deg,#29372f,#17221e);font-size:27px!important;box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.native-game-tile>b{margin-top:3px!important;color:#f5f1e8!important;font-size:15px!important;font-weight:900!important;letter-spacing:.01em}
+.native-game-tile>small{color:#aebbb3!important;font-size:10px!important;line-height:1.45!important}
+.native-game-tile>i{margin-top:auto!important;padding-top:7px;color:#e5c77f!important;font-size:9px!important;letter-spacing:.11em!important}
+.native-game-tile.is-locked{opacity:.78!important}
+.native-game-room{width:min(100%,920px)!important;margin:20px auto 0!important;padding:clamp(16px,3vw,25px)!important;border:1px solid rgba(215,182,107,.34)!important;border-radius:22px!important;background:radial-gradient(circle at 100% 0,rgba(205,157,75,.13),transparent 42%),linear-gradient(145deg,#172320,#0b1112 75%)!important;box-shadow:0 20px 45px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04)!important}
+.native-room-head{padding-bottom:13px!important;border-bottom:1px solid rgba(215,182,107,.2)!important}
+.native-room-head>button{border-radius:11px!important;background:#202b27!important;border-color:#806b40!important;color:#f0d18c!important}
+.native-room-head h2{color:#f7f2e8!important;font-size:clamp(19px,3vw,24px)!important}
+.native-game-form label{color:#d5ded7!important}
+.native-game-form input,.native-game-form select{border:1px solid #46574c!important;border-radius:12px!important;background:#0b1310!important}
+.discover-page{padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}
+.discover-info-grid{margin-top:22px!important}
+@media(max-width:520px){
+ .native-games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .native-game-tile{min-height:145px!important;padding:13px 11px!important;border-radius:15px!important}
+ .native-game-tile>span{width:40px;height:40px;border-radius:12px;font-size:23px!important}
+ .native-game-tile>b{font-size:12px!important}
+ .native-game-tile>small{font-size:9px!important}
+ .native-game-room{padding:14px!important}
 }
-.profile-page .profile-card,
-.profile-page .profile-panel {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-.profile-page .profile-admin-title {
-  background: transparent !important;
-}
+@media(max-width:350px){.native-games-grid{gap:8px!important}.native-game-tile{padding:11px 9px!important}}
+
+/* Profile submenu: full-screen premium sheet with a blurred, dimmed background */
+.profile-subpage-open{overflow:hidden!important}
+.profile-panel.profile-subpage-active{position:fixed!important;z-index:10020!important;inset:env(safe-area-inset-top,0px) 0 0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:calc(18px + env(safe-area-inset-top,0px)) max(17px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(17px,env(safe-area-inset-left,0px))!important;border:0!important;border-radius:0!important;background:radial-gradient(circle at 100% 0,rgba(194,155,78,.13),transparent 35%),linear-gradient(155deg,#151e1b,#090f10 72%)!important;color:#f4f3eb!important;box-shadow:none!important}
+.profile-subpage-open:before{content:"";position:fixed;inset:0;z-index:10010;background:rgba(0,0,0,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:none}
+.profile-panel.profile-subpage-active .profile-panel-back{display:inline-flex!important;align-items:center;gap:8px;min-height:42px;margin:0 0 18px!important;padding:9px 14px!important;border:1px solid rgba(215,182,107,.4)!important;border-radius:12px!important;background:rgba(215,182,107,.09)!important;color:#f0d18c!important;font-size:12px!important;font-weight:900!important}
+.profile-panel.profile-subpage-active .profile-subpage-heading{width:min(100%,780px);margin:0 auto 22px!important;padding:10px 0 18px!important;border-bottom:1px solid rgba(215,182,107,.24)!important}
+.profile-panel.profile-subpage-active .profile-subpage-heading h2{color:#f8f3e8!important;font-size:clamp(23px,5vw,31px)!important;font-weight:900!important}
+.profile-panel.profile-subpage-active .profile-subpage-heading p{color:#aebbb3!important;font-size:12px!important}
+.profile-panel.profile-subpage-active .profile-subpage-icon{width:50px;height:50px;flex-basis:50px;border:1px solid rgba(215,182,107,.35);border-radius:16px;background:linear-gradient(145deg,#29372f,#17221e)!important;color:#e8c77f!important}
+.profile-panel.profile-subpage-active .profile-game-stats{width:min(100%,780px);margin:20px auto 0!important;gap:13px!important}
+.profile-panel.profile-subpage-active .profile-game-stat{padding:17px 15px!important;border:1px solid rgba(215,182,107,.22)!important;border-radius:16px!important;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018))!important;box-shadow:0 12px 25px rgba(0,0,0,.16)!important}
+.profile-panel.profile-subpage-active .profile-game-stat h3{color:#e8c77f!important;font-size:14px!important}
+.profile-panel.profile-subpage-active .profile-game-stat>div{padding:9px 0!important;color:#f2f4ef!important}
+.profile-panel.profile-subpage-active .profile-game-stat>div span{color:#aebbb3!important}
+.profile-panel.profile-subpage-active .profile-game-stat>small,.profile-panel.profile-subpage-active .profile-game-stats-note{color:#9ba9a0!important}
+.profile-panel.profile-subpage-active .profile-detail{border-color:rgba(215,182,107,.2)!important;color:#f3f3ec!important}
+@media(max-width:520px){.profile-panel.profile-subpage-active{padding-inline:14px!important}.profile-panel.profile-subpage-active .profile-game-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.profile-panel.profile-subpage-active .profile-game-stat{padding:12px 9px!important}}
