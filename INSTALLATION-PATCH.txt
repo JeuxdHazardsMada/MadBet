@@ -1,0 +1,46 @@
+MADBET — PATCH DÉCOUVRIR / CORRECTIF ÉCRAN NOIR
+
+FICHIERS À REMPLACER
+1. app.js
+2. app/app.js
+
+Pourquoi ce correctif
+- La fonction de construction des formulaires utilisait `stake` sans que cette variable soit définie.
+  Cela déclenchait une ReferenceError au moment d'ouvrir les jeux natifs et empêchait l'affichage
+  de l'interface de jeu.
+- Le contrôle de disponibilité Supabase bloquait aussi l'ouverture si le client Supabase navigateur
+  n'était pas initialisé, même si le backend authentifié était disponible.
+- Le correctif ajoute le champ de mise MGA (400 à 500 000) et rend le contrôle Supabase optionnel
+  côté interface. Les mises continuent de passer par l'API authentifiée côté serveur.
+
+JEUX RNG INTÉGRÉS
+Roulette, Blackjack, Baccarat, Plinko, Dice, 777, Fruit, Gems et Lucky Wheel.
+
+IMPORTANT — DEUX JEUX LIVE
+Live Roulette et Live Baccarat ne peuvent pas être rendus réellement jouables par un patch frontend.
+Le projet ne contient pas de fournisseur Live Dealer, de flux vidéo de table, ni de service officiel
+d'événements/règlement. Ils restent identifiés clairement comme nécessitant ce fournisseur : le patch
+ne fabrique pas de fausses tables ou de faux résultats.
+
+BASE SUPABASE
+Vérifier que les migrations déjà incluses dans le projet ont bien été appliquées une seule fois :
+- supabase/migrations/20261220_madbet_native_wallet_integration.sql
+- supabase/migrations/20261220_madbet_roulette.sql
+- supabase/migrations/20261220_madbet_blackjack.sql
+- supabase/migrations/20261220_madbet_baccarat.sql
+- supabase/migrations/20261220_madbet_instant_games.sql
+- supabase/migrations/20261220_madbet_native_slots.sql
+- supabase/migrations/20261220_madbet_lucky_wheel.sql
+
+BACKEND
+Conserver src/server.js et les routes natives existantes. Vérifier côté hébergement que
+SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY (ou SUPABASE_SECRET_KEY) sont définies.
+Ne jamais placer la clé service-role dans le navigateur.
+
+INSTALLATION
+Remplacer les deux fichiers portant le même nom aux chemins indiqués. Ne pas remplacer le dossier
+complet. Redéployer l'application puis tester chaque jeu avec un compte de test et une petite mise.
+
+VÉRIFICATION LOCALE
+- `node --check app.js` : OK
+- `node --check app/app.js` : OK
