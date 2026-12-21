@@ -142,8 +142,8 @@ async function showView(view) {
   if ($('#appHeader')) $('#appHeader').hidden = view === 'auth' || view === 'admin';
   document.body.classList.toggle('admin-view', view === 'admin');
   if ($('#globalBack')) $('#globalBack').hidden = !['games','category','crash-more'].includes(view);
-  const footer = document.querySelector('.app-footer');
-  if (footer) footer.hidden = false;
+  const footer = document.getElementById('appGlobalFooter');
+  if (footer) footer.hidden = !['auth','home','games','profile','menu'].includes(view);
   if ($('#bottomNav')) $('#bottomNav').hidden = view === 'auth';
   document.querySelectorAll('[data-bottom]').forEach(button => button.classList.toggle('active', button.dataset.bottom === view || (view === 'category' && button.dataset.bottom === 'games') || ((view === 'game' && button.textContent.includes('AviaD MG')) || (view === 'jetx' && button.textContent.includes('JetAv MG')))));
   if (view === 'game') startLive();
