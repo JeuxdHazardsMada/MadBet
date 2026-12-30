@@ -399,7 +399,7 @@ async function loadDemoBets() {
     const calls=await Promise.all([
       api('/aviator/bets?limit=100').then(data=>({data,error:null})),
       api('/jetx/my-bets?limit=100').then(data=>({data,error:null})),
-      db.rpc('klsbet_virtual_my_bets_with_results',{p_limit:100})
+      api('/virtual/my-bets').then(data=>({data,error:null}))
     ]);
     for(const result of calls)if(result.error)throw result.error;
     const unpack=data=>Array.isArray(data)?data:(Array.isArray(data?.items)?data.items:[]);
@@ -817,7 +817,7 @@ document.querySelectorAll('[data-discover-panel]').forEach(button => button.addE
   const content={
     news:['Nouveautés MadBet','Les annonces et nouveautés officielles seront publiées dans cet espace. Revenez consulter cette rubrique pour découvrir les prochaines mises à jour.'],
     responsible:['Jeu responsable','Fixez un budget et une durée de jeu, ne cherchez jamais à récupérer vos pertes et interrompez votre session si le jeu devient difficile à contrôler. MadBet est réservé aux personnes majeures.'],
-    about:['À propos de MadBet','MadBet est une plateforme de divertissement en ligne. Version 3.2.40. Utilisez les rubriques Jeux et Compte pour accéder aux jeux, aux dépôts, aux retraits et au suivi de vos opérations.']
+    about:['À propos de MadBet','MadBet est une plateforme de divertissement en ligne. Version 2.5.0. Utilisez les rubriques Jeux et Compte pour accéder aux jeux, aux dépôts, aux retraits et au suivi de vos opérations.']
   }[button.dataset.discoverPanel];
   if(!content)return;
   panel.innerHTML=`<button type="button" class="discover-panel-close" aria-label="Fermer">×</button><h2>${content[0]}</h2><p>${content[1]}</p>`;
@@ -1153,7 +1153,7 @@ document.querySelectorAll('[data-category="tournaments"]').forEach(button => but
 
 // Dépôts et retraits : les écritures de solde sont effectuées exclusivement par les fonctions SQL sécurisées.
 async function refreshMadBetVersion() {
-  const fallback=String(document.querySelector('meta[name="klsbet-version"]')?.content||window.MADBET_VERSION||'3.2.40');
+  const fallback=String(document.querySelector('meta[name="klsbet-version"]')?.content||window.MADBET_VERSION||'3.2.0');
   const paint=value=>document.querySelectorAll('[data-app-version],.madbet-version-label').forEach(el=>{el.textContent=`Version ${value}`;});
   paint(fallback);
   try {
@@ -2074,10 +2074,9 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
       startedAt:row.started_at||null,finishedAt:row.finished_at||null,markets,events:Array.isArray(row.events)?row.events:[]};
   }
   async function loadRows(status='all'){
-    if(!sb) throw new Error('Connexion Supabase indisponible.');
-    const {data,error}=await sb.rpc('klsbet_virtual_v1_get_matches',{p_status:status,p_limit:200});
-    if(error) throw error;
-    return (data||[]).map(normalize);
+    const payload=await api('/virtual/markets');
+    const rows=(payload?.matches||[]).map(m=>({match_id:m.id,competition_id:m.competition?.id,competition:m.competition?.name,home_team:m.home?.name,home_team_id:m.home?.short,away_team:m.away?.name,away_team_id:m.away?.short,match_status:m.status==='upcoming'?'scheduled':m.status,match_minute:m.minute,home_score:m.score?.home,away_score:m.score?.away,scheduled_at:m.kickoff,market_data:m.markets,events:[]}));
+    return rows.map(normalize).filter(m=>status==='all'||m.status===status);
   }
   function renderFilters(){
     const el=$v('vfCompetitions');if(!el)return;
@@ -2101,10 +2100,7 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
     const nav=events.length>EVENT_PAGE_SIZE?`<nav class="vf-pagination vf-event-pagination"><button type="button" data-vf-event-page="${esc(m.id)}" data-page-dir="-1" ${page===1?'disabled':''}>‹ Précédent</button><span>Page ${page} / ${total}</span><button type="button" data-vf-event-page="${esc(m.id)}" data-page-dir="1" ${page===total?'disabled':''}>Suivant ›</button></nav>`:'';
     return `<div class="vf-events">${rows}</div>${nav}`;
   }
-  async function syncLiveEvents(){
-    if(!sb)return;
-    for(const match of matches.filter(m=>m.status==='live')){try{await sb.rpc('klsbet_virtual_v10_sync_live_events',{p_match_id:match.id});}catch(error){console.warn('Synchronisation événements Foot Virtuel:',error.message||error);}}
-  }
+  async function syncLiveEvents(){ /* Le moteur virtuel actuel ne publie pas de flux d'événements détaillés. */ }
   function formatKickoff(value){if(!value)return 'Horaire à confirmer';const d=new Date(value);return Number.isNaN(d.getTime())?'Horaire à confirmer':d.toLocaleString('fr-FR',{timeZone:'Indian/Antananarivo',hour12:false,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
   function renderCard(m,isLive){
     const status=isLive?`<b class="vf-match-live">${statusLabel(m)}</b>`:`<b class="vf-match-upcoming">${statusLabel(m)}</b>`;
@@ -2183,12 +2179,7 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
         pendingBetSignature=signature;
         pendingBetRequestId=(globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);}));
       }
-      const {data,error}=await sb.rpc('klsbet_virtual_v4_place_bet',{p_request_id:pendingBetRequestId,p_stake:stake,p_selections:selections});
-      if(error){
-        const detail=[error.message,error.details,error.hint].filter(Boolean).join(' — ');
-        const code=error.code?` [${error.code}]`:'';
-        throw new Error((detail||'Le serveur Supabase a refusé le placement.')+code);
-      }
+      const data=await api('/virtual/bet',{method:'POST',body:JSON.stringify({requestId:pendingBetRequestId,stake,selections})});
       if(!data?.ok) throw new Error(data?.error||'Placement du pari impossible.');
       pendingBetRequestId='';pendingBetSignature='';
       walletBalance=Number(data.balance);
