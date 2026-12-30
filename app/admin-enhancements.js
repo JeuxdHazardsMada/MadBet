@@ -44,9 +44,18 @@
       .admin-release-history{display:grid;gap:8px;margin-top:12px}
       .admin-release-item{padding:11px;border:1px solid #234632;border-radius:11px;background:#0b170f;color:#d8eadf;font-size:12px}
       .admin-release-item small{display:block;color:#91ad9b;margin-top:5px}
-      .madbet-update-notice{position:fixed;z-index:9999;left:12px;right:12px;bottom:84px;max-width:560px;margin:auto;padding:14px;border:1px solid #3a9d67;border-radius:15px;background:#0c1d13;color:#effff4;box-shadow:0 14px 40px #0009;font:13px/1.5 system-ui}
-      .madbet-update-notice strong{display:block;font-size:14px;margin-bottom:4px}
-      .madbet-update-notice button{margin:9px 7px 0 0;padding:8px 12px;border:1px solid #3b9863;border-radius:9px;background:#17683d;color:white;font-weight:800}
+      .madbet-update-notice{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:22px;background:rgba(2,7,5,.82);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);font:14px/1.55 system-ui,sans-serif}
+      .madbet-update-panel{position:relative;width:min(100%,440px);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 24px 24px;border:1px solid rgba(78,220,151,.45);border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(23,133,83,.28),transparent 55%),linear-gradient(155deg,#14251d,#08120e 70%);color:#f3fff8;box-shadow:0 28px 90px #000b,0 0 0 1px rgba(255,255,255,.035) inset}
+      .madbet-update-icon{display:grid;place-items:center;width:64px;height:64px;margin-bottom:16px;border:1px solid #42c98b;border-radius:20px;background:linear-gradient(145deg,#1b8656,#10442f);color:#eafff3;font-size:30px;box-shadow:0 10px 32px #0a8d5340}
+      .madbet-update-eyebrow{color:#7ce0ad;font-size:10px;font-weight:900;letter-spacing:1.8px}
+      .madbet-update-title{display:block;margin:12px 0 10px;font-size:23px;line-height:1.2;font-weight:900}
+      .madbet-update-version{display:inline-flex;padding:6px 12px;border:1px solid #347c58;border-radius:999px;background:#102b1d;color:#9af0bd;font-size:11px;font-weight:900;letter-spacing:1px}
+      .madbet-update-notes{margin:17px 0 22px;color:#b8cfc2;font-size:13px;max-width:340px}
+      .madbet-update-actions{display:grid;grid-template-columns:1fr;gap:10px;width:100%}
+      .madbet-update-actions button{width:100%;min-height:48px;margin:0;padding:12px 16px;border-radius:13px;font:800 13px system-ui;cursor:pointer}
+      .madbet-update-accept{border:1px solid #56e6a0;background:linear-gradient(135deg,#20a96c,#087348);color:white;box-shadow:0 8px 22px #0a8d5340}
+      .madbet-update-later{border:1px solid #385447;background:#14231c;color:#c4d5cb}
+      @media(min-width:520px){.madbet-update-panel{padding:34px 32px 28px}.madbet-update-actions{grid-template-columns:1fr 1fr}}
       .admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:15px 0 18px;position:sticky;top:4px;z-index:5;background:#0d1711;padding:7px;border:1px solid #294638;border-radius:14px}
       .admin-tabs button{min-width:0;border:1px solid #315b49;background:#14221b;color:#c5d9ce;border-radius:10px;padding:11px 3px;font-size:11px;font-weight:800}
       .admin-tabs button.is-active{background:#08764e;color:#fff;border-color:#22b77b}
@@ -162,7 +171,10 @@
     observer.observe(box, { childList: true }); box.dataset.klsbetPager = '1'; apply();
   }
 
-  const MADBET_LOCAL_VERSION = '3.2.0';
+  const getInstalledVersion = () => String(
+    document.querySelector('meta[name="klsbet-version"]')?.content || window.MADBET_VERSION || '3.2.44'
+  ).trim();
+  let dismissedReleaseVersion = '';
   async function loadReleaseAdmin() {
     const status = $('#adminReleaseCurrent'), history = $('#adminReleaseHistory');
     if (!status || !history || !isAdmin()) return;
@@ -172,20 +184,53 @@
       if (latest?.version) { const item=node('article','admin-release-item'); item.append(node('strong','',`MadBet ${latest.version}`),node('p','',latest.notes || 'Aucune note de version.'),node('small','',latest.published_at ? new Date(latest.published_at).toLocaleString('fr-FR') : '')); history.append(item); }
     } catch (error) { status.textContent = `Version indisponible : ${error.message}`; }
   }
+  function compareVersions(a, b) {
+    const aa=String(a||'0').split('.').map(Number), bb=String(b||'0').split('.').map(Number);
+    for(let i=0;i<3;i++){const x=aa[i]||0,y=bb[i]||0;if(x!==y)return x-y;}
+    return 0;
+  }
   function showRemoteRelease(release) {
-    if (!release?.version || release.version === MADBET_LOCAL_VERSION) return;
-    const cmp=(a,b)=>{const aa=String(a).split('.').map(Number),bb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((aa[i]||0)!==(bb[i]||0))return (aa[i]||0)-(bb[i]||0);}return 0;};
-    if (cmp(release.version,MADBET_LOCAL_VERSION)<=0 || $('#madbetRemoteUpdateNotice')) return;
+    const version=String(release?.version||'').trim();
+    if(!/^\\d+\\.\\d+\\.\\d+$/.test(version)) return;
+    if(compareVersions(version,getInstalledVersion())<=0) return;
+    if(localStorage.getItem('madbet-release-accepted-version')===version) return;
+    if(dismissedReleaseVersion===version || $('#madbetRemoteUpdateNotice')) return;
+
     const notice=node('aside','madbet-update-notice'); notice.id='madbetRemoteUpdateNotice';
-    notice.append(node('strong','','Nouvelle version MadBet disponible'),node('div','',`Version ${release.version} · ${release.notes || 'Une mise à jour est disponible.'}`));
-    const refresh=node('button','','Actualiser maintenant'); refresh.type='button'; refresh.addEventListener('click',()=>window.location.reload());
-    const later=node('button','','Plus tard'); later.type='button'; later.addEventListener('click',()=>notice.remove()); notice.append(refresh,later); document.body.append(notice);
+    notice.setAttribute('role','dialog'); notice.setAttribute('aria-modal','true');
+    notice.setAttribute('aria-labelledby','madbetUpdateTitle');
+    const panel=node('div','madbet-update-panel');
+    const icon=node('div','madbet-update-icon','✦');
+    const eyebrow=node('span','madbet-update-eyebrow','MADBET · MISE À JOUR OFFICIELLE');
+    const title=node('strong','madbet-update-title','Une nouvelle expérience vous attend');
+    title.id='madbetUpdateTitle';
+    const versionTag=node('span','madbet-update-version',`VERSION ${version}`);
+    const note=node('p','madbet-update-notes',release.notes || 'Une nouvelle version de MadBet est disponible avec des améliorations.');
+    const actions=node('div','madbet-update-actions');
+    const accept=node('button','madbet-update-accept','Utiliser la nouvelle version');
+    accept.type='button';
+    accept.addEventListener('click',()=>{
+      try{localStorage.setItem('madbet-release-accepted-version',version);}catch(_){}
+      notice.remove();
+      window.location.reload();
+    });
+    const later=node('button','madbet-update-later','Refuser pour le moment');
+    later.type='button';
+    later.addEventListener('click',()=>{
+      dismissedReleaseVersion=version;
+      notice.remove();
+    });
+    actions.append(accept,later);
+    panel.append(icon,eyebrow,title,versionTag,note,actions);
+    notice.append(panel); document.body.append(notice);
+    accept.focus({preventScroll:true});
   }
   async function checkRemoteRelease() { if (typeof sb==='undefined'||!sb?.rpc) return; try { const data=await rpc('madbet_get_latest_release'); showRemoteRelease(Array.isArray(data)?data[0]:data); } catch (_) {} }
   function startReleaseRealtime() {
     if (window.__MADBET_RELEASE_REALTIME_STARTED__||typeof sb==='undefined'||!sb?.channel) return;
     window.__MADBET_RELEASE_REALTIME_STARTED__=true; checkRemoteRelease();
     sb.channel('madbet-app-release-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'madbet_app_releases'},payload=>showRemoteRelease(payload.new)).subscribe();
+    sb.auth?.onAuthStateChange?.((event)=>{if(event==='SIGNED_IN'){dismissedReleaseVersion='';checkRemoteRelease();}});
     window.setInterval(checkRemoteRelease,60000);
   }
 
