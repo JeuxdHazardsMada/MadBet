@@ -842,8 +842,22 @@ async function loadAdminOverview(searchValue) {
     if(usersResult.error) throw usersResult.error;
     if(auditResult.error) throw auditResult.error;
     const data=overviewResult.data||{};
-    const cards=[['Comptes inscrits',data.userCount??0],['Actifs · 30 jours',data.activeCount??0],['Administrateurs',data.adminCount??0],['Comptes suspendus',data.suspendedCount??0],['Crédits démo en circulation',`${Number(data.totalDemoBalance||0).toLocaleString('fr-FR')} MGA`]];
-    cards.forEach(([label,value])=>{const card=adminNode('article','admin-stat-card');card.append(adminNode('small','',label),adminNode('strong','',value));stats.append(card);});
+    const cards=[
+      ['Comptes inscrits',data.userCount??0,'USERS','Total des comptes enregistrés','♙'],
+      ['Actifs · 30 jours',data.activeCount??0,'ACTIVITY','Comptes actifs récemment','↗'],
+      ['Administrateurs',data.adminCount??0,'SECURITY','Accès administrateur','♛'],
+      ['Comptes suspendus',data.suspendedCount??0,'CONTROL','Comptes actuellement suspendus','⊘'],
+      ['Crédits démo en circulation',`${Number(data.totalDemoBalance||0).toLocaleString('fr-FR')} MGA`,'WALLET','Solde cumulé des portefeuilles démo','◈']
+    ];
+    cards.forEach(([label,value,kind,description,symbol])=>{
+      const card=adminNode('article',`admin-stat-card admin-stat-${kind.toLowerCase()}`);
+      const top=adminNode('div','admin-stat-top');
+      top.append(adminNode('small','',label),adminNode('span','admin-stat-symbol',symbol));
+      card.append(top,adminNode('strong','',value),adminNode('p','admin-stat-description',description));
+      stats.append(card);
+    });
+    const updated=adminNode('p','admin-stats-updated',`Données actualisées · ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`);
+    stats.append(updated);
     const usersData=usersResult.data||{};
     renderAdminUsers(Array.isArray(usersData)?usersData:(usersData.users||[]));
     renderAdminAudit(auditResult.data||[]);

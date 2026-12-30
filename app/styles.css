@@ -3173,3 +3173,16 @@ body.native-game-open{overflow:hidden!important}
 .admin-cash-filter.is-active{border-color:#d5b65d;background:#d5b65d;color:#172017}
 .admin-cash-count{color:#aebcaf;font-size:11px}
 @media(max-width:520px){.admin-cash-tools{padding:10px}.admin-cash-filter{flex:1;min-width:82px}}
+
+
+/* MadBet 3.1.8 — Admin overview cards */
+.admin-stats{align-items:stretch!important}
+.admin-stat-card{position:relative;overflow:hidden;gap:7px!important;padding:15px!important;border-radius:16px!important;background:linear-gradient(145deg,rgba(24,48,37,.98),rgba(13,24,19,.98))!important;border:1px solid rgba(79,190,133,.24)!important;box-shadow:0 12px 28px rgba(0,0,0,.18)!important}
+.admin-stat-card:after{content:"";position:absolute;width:74px;height:74px;right:-28px;bottom:-34px;border-radius:50%;background:rgba(75,215,151,.055);pointer-events:none}
+.admin-stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.admin-stat-top small{font-size:11px!important;line-height:1.35;letter-spacing:.025em}
+.admin-stat-symbol{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:9px;background:rgba(69,202,137,.12);color:#7be8b4;font-size:17px;font-weight:800}
+.admin-stat-card strong{display:block;font-size:clamp(18px,4.2vw,25px)!important;line-height:1.2;color:#75e6ad!important;overflow-wrap:anywhere}
+.admin-stat-description{margin:0!important;color:#829b8d!important;font-size:10px!important;line-height:1.35}
+.admin-stats-updated{grid-column:1/-1;margin:0!important;padding:0 2px;color:#789083;font-size:10px;letter-spacing:.02em}
+@media(max-width:380px){.admin-stat-card{padding:11px!important}.admin-stat-top small{font-size:10px!important}.admin-stat-symbol{width:25px;height:25px;flex-basis:25px}}
