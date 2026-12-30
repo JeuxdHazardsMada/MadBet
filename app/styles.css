@@ -3868,3 +3868,43 @@ body.native-game-open{overflow:hidden!important}
  .discover-active-games-heading>span{white-space:normal!important}
 }
 @media(prefers-reduced-motion:reduce){.menu-active-game,.native-game-tile{transition:none!important}}
+
+/* MadBet 3.2.45 — premium menu, virtual football entry and game catalogue */
+.menu-page .mb-arena-home{border:1px solid rgba(205,171,103,.25)!important;border-radius:23px!important;background:radial-gradient(circle at 95% 0,rgba(202,166,94,.13),transparent 34%),linear-gradient(145deg,#15251a,#09110c)!important;box-shadow:0 16px 34px #0004!important}
+.menu-page .mb-game-group{border-color:rgba(205,171,103,.18)!important;background:linear-gradient(145deg,#121e16,#0b130e)!important}
+.menu-page .mb-group-heading>span:last-child{color:#d6b875!important}
+.menu-page .mb-game-card{border-color:rgba(205,171,103,.2)!important;background:linear-gradient(145deg,#1a2a20,#0c1510)!important}
+.menu-page .mb-virtual-card{border-color:#b28c4c!important;background:radial-gradient(circle at 0 0,rgba(204,169,96,.18),transparent 55%),linear-gradient(130deg,#1d2b20,#0b140e)!important}
+.menu-page .mb-virtual-card b{color:#f4e6bd!important}
+.menu-page .mb-virtual-card small{color:#b6c2b4!important}
+.menu-page .menu-directory{margin-top:22px!important;border-color:rgba(205,171,103,.2)!important;border-radius:20px!important;background:linear-gradient(145deg,#121e16,#0a110c)!important}
+.menu-page .menu-directory .casino-directory-title{color:#d5b46e!important}
+.menu-page .menu-directory .casino-help-list button{border-color:rgba(205,171,103,.15)!important;border-radius:10px!important;background:#111b14!important}
+.menu-help-bottom{margin-top:25px!important;padding:18px!important;border:1px solid rgba(205,171,103,.22)!important;border-radius:20px!important;background:linear-gradient(145deg,#131f17,#090f0b)!important}
+.menu-help-bottom .casino-directory-title{color:#d5b46e!important}
+.discover-page .discover-active-games-section{border-color:rgba(205,171,103,.22)!important;background:linear-gradient(145deg,#131f17,#0a110c)!important}
+.discover-page .discover-catalogue-tools{border-color:rgba(205,171,103,.26)!important;border-radius:20px!important;background:linear-gradient(145deg,#151f17,#0b120d)!important}
+.discover-page .discover-search{min-height:53px!important;border-color:#967a45!important;border-radius:14px!important;background:#0b130d!important}
+.discover-page .discover-search>span{color:#d9b873!important}
+.discover-page .discover-filter-row button{min-height:38px!important;border-color:rgba(205,171,103,.22)!important;background:#111b14!important}
+.discover-page .discover-filter-row button.is-active{border-color:#d7b875!important;background:linear-gradient(120deg,#d9bd7d,#a17a3e)!important;color:#17150f!important}
+.discover-page .discover-category{border-color:rgba(205,171,103,.2)!important;background:linear-gradient(155deg,#121d16,#090f0b)!important}
+.discover-page .native-game-tile{border-color:rgba(205,171,103,.2)!important;background:linear-gradient(145deg,#19271d,#0b140e)!important}
+.discover-page .native-game-tile>span{border-color:#8c7040!important;background:linear-gradient(145deg,#3b3020,#15251a)!important;color:#e7c77e!important}
+.mb-sport-odds-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.mb-sport-odds-card{min-width:0;padding:12px;border:1px solid rgba(205,171,103,.23);border-radius:14px;background:linear-gradient(145deg,#17251b,#0b130e);color:#edf4ed}
+.mb-sport-odds-card>small{display:block;margin-bottom:5px;color:#c9a967;font-size:9px;font-weight:850}
+.mb-sport-odds-card>b{display:block;margin-bottom:9px;color:#f2f5ed;font-size:12px}
+.mb-sport-odds-card>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mb-sport-odds-card>div>span{display:flex;justify-content:space-between;gap:5px;padding:7px;border:1px solid #6d5a35;border-radius:8px;background:#211f16;font-size:10px}
+.mb-sport-odds-card em{overflow:hidden;color:#c5d0c5;font-style:normal;text-overflow:ellipsis}
+.mb-sport-odds-card strong{color:#e8c97f;font-variant-numeric:tabular-nums}
+.mb-sport-odds-empty{margin:12px 0 18px;padding:14px;border:1px dashed #80683d;border-radius:13px;background:#151910;color:#e9e4d5}
+.mb-sport-odds-empty b{color:#e4c47a;font-size:12px}.mb-sport-odds-empty p{margin:6px 0 0;color:#aab5a9;font-size:11px;line-height:1.5}
+.virtual-football-page .vf-header,.virtual-football-page .vf-hero{border-color:rgba(205,171,103,.25)!important}
+.virtual-football-page .vf-hero{background:radial-gradient(circle at 90% 10%,rgba(204,169,96,.15),transparent 36%),linear-gradient(135deg,#192b20,#0a130e)!important}
+.virtual-football-page .vf-kicker{color:#d7b875!important}
+.virtual-football-page .vf-coupon{border-color:rgba(205,171,103,.27)!important;background:linear-gradient(145deg,#142019,#0a120d)!important}
+@media(max-width:420px){.mb-sport-odds-grid{grid-template-columns:1fr}}
+.discover-page .native-games-catalogue .discover-category-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important;scroll-snap-type:none!important}
+.discover-page .native-games-catalogue .native-game-tile{min-width:0!important;flex:initial!important;scroll-snap-align:none!important}
