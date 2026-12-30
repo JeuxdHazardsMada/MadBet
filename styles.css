@@ -3408,3 +3408,43 @@ body.native-game-open{overflow:hidden!important}
 .profile-panel.cash-history-active .cash-history-pagination button{min-height:38px;padding:8px 12px;border:1px solid rgba(215,182,107,.35);border-radius:10px;background:#1a2920;color:#f0d18c;font-size:11px;font-weight:800}
 .profile-panel.cash-history-active .cash-history-pagination button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:420px){.profile-panel.cash-history-active .cash-transaction{grid-template-columns:1fr}.profile-panel.cash-history-active .cash-transaction-side{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}.profile-panel.cash-history-active .cash-history-period select{max-width:165px}}
+
+
+/* MadBet 3.2.5 — clean account navigation and explicit SMS confirmation */
+.profile-money-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important}
+.profile-money-actions .profile-money-btn{width:100%!important;min-width:0!important;min-height:62px!important;justify-content:flex-start!important;padding:10px 12px!important}
+.profile-money-actions .profile-money-btn>span:first-child{flex:0 0 34px!important;width:34px!important;height:34px!important}
+.profile-money-actions .profile-money-btn strong{font-size:13px!important;line-height:1.25!important}
+.profile-money-actions .profile-money-btn small{font-size:10px!important;line-height:1.35!important}
+.profile-premium .profile-shortcuts{gap:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.profile-premium .profile-shortcuts .profile-row{border:0!important;border-bottom:1px solid rgba(210,190,140,.16)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:13px 3px!important}
+.profile-premium .profile-shortcuts .profile-row:last-child{border-bottom:0!important}
+.profile-premium .profile-section-heading{margin-bottom:10px!important}
+.profile-premium .profile-section-heading h2{margin:3px 0!important}
+.profile-premium .profile-row{box-shadow:none!important}
+.profile-panel .profile-detail{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;margin:0 0 12px!important;padding:12px 13px!important;border:1px solid rgba(211,190,140,.18)!important;border-radius:12px!important;background:rgba(255,255,255,.035)!important;min-width:0!important}
+.profile-panel .profile-detail>span,.profile-panel .profile-detail>label{font-size:11px!important;color:#aebbb1!important;line-height:1.4!important}
+.profile-panel .profile-detail>strong{font-size:14px!important;line-height:1.45!important;overflow-wrap:anywhere!important}
+.profile-panel .profile-detail input{width:100%!important;min-height:44px!important;box-sizing:border-box!important}
+.profile-panel .profile-detail button{width:100%!important;min-height:44px!important;margin-top:2px!important}
+.profile-phone-editor small{color:#b9c6ba!important;line-height:1.55!important}
+.profile-delete-account{display:grid!important;gap:12px!important;margin-top:18px!important;padding:15px!important;border:1px solid rgba(239,92,92,.38)!important;border-radius:14px!important;background:linear-gradient(145deg,rgba(104,30,30,.22),rgba(20,15,15,.55))!important}
+.profile-delete-account strong{color:#ffd6d6!important;font-size:13px!important}
+.profile-delete-account p{margin:5px 0 0!important;color:#c5b5b5!important;font-size:11px!important;line-height:1.55!important}
+.profile-delete-btn{min-height:44px!important;border:1px solid #a94747!important;border-radius:11px!important;background:#481d22!important;color:#fff!important;font-weight:850!important}
+.cash-sms-mandatory{display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;gap:11px!important;align-items:start!important;margin:14px 0!important;padding:15px!important;border:2px solid #d8a83e!important;border-radius:14px!important;background:linear-gradient(145deg,#392b13,#211b12)!important;color:#fff2cf!important;box-shadow:0 0 0 3px rgba(216,168,62,.10),0 12px 26px rgba(0,0,0,.24)!important}
+.cash-sms-alert-icon{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;border-radius:50%!important;background:#e5b84f!important;color:#251b08!important;font-size:25px!important;font-weight:950!important}
+.cash-sms-mandatory strong{display:block!important;color:#ffe2a0!important;font-size:12px!important;letter-spacing:.045em!important;line-height:1.4!important}
+.cash-sms-mandatory p{margin:6px 0 0!important;color:#fff2d5!important;font-size:12px!important;line-height:1.6!important}
+.cash-sms-send-btn{min-height:52px!important;border:1px solid #d6ad54!important;border-radius:12px!important;background:linear-gradient(135deg,#d8ad54,#a8792c)!important;color:#17130b!important;font-weight:950!important;letter-spacing:.015em!important;box-shadow:0 7px 18px rgba(191,143,54,.22)!important}
+.cash-sms-attest{display:flex!important;align-items:center!important;gap:10px!important;margin:12px 0!important;padding:13px!important;border:1px solid rgba(216,168,62,.45)!important;border-radius:11px!important;background:rgba(216,168,62,.08)!important;color:#fff1cf!important;font-size:12px!important;font-weight:800!important;line-height:1.45!important}
+.cash-sms-attest input{width:21px!important;height:21px!important;flex:0 0 21px!important;accent-color:#d8ad54!important}
+.cash-instructions #finishDepositRequest:disabled,.cash-instructions #finishWithdrawRequest:disabled{opacity:.42!important;filter:grayscale(.7)!important;cursor:not-allowed!important}
+.discover-active-games-section{margin:16px 0 22px!important;padding:16px!important;border:1px solid rgba(212,179,110,.2)!important;border-radius:18px!important;background:linear-gradient(145deg,#111b16,#0a100d)!important}
+.discover-active-games-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 12px!important}
+.discover-active-games-heading h2{margin:3px 0!important;color:#f3dfb2!important;font-size:17px!important}
+.discover-active-games-heading>span{color:#c8a25d!important;font-size:10px!important;font-weight:900!important;white-space:nowrap!important}
+.discover-active-games-section .menu-active-games{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.discover-active-games-section .menu-active-game{min-width:0!important;min-height:82px!important;padding:10px!important;border-radius:12px!important}
+@media(max-width:380px){.discover-active-games-section .menu-active-games{grid-template-columns:1fr!important}}
+@media(max-width:360px){.profile-money-actions{gap:7px!important}.profile-money-actions .profile-money-btn{padding:8px!important}}
