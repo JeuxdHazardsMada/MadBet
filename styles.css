@@ -3194,3 +3194,26 @@ body.native-game-open{overflow:hidden!important}
 .admin-cash-filter.is-active{border-color:#d5b65d;background:#d5b65d;color:#172017}
 .admin-cash-count{color:#aebcaf;font-size:11px}
 @media(max-width:520px){.admin-cash-tools{padding:10px}.admin-cash-filter{flex:1;min-width:82px}}
+
+
+/* MadBet 3.2.0 — Wallet step-by-step and account phone */
+.cash-step-screen{margin-top:14px;animation:cashStepIn .22s ease both}
+.cash-step-card{padding:18px;border:1px solid rgba(80,190,125,.32);border-radius:18px;background:linear-gradient(155deg,#10251a,#09130e);color:#eefbf2;box-shadow:0 12px 32px #0003}
+.cash-step-card>small{display:inline-block;color:#7fe0a5;font-size:10px;font-weight:900;letter-spacing:.14em;margin-bottom:9px}
+.cash-step-card h3{font-size:19px;margin:0 0 8px;color:#f4fff7}
+.cash-step-card p{font-size:13px;line-height:1.55;color:#b9d2c1}
+.cash-step-card dl{display:grid;gap:0;margin:16px 0;border:1px solid #294a36;border-radius:12px;overflow:hidden}
+.cash-step-card dl>div{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border-bottom:1px solid #294a36}
+.cash-step-card dl>div:last-child{border-bottom:0}
+.cash-step-card dt{font-size:12px;color:#9fbaa8}
+.cash-step-card dd{margin:0;text-align:right;font-size:12px;font-weight:800;color:#f4fff7;overflow-wrap:anywhere}
+.cash-step-card .cash-step-final-amount{padding:18px 12px;margin:15px 0;border-radius:13px;background:#102f1d;text-align:center;font-size:25px;font-weight:950;color:#8bf0ae}
+.cash-step-card .cash-step-legal{font-size:11px;color:#9eb5a5}
+.cash-operation-steps span.is-done{color:#7ee0a1}
+.cash-operation-steps span.is-done i{background:#176a3c;color:#fff}
+.cash-operation-shell [hidden]{display:none!important}
+.profile-phone-editor{display:grid;gap:8px}
+.profile-phone-editor label{font-size:12px;color:#9db5a5;font-weight:800}
+.profile-phone-editor input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #315b49;border-radius:11px;background:#0a160f;color:#fff;font:inherit}
+.profile-phone-editor small{font-size:11px;color:#9db5a5}
+@keyframes cashStepIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
