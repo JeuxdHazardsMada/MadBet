@@ -3323,3 +3323,62 @@ body.native-game-open{overflow:hidden!important}
 .menu-directory [hidden],.menu-page [hidden]{display:none!important}
 .menu-games-section{margin-top:16px!important}
 @media(max-width:380px){.menu-category-card{min-height:94px!important}.menu-category-card small{font-size:7px!important}.menu-sport-tabs{margin-left:-10px!important;margin-right:-10px!important}}
+
+/* MadBet 3.2.2 — Mes paris filters inspired by the supplied reference */
+.profile-game-history .mes-paris-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;background:#f0f2f0;border-radius:12px;margin:0 0 12px}
+.profile-game-history .mes-paris-tabs button,.profile-game-history .mes-paris-outcomes button{min-width:0;border:0;border-radius:9px;padding:10px 6px;background:#fff;color:#25302a;font-size:12px;font-weight:750;box-shadow:0 2px 7px #15201812;cursor:pointer}
+.profile-game-history .mes-paris-tabs button.is-active,.profile-game-history .mes-paris-outcomes button.is-active{background:#ed1c2e;color:#fff;box-shadow:0 3px 9px #ed1c2e30}
+.profile-game-history .mes-paris-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.profile-game-history .mes-paris-outcomes{display:flex;gap:6px;flex-wrap:wrap}
+.profile-game-history .mes-paris-outcomes button{border-radius:22px;padding:8px 13px}
+.profile-game-history .mes-paris-period{display:flex;align-items:center;gap:6px;color:#59645d;font-size:11px;font-weight:700}
+.profile-game-history .mes-paris-period select{max-width:155px;border:1px solid #e0e5e1;border-radius:8px;background:#fff;color:#17221b;padding:9px 8px;font-weight:650}
+.profile-game-history .mes-paris-count{margin:12px 0 4px;color:#778078;font-size:11px}
+.profile-game-history .mes-paris-list{display:grid;gap:9px}
+.profile-game-history .profile-bet-row{padding:12px;border:1px solid #e8ece8;border-radius:11px;background:#fff;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px}
+.profile-game-history .profile-bet-title strong{color:#17221b;font-size:13px}
+.profile-game-history .profile-bet-title small{display:block;margin-top:5px;color:#66716a;font-size:11px;line-height:1.45}
+.profile-game-history .profile-bet-row>b{color:#16824b;font-size:12px}
+.profile-game-history .profile-bet-status{align-self:start;border-radius:5px;padding:4px 7px;background:#eef0ef;color:#59615b;font-size:10px;font-weight:800;white-space:nowrap}
+.profile-game-history .profile-bet-status.won,.profile-game-history .profile-bet-status.cashed_out,.profile-game-history .profile-bet-status.paid{background:#e9f7ee;color:#188348}
+.profile-game-history .profile-bet-status.lost,.profile-game-history .profile-bet-status.failed{background:#ededed;color:#666}
+@media(max-width:390px){.profile-game-history .mes-paris-toolbar{align-items:stretch}.profile-game-history .mes-paris-period{justify-content:space-between;width:100%}.profile-game-history .mes-paris-period select{flex:1;max-width:none}.profile-game-history .mes-paris-tabs button{font-size:11px;padding:9px 3px}}
+
+
+/* MadBet 3.2.3 — Compte sombre, contraste renforcé et téléphone verrouillé */
+.profile-page{background:radial-gradient(ellipse at 50% -12%,rgba(190,151,75,.13),transparent 42%),linear-gradient(160deg,#101714 0%,#080d0c 100%)!important;color:#f2f5f0!important}
+.profile-page .profile-premium-heading h1,.profile-page .profile-premium-heading p{color:#f4f5ee!important}
+.profile-page .profile-balance-hero,.profile-page .profile-card,.profile-page .profile-panel{background:linear-gradient(150deg,#17211c,#0e1512)!important;color:#f2f5f0!important;border:1px solid rgba(211,177,105,.2)!important;box-shadow:0 12px 30px rgba(0,0,0,.28)!important}
+.profile-page .profile-balance-label,.profile-page .profile-balance-label strong,.profile-page .profile-balance-value,.profile-page .profile-section-heading h2,.profile-page .profile-row,.profile-page .profile-detail{color:#eef3ed!important}
+.profile-page .profile-row{border-bottom:1px solid rgba(193,207,195,.12)!important}
+.profile-page .profile-summary-main strong{color:#f5f3eb!important}.profile-page .profile-summary-main small{color:#aab7ad!important}
+.profile-page .profile-summary-link{color:#d9bd7b!important}
+.profile-page .profile-support{background:linear-gradient(135deg,#173a29,#10271d)!important;color:#f4fff6!important;border-top:1px solid rgba(124,205,149,.24)!important}
+.profile-page .profile-support p,.profile-page .profile-support a,.profile-page .profile-support strong,.profile-page .profile-support .profile-kicker{color:#f2fff4!important}
+.profile-page .profile-copyright{color:#c7d6ca!important}
+.profile-page .profile-admin-card{background:linear-gradient(150deg,#17211c,#0e1512)!important;color:#f2f5f0!important}
+.profile-page .cash-operation-shell{background:linear-gradient(150deg,#17211c,#0e1512)!important;color:#f2f5f0!important;border:1px solid rgba(211,177,105,.22)!important}
+.profile-page .cash-operation-hero{background:linear-gradient(135deg,#202d25,#111a15)!important;color:#f4f5ee!important;border:1px solid rgba(211,177,105,.15)!important}
+.profile-page .cash-operation-hero h2,.profile-page .cash-operation-hero p,.profile-page .cash-operation-hero small{color:#f4f5ee!important}
+.profile-page .cash-operation-steps span{background:#202b24!important;color:#c7d2c9!important;border:1px solid #35463a!important}
+.profile-page .cash-operation-steps span.is-current{background:#a52a35!important;color:#fff!important;border-color:#d64b55!important}
+.profile-page .cash-operation-steps span.is-done{background:#17452b!important;color:#d9ffe4!important}
+.profile-page .cash-step-card{background:linear-gradient(155deg,#17271e,#0c1510)!important;border-color:#34523d!important;color:#eff9f1!important}
+.profile-page .cash-step-card h3,.profile-page .cash-step-card dd{color:#f4fff6!important}.profile-page .cash-step-card p,.profile-page .cash-step-card dt{color:#b9c9bd!important}
+.profile-page .cash-step-card dl{border-color:#34523d!important}.profile-page .cash-step-card dl>div{border-color:#34523d!important}
+.profile-page .profile-detail{border-color:rgba(193,207,195,.14)!important}
+.profile-page .profile-detail span,.profile-page .profile-detail small{color:#b5c3b8!important}
+.profile-page .profile-phone-editor{background:rgba(255,255,255,.025)!important;border:1px solid rgba(211,177,105,.18)!important;border-radius:14px!important;padding:13px!important}
+.profile-page .profile-phone-editor label{color:#e4c987!important}
+.profile-page .profile-phone-editor input{background:#080e0b!important;color:#f6fff7!important;border:1px solid #49614e!important}
+.profile-page .profile-phone-editor input[readonly]{background:#111b15!important;color:#d4e1d6!important;border-color:#8b7545!important;opacity:1!important;cursor:not-allowed!important}
+.profile-page .profile-phone-editor small{color:#c0cfc3!important;line-height:1.5}
+.profile-page .profile-phone-editor.is-locked:after{content:'NUMÉRO VERROUILLÉ';justify-self:start;padding:5px 9px;border:1px solid rgba(215,184,112,.4);border-radius:20px;background:rgba(190,151,75,.12);color:#e9cd8e;font-size:9px;font-weight:900;letter-spacing:.08em}
+.profile-page .profile-panel input,.profile-page .profile-panel select,.profile-page .profile-panel textarea{background:#080e0b!important;color:#f4fff6!important;border-color:#405747!important;color-scheme:dark}
+.profile-page .profile-panel input::placeholder{color:#819187!important}
+.profile-page .profile-panel .muted,.profile-page .profile-panel .cash-field-help,.profile-page .profile-panel .cash-warning{color:#b5c3b8!important}
+.profile-page .profile-panel .empty-state{background:#121d16!important;color:#d9e8dc!important;border-color:#354a3b!important}
+.profile-page .profile-panel .profile-subpage-heading h2{color:#f6f3e9!important}.profile-page .profile-panel .profile-subpage-heading p{color:#adbbb1!important}
+.profile-page .profile-panel .profile-subpage-icon{background:#24362a!important;color:#e7c981!important}
+.profile-page .profile-panel .profile-panel-back{background:#1c2b21!important;color:#efd18c!important;border-color:#5c5034!important}
+@media(prefers-reduced-motion:no-preference){.profile-page .profile-card,.profile-page .profile-balance-hero{transition:background .2s ease,border-color .2s ease}}
