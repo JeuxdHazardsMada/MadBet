@@ -3795,3 +3795,45 @@ body:has(.madbet-info-page:not([hidden])){background:#060b08!important}body:has(
 .vf-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.vf-detail-head small{color:#d8b86e;letter-spacing:.08em}.vf-detail-head h2{font-size:19px;margin:7px 0}.vf-detail-head p{color:#aeb8ac;font-size:12px}.vf-detail-head>button{width:36px;height:36px;border-radius:50%;border:1px solid #6a5a39;background:#202b22;color:#f7e6b8;font-size:24px}
 .vf-match-detail h3{font-size:14px;color:#e8d39d;margin:18px 0 9px}.vf-detail-odd{display:inline-flex;gap:8px;align-items:center;padding:8px 10px;margin:5px 5px 0 0;border:1px solid rgba(218,184,106,.22);border-radius:10px;color:#d8dfd5;font-size:12px}.vf-detail-odd b{color:#f2d48a}.vf-detail-finished{color:#b7d7bd;background:rgba(57,116,71,.16);padding:10px;border-radius:10px}.vf-detail-live{color:#f2d48a}
 @media(max-width:520px){.vf-history-row{align-items:flex-start;flex-wrap:wrap}.vf-history-row>strong{text-align:left;order:3;flex-basis:100%}.vf-builder-toggle button{flex:1 1 130px}}
+
+/* MadBet 3.2.49 — Foot Virtuel compact premium + suivi ticket */
+.virtual-football-page .vf-match-list{display:grid;gap:10px}
+.virtual-football-page .vf-match-card{padding:13px 14px!important;border-radius:16px!important;background:linear-gradient(145deg,#142219,#0b130e)!important;border:1px solid rgba(211,181,111,.22)!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important}
+.virtual-football-page .vf-match-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;font-size:10px}
+.virtual-football-page .vf-teams{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);align-items:center;gap:7px}
+.virtual-football-page .vf-teams>div{min-width:0}.virtual-football-page .vf-teams>div:last-child{text-align:right}
+.virtual-football-page .vf-teams>div>b{display:block;overflow-wrap:anywhere;font-size:13px;line-height:1.3;color:#f4f1e8}
+.virtual-football-page .vf-teams>div>small{font-size:9px;color:#a9b7a9}
+.virtual-football-page .vf-teams>strong{font-size:13px;text-align:center;color:#d8bd7d}
+.virtual-football-page .vf-kickoff{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0;padding-top:8px;border-top:1px solid rgba(215,190,130,.12);font-size:10px}
+.virtual-football-page .vf-card-actions{display:flex;gap:7px;margin-top:10px}
+.virtual-football-page .vf-card-actions button{min-height:37px;padding:8px 10px;border-radius:10px;font-size:10px;line-height:1.25}
+.virtual-football-page .vf-card-actions .vf-detail-open{flex:1;background:linear-gradient(120deg,#b88a37,#e2c477);border:0;color:#142018;font-weight:750}
+.virtual-football-page .vf-builder-toggle-button{border:1px solid rgba(214,177,91,.42);background:rgba(214,177,91,.08);color:#f3d58e}
+.virtual-football-page .vf-builder-toggle-button.active{background:#d5b66b;color:#142018}
+.virtual-football-page .vf-quick-odds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+.virtual-football-page .vf-quick-odds .vf-odd{display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0;padding:8px 9px;border:1px solid rgba(213,182,107,.22);border-radius:9px;background:#0c1710;color:#e9e5d8;font-size:10px}
+.virtual-football-page .vf-quick-odds .vf-odd b{color:#f0d18b}
+.virtual-football-page .vf-quick-odds .vf-odd.selected{background:#c9a75d;color:#142018}
+.virtual-football-page .vf-quick-odds .vf-odd.selected b{color:#142018}
+.virtual-football-page .vf-live-card-note{margin-top:9px;padding:8px 10px;border-radius:9px;background:rgba(214,177,91,.07);color:#c8c4b5;font-size:10px}
+.virtual-football-page .vf-match-detail{position:fixed!important;z-index:9999!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;margin:0!important;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:radial-gradient(circle at 90% 0%,rgba(202,165,83,.14),transparent 34%),linear-gradient(160deg,#101d14,#070c09)!important}
+.virtual-football-page .vf-match-detail[hidden]{display:none!important}
+.virtual-football-page .vf-detail-head{position:sticky;top:0;z-index:2;padding:8px 0 12px;background:linear-gradient(160deg,#101d14,#101d14ee)}
+body.vf-detail-opened{overflow:hidden!important}
+.profile-game-history .profile-bet-open{width:100%;text-align:left;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.profile-game-history .profile-bet-open .profile-bet-title{display:grid;gap:5px;min-width:0}
+.profile-game-history .profile-bet-open-hint{grid-column:1/-1;color:#d8bd7d!important;font-size:10px!important;text-align:left}
+.profile-game-history .profile-bet-open:active{transform:scale(.995)}
+.mes-paris-ticket-detail{position:fixed;z-index:10000;inset:0;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(circle at 90% 0%,rgba(202,165,83,.13),transparent 35%),linear-gradient(160deg,#101d14,#070c09);color:#f3f0e6}
+.mes-paris-ticket-detail[hidden]{display:none!important}
+.mes-paris-detail-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:8px 0 16px;border-bottom:1px solid rgba(211,181,111,.2)}
+.mes-paris-detail-head small{color:#d8bd7d;font-size:9px;letter-spacing:.08em}.mes-paris-detail-head h3{margin:5px 0;font-size:20px}.mes-paris-detail-head p{margin:0;color:#aeb9ac;font-size:11px}
+.mes-paris-detail-head button{width:38px;height:38px;border:1px solid #6c5c3b;border-radius:50%;background:#1b2a20;color:#f5dfaa;font-size:25px}
+.mes-paris-detail-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.mes-paris-detail-summary span{display:grid;gap:5px;padding:11px;border:1px solid rgba(211,181,111,.2);border-radius:11px;background:#142219;color:#aeb9ac;font-size:10px}
+.mes-paris-detail-summary b{color:#f1d28a;font-size:13px}
+.mes-paris-legs{display:grid;gap:9px}.mes-paris-leg{display:flex;justify-content:space-between;gap:10px;padding:13px;border:1px solid rgba(211,181,111,.2);border-radius:13px;background:linear-gradient(145deg,#17271c,#0d160f)}
+.mes-paris-leg>div{display:grid;gap:6px;min-width:0}.mes-paris-leg small{color:#d8bd7d;font-size:9px}.mes-paris-leg strong{font-size:12px;line-height:1.5}.mes-paris-leg strong b{color:#f0d18b}.mes-paris-leg p{margin:0;color:#aeb9ac;font-size:10px}.mes-paris-leg em{font-size:10px;font-style:normal}.mes-paris-leg em.is-won{color:#8fe0a8}.mes-paris-leg em.is-lost{color:#ff9b9b}.mes-paris-leg em.is-pending{color:#e8cc83}.mes-paris-leg>span{font-size:19px;color:#d8bd7d}
+.mes-paris-detail-note{margin-top:14px;padding:12px;border-radius:11px;background:rgba(211,181,111,.08);color:#c2c9bd;font-size:10px;line-height:1.6}
+@media(max-width:390px){.virtual-football-page .vf-card-actions{flex-wrap:wrap}.virtual-football-page .vf-card-actions .vf-detail-open{flex:1 1 100%}.virtual-football-page .vf-card-actions .vf-builder-toggle-button{flex:1}.virtual-football-page .vf-quick-odds .vf-odd{padding:7px 6px;font-size:9px}}

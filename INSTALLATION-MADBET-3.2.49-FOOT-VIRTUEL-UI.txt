@@ -1,0 +1,28 @@
+MadBet 3.2.49 — Foot Virtuel Premium compact
+
+FICHIERS MODIFIÉS UNIQUEMENT
+- app.js
+- styles.css
+- src/routes/virtual.js
+- package.json
+- app-version.json
+- app/app-version.json
+
+CHANGEMENTS
+- Cartes de matchs compactes : affichage rapide des trois choix 1X2, sans dérouler tous les marchés dans la liste.
+- Bouton « Voir le match et toutes les cotes » ouvrant une fiche plein écran distincte.
+- Séparation visuelle plus claire des matchs à venir, en direct et de l'historique.
+- Les tickets Foot Virtuel dans Compte > Mes paris sont ouvrables dans une fiche détaillée.
+- La fiche du ticket présente chaque sélection, le score connu, le statut du match, les derniers événements disponibles et indique clairement quelle sélection est correcte ou incorrecte après règlement.
+- L'API /virtual/my-bets renvoie les sélections et l'état courant de chaque match lié au ticket.
+
+INSTALLATION
+1. Extraire le ZIP.
+2. Fusionner le dossier MadBet avec le projet existant en remplaçant uniquement les fichiers portant les mêmes chemins.
+3. Déployer le frontend Cloudflare et redéployer le serveur Render pour appliquer src/routes/virtual.js.
+4. Vérifier Compte > Mes paris, puis ouvrir un ticket Foot Virtuel.
+
+IMPORTANT
+- Aucun fichier SQL ou changement de schéma n'est requis par ce patch.
+- Le suivi s'appuie sur les données du moteur Foot Virtuel déjà en place. Il ne crée pas de flux vidéo réel.
+- Le règlement et le paiement restent effectués par les fonctions serveur existantes ; ce patch améliore l'affichage et le détail du suivi.
