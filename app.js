@@ -2284,10 +2284,15 @@ document.addEventListener('click',async event=>{
    const toolbar=document.createElement('section');
    toolbar.className='discover-catalogue-tools';
    toolbar.setAttribute('aria-label','Recherche et filtres des jeux');
-   toolbar.innerHTML=`<label class="discover-search"><span aria-hidden="true">⌕</span><input type="search" id="discoverGameSearch" placeholder="Rechercher un jeu…" autocomplete="off" aria-label="Rechercher un jeu"><kbd>⌕</kbd></label><div class="discover-filter-row" role="group" aria-label="Filtrer par catégorie"><button type="button" class="is-active" data-discover-filter="all" aria-pressed="true">Tous les jeux <b>11</b></button><button type="button" data-discover-filter="tables" aria-pressed="false">Tables <b>3</b></button><button type="button" data-discover-filter="instant" aria-pressed="false">Instantanés <b>2</b></button><button type="button" data-discover-filter="slots" aria-pressed="false">Slots <b>3</b></button><button type="button" data-discover-filter="chance" aria-pressed="false">Chance <b>1</b></button><button type="button" data-discover-filter="live" aria-pressed="false">Live <b>2</b></button></div><p class="discover-results-count" id="discoverResultsCount" aria-live="polite">11 expériences disponibles</p>`;
+   toolbar.innerHTML=`<label class="discover-search"><span aria-hidden="true">⌕</span><input type="search" id="discoverGameSearch" placeholder="Rechercher un jeu…" autocomplete="off" aria-label="Rechercher un jeu"><button type="button" class="discover-search-clear" id="discoverSearchClear" aria-label="Effacer la recherche" hidden>×</button></label><div class="discover-filter-row" role="group" aria-label="Filtrer par catégorie"><button type="button" class="is-active" data-discover-filter="all" aria-pressed="true">Tous les jeux <b>0</b></button><button type="button" data-discover-filter="tables" aria-pressed="false">Tables <b>0</b></button><button type="button" data-discover-filter="instant" aria-pressed="false">Instantanés <b>0</b></button><button type="button" data-discover-filter="slots" aria-pressed="false">Slots <b>0</b></button><button type="button" data-discover-filter="chance" aria-pressed="false">Chance <b>0</b></button><button type="button" data-discover-filter="live" aria-pressed="false">Live <b>0</b></button></div><p class="discover-results-count" id="discoverResultsCount" aria-live="polite"></p><div class="discover-empty-state" id="discoverEmptyState" hidden><span aria-hidden="true">⌕</span><strong>Aucun jeu trouvé</strong><p>Essayez un autre nom ou réinitialisez les filtres.</p><button type="button" id="discoverResetFilters">Réinitialiser la recherche</button></div>`;
    rootGrid.parentNode.insertBefore(toolbar,rootGrid);
    const search=toolbar.querySelector('#discoverGameSearch');
    const count=toolbar.querySelector('#discoverResultsCount');
+   const clearSearch=toolbar.querySelector('#discoverSearchClear');
+   const emptyState=toolbar.querySelector('#discoverEmptyState');
+   const filterButtons=[...toolbar.querySelectorAll('[data-discover-filter]')];
+   const categoryCounts=Object.fromEntries([...rootGrid.querySelectorAll('[data-discover-category]')].map(section=>[section.dataset.discoverCategory,section.querySelectorAll('[data-native-game]').length]));
+   filterButtons.forEach(button=>{const key=button.dataset.discoverFilter;button.querySelector('b').textContent=key==='all'?Object.values(categoryCounts).reduce((sum,n)=>sum+n,0):(categoryCounts[key]||0);});
    let selectedCategory='all';
    const applyCatalogueFilter=()=>{
      const query=(search.value||'').trim().toLocaleLowerCase('fr');
@@ -2297,23 +2302,27 @@ document.addEventListener('click',async event=>{
        const categoryMatches=selectedCategory==='all'||selectedCategory===category;
        let categoryVisible=0;
        section.querySelectorAll('[data-native-game]').forEach(tile=>{
-         const matches=categoryMatches&&(!query||tile.textContent.toLocaleLowerCase('fr').includes(query));
-         tile.hidden=!matches;
-         if(matches){visible++;categoryVisible++;}
+         const matches=(!query||tile.textContent.toLocaleLowerCase('fr').includes(query));
+         tile.hidden=!(categoryMatches&&matches);
+         if(matches)categoryVisible++;
+         if(categoryMatches&&matches)visible++;
        });
-       section.hidden=categoryVisible===0;
+       section.hidden=categoryVisible===0||!categoryMatches;
      });
      count.textContent=visible===1?'1 expérience disponible':`${visible} expériences disponibles`;
      count.dataset.empty=String(visible===0);
+     emptyState.hidden=visible!==0;
+     clearSearch.hidden=!query;
    };
    search.addEventListener('input',applyCatalogueFilter);
-   toolbar.querySelectorAll('[data-discover-filter]').forEach(button=>button.addEventListener('click',()=>{
+   clearSearch.addEventListener('click',()=>{search.value='';search.focus();applyCatalogueFilter();});
+   toolbar.querySelector('#discoverResetFilters').addEventListener('click',()=>{search.value='';selectedCategory='all';filterButtons.forEach(button=>{const active=button.dataset.discoverFilter==='all';button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});applyCatalogueFilter();search.focus();});
+   filterButtons.forEach(button=>button.addEventListener('click',()=>{
      selectedCategory=button.dataset.discoverFilter;
-     toolbar.querySelectorAll('[data-discover-filter]').forEach(item=>{
-       const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));
-     });
+     filterButtons.forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});
      applyCatalogueFilter();
    }));
+   applyCatalogueFilter();
  } else {
    games.forEach(g=>{const host=grids[g[5]];if(host)host.insertAdjacentHTML('beforeend',card(g));});
  }

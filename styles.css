@@ -3184,3 +3184,25 @@ body.native-game-open{overflow:hidden!important}
 .discover-results-count{margin:0 2px;color:#8e9d93;font-size:9px;letter-spacing:.06em}.discover-results-count[data-empty="true"]{color:#e6a2a2}.native-games-catalogue [data-discover-category][hidden],.native-games-catalogue [data-native-game][hidden]{display:none!important}
 @media(min-width:700px){.discover-catalogue-tools{padding:15px 17px}.discover-filter-row{flex-wrap:wrap;overflow:visible}}
 @media(max-width:380px){.discover-catalogue-tools{padding:10px}.discover-filter-row button{font-size:9px;padding:7px 9px}}
+
+
+/* MadBet 3.1.4 — catalogue search states and reset controls */
+.discover-search{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 13px;border:1px solid rgba(220,190,130,.22);border-radius:14px;background:linear-gradient(145deg,#171b20,#0d1117);color:#e8c985}
+.discover-search>span{font-size:23px;line-height:1;color:#d9bc7b}
+.discover-search input{flex:1;min-width:0;height:46px;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font-size:13px!important;box-shadow:none!important}
+.discover-search input::placeholder{color:#84908c}
+.discover-search kbd{padding:4px 7px;border:1px solid #3b3b32;border-radius:6px;color:#aab2aa;font-size:10px}
+.discover-search-clear{width:28px;height:28px;border:1px solid #4a493c;border-radius:50%;background:#24251f;color:#f4dfaa;font-size:19px;line-height:1}
+.discover-filter-row{display:flex;gap:7px;overflow-x:auto;padding:11px 1px 8px;scrollbar-width:none}
+.discover-filter-row::-webkit-scrollbar{display:none}
+.discover-filter-row button{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;min-height:34px;padding:0 11px;border:1px solid rgba(220,190,130,.18);border-radius:20px;background:#111720;color:#b8c1bb;font-size:10px;font-weight:750;white-space:nowrap}
+.discover-filter-row button b{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#242a2d;color:#d8c28e;font-size:9px}
+.discover-filter-row button.is-active{border-color:#b99a5e;background:linear-gradient(120deg,#4a3a20,#242117);color:#fff0c9}
+.discover-filter-row button.is-active b{background:#d8b66e;color:#17130b}
+.discover-results-count{min-height:13px;margin:1px 2px 9px;color:#8e9d93;font-size:9px;letter-spacing:.06em}
+.discover-empty-state{display:grid;justify-items:center;gap:8px;margin:12px 0 22px;padding:25px 16px;border:1px dashed rgba(220,190,130,.3);border-radius:17px;background:linear-gradient(145deg,#171b20,#0d1117);text-align:center}
+.discover-empty-state[hidden]{display:none!important}
+.discover-empty-state>span{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(220,190,130,.3);border-radius:50%;color:#dfc17e;font-size:26px}
+.discover-empty-state strong{color:#f4ead7;font-size:14px}
+.discover-empty-state p{margin:0;color:#9da9b8;font-size:11px;line-height:1.5}
+.discover-empty-state button{margin-top:5px;padding:9px 13px;border:1px solid #806b43;border-radius:10px;background:#2a2418;color:#f1d99f;font-size:10px;font-weight:800}

@@ -1,0 +1,10 @@
+MADBET 3.1.4 — DÉCOUVRIR : RECHERCHE ET FILTRES
+
+- Les nombres affichés sur les filtres sont calculés depuis le catalogue réel, sans valeurs codées en dur.
+- Ajout d’un bouton pour effacer rapidement la recherche.
+- Ajout d’un état vide explicite quand aucun jeu ne correspond.
+- Ajout d’une action de réinitialisation qui restaure tous les jeux et le filtre « Tous ».
+- Les filtres de catégorie et la recherche peuvent être combinés ; les catégories non pertinentes sont masquées.
+- Aucune API, logique de mise, fonction Supabase ou disponibilité fournisseur n’a été modifiée.
+
+Validation : syntaxe JavaScript Node vérifiée sur app.js et app/app.js ; tests du projet exécutés.
