@@ -162,7 +162,7 @@
     observer.observe(box, { childList: true }); box.dataset.klsbetPager = '1'; apply();
   }
 
-  const MADBET_LOCAL_VERSION = '3.1.9';
+  const MADBET_LOCAL_VERSION = '3.2.0';
   async function loadReleaseAdmin() {
     const status = $('#adminReleaseCurrent'), history = $('#adminReleaseHistory');
     if (!status || !history || !isAdmin()) return;

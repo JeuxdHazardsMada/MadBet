@@ -274,7 +274,7 @@ async function refreshAccount() {
     const hasAdminRole = Boolean(profile) && roleFromDatabase === 'admin';
     const role = (hasAdminRole && isDesignatedAdmin) ? 'admin' : 'user';
     adminAccessVerified = !isSuspended && hasAdminRole && isDesignatedAdmin;
-    currentUser={id:user.id,email:user.email,fullName:profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',role,isSuspended};
+    currentUser={id:user.id,email:user.email,fullName:profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',phone:user.user_metadata?.phone || '',role,isSuspended};
     setUserUI();
     await loadDemoWallet();
     startPresence();
@@ -287,7 +287,7 @@ async function refreshAccount() {
     const {data:{session}}=await sb.auth.getSession().catch(()=>({data:{session:null}}));
     if (session) {
       token=session.access_token; refreshToken=session.refresh_token;
-      if (!currentUser) { try { const {data:{user}}=await sb.auth.getUser(); currentUser=user?{id:user.id,email:user.email,fullName:user.user_metadata?.full_name||user.email?.split('@')[0]||'Joueur',role:'user',isSuspended:false}:null; } catch {} }
+      if (!currentUser) { try { const {data:{user}}=await sb.auth.getUser(); currentUser=user?{id:user.id,email:user.email,fullName:user.user_metadata?.full_name||user.email?.split('@')[0]||'Joueur',phone:user.user_metadata?.phone||'',role:'user',isSuspended:false}:null; } catch {} }
       if (currentUser) { setUserUI(); return null; }
     }
     return false;
@@ -458,7 +458,7 @@ $('#authForm').addEventListener('submit', async event => {
     if (signedUser) {
       currentUser={id:signedUser.id,email:signedUser.email,
         fullName:signedUser.user_metadata?.full_name || signedUser.email?.split('@')[0] || 'Joueur',
-        role:'user',isSuspended:false};
+        phone:signedUser.user_metadata?.phone || '',role:'user',isSuspended:false};
       setUserUI();
     }
     $('#authDialog').close();
@@ -979,9 +979,32 @@ document.querySelectorAll('[data-category="favorites"]').forEach(button => butto
 document.querySelectorAll('[data-category="tournaments"]').forEach(button => button.addEventListener('click', () => showNotice('Aucun tournoi actif pour le moment.')));
 
 // Dépôts et retraits : les écritures de solde sont effectuées exclusivement par les fonctions SQL sécurisées.
+async function refreshMadBetVersion() {
+  const fallback=String(window.MADBET_VERSION||document.querySelector('meta[name="klsbet-version"]')?.content||'3.2.0');
+  const paint=value=>document.querySelectorAll('[data-app-version],.madbet-version-label').forEach(el=>{el.textContent=`Version ${value}`;});
+  paint(fallback);
+  if(!sb?.rpc)return fallback;
+  try{
+    const {data,error}=await sb.rpc('madbet_get_latest_release');
+    if(error)throw error;
+    const row=Array.isArray(data)?data[0]:data;
+    const remote=String(row?.version||fallback);
+    const parts=v=>String(v).split('.').map(n=>Number(n)||0);
+    const a=parts(fallback),b=parts(remote);
+    let live=fallback;
+    for(let i=0;i<3;i++){if(b[i]>a[i]){live=remote;break;}if(b[i]<a[i])break;}
+    window.MADBET_VERSION=live;paint(live);
+    return live;
+  }catch(error){console.warn('Version distante indisponible, version déployée utilisée.',error.message||error);return fallback;}
+}
 const cashFormat = value => `${Number(value || 0).toLocaleString('fr-FR')} Ar`;
 const cashMethodLabel = method => method === 'mvola' ? 'MVola' : 'Orange Money';
-const cashStatusLabel = status => status === 'approved' ? 'Validée' : status === 'rejected' ? 'Refusée' : 'En cours de traitement';
+const cashStatusLabel = status => ({
+  approved:'Validée',paid:'Payée',completed:'Terminée',success:'Validée',confirmed:'Validée',
+  rejected:'Refusée',declined:'Refusée',cancelled:'Annulée',canceled:'Annulée',
+  pending:'En attente de validation',processing:'Traitement en cours',queued:'En attente',
+  awaiting_review:'En attente de validation',under_review:'En cours de vérification'
+})[String(status||'').toLowerCase()] || 'Statut à vérifier';
 function setProfileTab(tab) {
   if (tab === 'bets') {
     document.querySelectorAll('[data-profile-tab]').forEach(button => button.classList.toggle('active', button.dataset.profileTab === tab));
@@ -1001,11 +1024,11 @@ function setProfileTab(tab) {
     bets: '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Historiques</h2><p>Historique réel de vos activités de jeu</p></div></div><div class="empty-state">Aucun historique enregistré.</div>',
     'game-stats': '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">▥</span><div><h2>Statistiques des jeux</h2><p>Vos résultats personnels enregistrés</p></div></div><div id="profileGameStats" class="profile-game-stats"><p class="muted">Chargement des statistiques…</p></div>',
     transactions: '<div class="cash-history-topbar"><button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><span>PORTEFEUILLE MADBET</span></div><div class="profile-subpage-heading"><span class="profile-subpage-icon">⇄</span><div><h2>Historique des dépôts et retraits</h2><p>Historique de votre portefeuille MadBet</p></div></div><div id="cashTransactionHistory" class="cash-transaction-list"><p class="muted">Chargement…</p></div>',
-    account: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♙</span><div><h2>Informations du compte</h2><p>Vos informations personnelles</p></div></div><div class="profile-detail"><span>Nom complet</span><strong>${escapeHtml(currentUser?.fullName || 'Joueur')}</strong></div><div class="profile-detail"><span>Adresse e-mail</span><strong>${escapeHtml(currentUser?.email || '—')}</strong></div><div class="profile-detail"><span>Identifiant du compte</span><strong id="profileNumericId">${numericAccountId(currentUser?.id)}</strong></div><div class="profile-detail"><span>Solde disponible</span><strong>${cashFormat(cashBalance)}</strong></div><div class="profile-detail"><span>Statut</span><strong class="status-active">Compte connecté</strong></div>`,
+    account: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♙</span><div><h2>Informations du compte</h2><p>Vos informations personnelles</p></div></div><div class="profile-detail"><span>Nom complet</span><strong>${escapeHtml(currentUser?.fullName || 'Joueur')}</strong></div><div class="profile-detail"><span>Adresse e-mail</span><strong>${escapeHtml(currentUser?.email || '—')}</strong></div><div class="profile-detail profile-phone-editor"><label for="profilePhoneInput">Numéro de téléphone du compte</label><input id="profilePhoneInput" type="tel" inputmode="tel" maxlength="15" placeholder="Ex. 0341234567" value="${escapeHtml(currentUser?.phone || '')}"><button type="button" class="primary-btn" id="saveProfilePhone">Enregistrer le numéro</button><small>Ce numéro sera utilisé automatiquement pour vos retraits.</small></div><div class="profile-detail"><span>Identifiant du compte</span><strong id="profileNumericId">${numericAccountId(currentUser?.id)}</strong></div><div class="profile-detail"><span>Solde disponible</span><strong>${cashFormat(cashBalance)}</strong></div><div class="profile-detail"><span>Statut</span><strong class="status-active">Compte connecté</strong></div>`,
     deposit: `<button type="button" class="profile-panel-back" data-profile-back>‹ Retour au compte</button><section class="cash-operation-shell cash-deposit-shell"><header class="cash-operation-hero"><span class="cash-operation-mark">＋</span><div><small>PORTEFEUILLE MADBET · OPÉRATION 01</small><h2>Nouveau dépôt</h2><p>Ajoutez des fonds à votre portefeuille en toute sécurité.</p></div><b class="cash-operation-status">DÉPÔT</b></header><div class="cash-operation-steps"><span class="is-current"><i>1</i> Informations</span><span><i>2</i> Paiement</span><span><i>3</i> Confirmation</span></div><div class="cash-operation-limit"><span>Montant autorisé</span><strong>1 000 – 100 000 Ar</strong></div>
       <form id="cashDepositForm" class="cash-form cash-form-premium"><label>Moyen de dépôt<select id="depositMethod"><option value="mvola">MVola</option><option value="orange">Orange Money</option></select></label><label>Numéro ayant effectué le dépôt</label><div class="cash-phone-field"><select id="depositPhonePrefix" aria-label="Préfixe du numéro"><option value="034">034</option><option value="036">036</option><option value="038">038</option><option value="032" hidden>032</option><option value="037" hidden>037</option></select><input id="depositPhoneDigits" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="7" pattern="[0-9]{7}" placeholder="7 chiffres" aria-label="Les sept chiffres restants" required></div><small class="cash-field-help">Saisissez le numéro utilisé pour effectuer le paiement.</small><label>Montant du dépôt (Ar)<input id="depositAmount" type="number" min="1000" max="100000" step="1" inputmode="numeric" placeholder="Ex. 10 000" required></label><div class="cash-amount-presets" aria-label="Montants rapides"><button type="button" data-cash-preset="depositAmount" data-value="5000">5 000 Ar</button><button type="button" data-cash-preset="depositAmount" data-value="10000">10 000 Ar</button><button type="button" data-cash-preset="depositAmount" data-value="20000">20 000 Ar</button><button type="button" data-cash-preset="depositAmount" data-value="50000">50 000 Ar</button></div><p class="cash-hint" id="depositHint">Code USSD : <b id="depositCodePreview">#111*1*2*0383955105*1000*1*21#</b></p><button class="primary-btn full cash-operation-submit" type="submit">Continuer vers le paiement <span>→</span></button></form><div id="depositInstructions"></div><p class="cash-warning">Après le paiement, revenez ici et appuyez sur « Valider le dépôt » pour préparer le SMS de confirmation. Le dépôt sera crédité uniquement après vérification par l’administrateur. Ne communiquez jamais votre code secret ou OTP.</p></section>`,
     withdraw: `<button type="button" class="profile-panel-back" data-profile-back>‹ Retour au compte</button><section class="cash-operation-shell cash-withdraw-shell"><header class="cash-operation-hero"><span class="cash-operation-mark">↗</span><div><small>PORTEFEUILLE MADBET · OPÉRATION 02</small><h2>Nouveau retrait</h2><p>Recevez vos fonds sur votre compte mobile money.</p></div><b class="cash-operation-status">RETRAIT</b></header><div class="cash-operation-steps"><span class="is-current"><i>1</i> Bénéficiaire</span><span><i>2</i> Montant</span><span><i>3</i> Confirmation</span></div><div class="cash-balance-line"><span>Solde disponible</span><strong>${cashFormat(cashBalance)}</strong></div><div class="cash-operation-limit"><span>Montant autorisé · 2 demandes / 24 h</span><strong>10 000 – 500 000 Ar</strong></div>
-      <form id="cashWithdrawForm" class="cash-form cash-form-premium"><label>Moyen de retrait<select id="withdrawMethod"><option value="mvola">MVola</option><option value="orange">Orange Money</option></select></label><label>Nom du titulaire du compte mobile<input id="withdrawName" type="text" maxlength="90" autocomplete="name" placeholder="Nom et prénom" required></label><label>Numéro MVola / Orange Money<input id="withdrawPhone" type="tel" maxlength="20" inputmode="tel" placeholder="Ex. 0381234567" required></label><label>Montant à retirer (Ar)<input id="withdrawAmount" type="number" min="10000" max="500000" step="1" inputmode="numeric" placeholder="Ex. 10 000" required></label><div class="cash-amount-presets" aria-label="Montants rapides"><button type="button" data-cash-preset="withdrawAmount" data-value="10000">10 000 Ar</button><button type="button" data-cash-preset="withdrawAmount" data-value="25000">25 000 Ar</button><button type="button" data-cash-preset="withdrawAmount" data-value="50000">50 000 Ar</button><button type="button" data-cash-preset="withdrawAmount" data-value="100000">100 000 Ar</button></div><button class="primary-btn full cash-operation-submit" type="submit">Créer ma demande de retrait <span>→</span></button></form><div id="withdrawInstructions"></div><p class="cash-warning">Le montant est réservé dès la création de la demande. Il sera définitivement débité après validation et paiement par l’administrateur. En cas de refus, le montant réservé est recrédité automatiquement.</p></section>`,
+      <form id="cashWithdrawForm" class="cash-form cash-form-premium"><label>Moyen de retrait<select id="withdrawMethod"><option value="mvola">MVola</option><option value="orange">Orange Money</option></select></label><label>Nom du titulaire du compte mobile<input id="withdrawName" type="text" maxlength="90" autocomplete="name" placeholder="Nom et prénom" required></label><label>Numéro du compte (non modifiable)<input id="withdrawPhone" type="tel" maxlength="20" inputmode="tel" value="${escapeHtml(currentUser?.phone || '')}" readonly required><small>Numéro enregistré dans votre compte MadBet.</small></label><label>Montant à retirer (Ar)<input id="withdrawAmount" type="number" min="10000" max="500000" step="1" inputmode="numeric" placeholder="Ex. 10 000" required></label><div class="cash-amount-presets" aria-label="Montants rapides"><button type="button" data-cash-preset="withdrawAmount" data-value="10000">10 000 Ar</button><button type="button" data-cash-preset="withdrawAmount" data-value="25000">25 000 Ar</button><button type="button" data-cash-preset="withdrawAmount" data-value="50000">50 000 Ar</button><button type="button" data-cash-preset="withdrawAmount" data-value="100000">100 000 Ar</button></div><button class="primary-btn full cash-operation-submit" type="submit">Créer ma demande de retrait <span>→</span></button></form><div id="withdrawInstructions"></div><p class="cash-warning">Le montant est réservé dès la création de la demande. Il sera définitivement débité après validation et paiement par l’administrateur. En cas de refus, le montant réservé est recrédité automatiquement.</p></section>`,
     promotions: '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">🎁</span><div><h2>Cadeaux et promotions</h2><p>Offres et actualités MadBet</p></div></div><div class="payment-pending">Aucun cadeau ou bonus actif pour le moment.</div>',
     preferences: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">⚙</span><div><h2>Préférences du compte</h2><p>Personnalisez l’affichage de votre espace personnel.</p></div></div><div class="profile-preference-row"><div><strong>Masquer mon solde</strong><small>Cache le montant de votre portefeuille sur cet appareil.</small></div><label class="profile-switch"><input id="profilePrivacyToggle" type="checkbox"><span></span></label></div><div class="profile-preference-note">Ce réglage est enregistré sur cet appareil uniquement. Il ne modifie pas votre solde ni vos opérations.</div>`
   };
@@ -1019,6 +1042,23 @@ function setProfileTab(tab) {
   document.querySelectorAll('.profile-card').forEach(card=>{if(card!==panel)card.hidden=true;});
   panel.hidden=false;
   if (tab === 'preferences') { const privacy=$('#profilePrivacyToggle'); const saved=localStorage.getItem('klsbet-profile-hide-balance')==='true'; privacy.checked=saved; document.body.classList.toggle('profile-balance-hidden',saved); $('#toggleProfileBalance').setAttribute('aria-pressed',String(saved)); $('#toggleProfileBalance').textContent=saved?'◉ Afficher le solde':'◉ Masquer le solde'; $('#profileBalance').textContent=saved?'•••••• MGA':cashFormat(cashBalance); privacy.addEventListener('change',()=>{localStorage.setItem('klsbet-profile-hide-balance',String(privacy.checked));document.body.classList.toggle('profile-balance-hidden',privacy.checked);$('#toggleProfileBalance').setAttribute('aria-pressed',String(privacy.checked));$('#toggleProfileBalance').textContent=privacy.checked?'◉ Afficher le solde':'◉ Masquer le solde';$('#profileBalance').textContent=privacy.checked?'•••••• MGA':cashFormat(cashBalance);}); }
+  if (tab === 'account') {
+    const phoneInput=$('#profilePhoneInput'), savePhone=$('#saveProfilePhone');
+    savePhone?.addEventListener('click',async()=>{
+      const phone=String(phoneInput?.value||'').replace(/\\s+/g,'').trim();
+      if(!/^(0[0-9]{9}|\\+261[0-9]{9})$/.test(phone)){showNotice('Entrez un numéro malgache valide (ex. 0341234567).','error');phoneInput?.focus();return;}
+      savePhone.disabled=true;savePhone.textContent='Enregistrement…';
+      try{
+        const {data,error}=await sb.auth.updateUser({data:{phone}});
+        if(error)throw error;
+        currentUser.phone=phone;
+        if(data?.user?.user_metadata?.phone)currentUser.phone=data.user.user_metadata.phone;
+        showNotice('Numéro du compte enregistré. Il sera utilisé pour les retraits.','success');
+        setProfileTab('account');
+      }catch(error){showNotice(error.message||'Impossible d’enregistrer le numéro.','error');}
+      finally{savePhone.disabled=false;savePhone.textContent='Enregistrer le numéro';}
+    });
+  }
   if (tab === 'transactions') loadCashTransactionHistory();
   if (tab === 'game-stats') loadProfileGameStats();
   if (tab === 'deposit') bindDepositForm();
@@ -1055,8 +1095,44 @@ function returnToProfileHome() {
   document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card=>{if(card!==panel)card.hidden=false;});
   document.querySelectorAll('[data-profile-tab]').forEach(button=>button.classList.remove('active'));
 }
+function attachCashStepFlow(form, kind) {
+  if(!form || form.dataset.stepFlowReady==='true')return;
+  form.dataset.stepFlowReady='true'; form.dataset.flowStep='1';
+  const shell=form.closest('.cash-operation-shell');
+  const steps=shell?.querySelector('.cash-operation-steps');
+  const titles=kind==='deposit'?['Informations','Vérification','Paiement']:['Bénéficiaire','Vérification','Confirmation'];
+  const updateSteps=(active)=>{if(steps)steps.innerHTML=titles.map((label,i)=>`<span class="${i+1===active?'is-current':i+1<active?'is-done':''}"><i>${i+1}</i>${label}</span>`).join('');};
+  const renderStep=(step)=>{
+    form.dataset.flowStep=String(step); form.hidden=true;
+    let host=shell.querySelector('.cash-step-screen');
+    if(!host){host=document.createElement('section');host.className='cash-step-screen';form.insertAdjacentElement('afterend',host);}
+    const method=kind==='deposit'?$('#depositMethod')?.value:$('#withdrawMethod')?.value;
+    const amount=Number($(kind==='deposit'?'#depositAmount':'#withdrawAmount')?.value||0);
+    const phone=kind==='deposit'?($('#depositPhonePrefix')?.value||'')+($('#depositPhoneDigits')?.value||''):String(currentUser?.phone||'');
+    const name=kind==='withdraw'?String($('#withdrawName')?.value||currentUser?.fullName||''):'';
+    const currency=cashFormat(amount);
+    if(step===2){
+      host.innerHTML=`<div class="cash-step-card"><small>ÉTAPE 2 SUR 3</small><h3>Vérifiez vos informations</h3><p>Vérifiez chaque donnée avant de continuer. Aucune demande n’est encore envoyée.</p><dl><div><dt>Opération</dt><dd>${kind==='deposit'?'Dépôt':'Retrait'}</dd></div><div><dt>Moyen</dt><dd>${cashMethodLabel(method)}</dd></div>${name?`<div><dt>Titulaire</dt><dd>${escapeHtml(name)}</dd></div>`:''}<div><dt>Numéro</dt><dd>${escapeHtml(phone||'Non renseigné')}</dd></div><div><dt>Montant</dt><dd>${currency}</dd></div></dl><button type="button" class="outline-btn full" data-cash-step-back>Modifier les informations</button><button type="button" class="primary-btn full" data-cash-step-next>Continuer vers l’étape 3 →</button></div>`;
+    }else{
+      host.innerHTML=`<div class="cash-step-card"><small>ÉTAPE 3 SUR 3</small><h3>${kind==='deposit'?'Prêt à effectuer le dépôt ?':'Confirmer la demande de retrait ?'}</h3><p>${kind==='deposit'?'La demande sera créée pour générer les instructions de paiement. Le solde ne sera crédité qu’après vérification.':'Votre demande sera envoyée à MadBet. Le montant pourra être réservé selon les règles du portefeuille.'}</p><div class="cash-step-final-amount">${currency}</div><p class="cash-step-legal">Vérifiez les informations ci-dessus. Vous ne pourrez pas modifier la demande après sa création.</p><button type="button" class="outline-btn full" data-cash-step-back>Retour à la vérification</button><button type="button" class="primary-btn full" data-cash-step-submit>${kind==='deposit'?'Créer les instructions de paiement':'Envoyer la demande de retrait'} →</button></div>`;
+    }
+    host.querySelector('[data-cash-step-back]')?.addEventListener('click',()=>{host.remove();form.hidden=false;form.dataset.flowStep=step===3?'2':'1';updateSteps(step===3?2:1);});
+    host.querySelector('[data-cash-step-next]')?.addEventListener('click',()=>{renderStep(3);});
+    host.querySelector('[data-cash-step-submit]')?.addEventListener('click',()=>{
+      host.remove();form.hidden=false;form.dataset.flowStep='3';updateSteps(3);
+      if(form.requestSubmit)form.requestSubmit();else form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+    });
+    updateSteps(step);
+  };
+  form.addEventListener('submit',event=>{
+    if(form.dataset.flowStep==='3')return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if(!form.reportValidity())return;
+    renderStep(form.dataset.flowStep==='1'?2:3);
+  },true);
+}
 function bindDepositForm() {
-  const form=$('#cashDepositForm'); if(!form)return;
+  const form=$('#cashDepositForm'); if(!form)return; attachCashStepFlow(form,'deposit');
   const methodSelect=$('#depositMethod'), prefixSelect=$('#depositPhonePrefix'), digitsInput=$('#depositPhoneDigits');
   if(!methodSelect || !prefixSelect || !digitsInput || !$('#depositAmount')) { console.error('Formulaire de dépôt incomplet : éléments requis manquants.'); return; }
   const syncPrefixes=()=>{
@@ -1110,11 +1186,12 @@ function bindDepositForm() {
   });
 }
 async function bindWithdrawForm() {
-  const form=$('#cashWithdrawForm'); if(!form)return;
+  const form=$('#cashWithdrawForm'); if(!form)return; attachCashStepFlow(form,'withdraw');
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     if(form.dataset.requestCreated==='true')return;
-    const method=$('#withdrawMethod').value, name=$('#withdrawName').value.trim(), phone=$('#withdrawPhone').value.trim(), amount=Number($('#withdrawAmount').value), target=$('#withdrawInstructions');
+    const method=$('#withdrawMethod').value, name=$('#withdrawName').value.trim(), phone=String(currentUser?.phone||'').trim(), amount=Number($('#withdrawAmount').value), target=$('#withdrawInstructions');
+    if(!phone){showNotice('Ajoutez d’abord votre numéro dans Informations du compte.','error');return;} $('#withdrawPhone').value=phone;
     if(!Number.isSafeInteger(amount)||amount<10000||amount>500000){showNotice('Le retrait doit être compris entre 10 000 et 500 000 Ar.','error');return;}
     const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Création…';
     try{
@@ -1168,6 +1245,14 @@ document.querySelectorAll('[data-profile-admin]').forEach(button => button.addEv
   const node = target === 'users' ? $('#adminUsersModule') : target === 'audit' ? $('#adminAuditModule') : $('#adminStats');
   node?.scrollIntoView({behavior:'smooth',block:'start'});
 }));
+refreshMadBetVersion();
+setInterval(refreshMadBetVersion,60000);
+if(sb?.channel && !window.__MADBET_VERSION_DISPLAY_CHANNEL__){
+  window.__MADBET_VERSION_DISPLAY_CHANNEL__=true;
+  sb.channel('madbet-version-display-live')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'madbet_app_releases'},()=>refreshMadBetVersion())
+    .subscribe();
+}
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
 
 const KLSBET_AUDIO = (() => {
