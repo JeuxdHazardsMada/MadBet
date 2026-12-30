@@ -3217,3 +3217,63 @@ body.native-game-open{overflow:hidden!important}
 .profile-phone-editor input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #315b49;border-radius:11px;background:#0a160f;color:#fff;font:inherit}
 .profile-phone-editor small{font-size:11px;color:#9db5a5}
 @keyframes cashStepIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+
+/* MadBet 3.2.0 — Wallet/profile reference layout */
+.profile-page{background:#f3f3f3!important;color:#151515!important}
+.profile-page .profile-premium-heading h1,.profile-page .profile-premium-heading p{color:#151515}
+.profile-page .profile-balance-hero,.profile-page .profile-card,.profile-page .profile-panel{background:#fff!important;color:#171717!important;border:1px solid #e8e8e8;box-shadow:0 5px 18px rgba(0,0,0,.055)}
+.profile-page .profile-balance-label strong,.profile-page .profile-balance-value,.profile-page .profile-section-heading h2,.profile-page .profile-row,.profile-page .profile-detail{color:#171717}
+.profile-page .profile-money-btn{background:#ff202d!important;color:#fff!important;border:0}
+.profile-page .profile-money-btn strong,.profile-page .profile-money-btn small{color:#fff!important}
+.profile-page .profile-row{border-bottom:1px solid #ededed}
+.profile-account-summary{display:flex;align-items:center;gap:12px;padding:14px!important}
+.profile-summary-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:#e9c75b;color:#1b1b1b;font-size:23px;font-weight:900}
+.profile-summary-main{min-width:0;display:grid;gap:4px;flex:1}
+.profile-summary-main strong{font-size:15px;color:#151515}
+.profile-summary-main small{font-size:11px;color:#777}
+.profile-summary-link{border:0;background:transparent;color:#168345;font-size:11px;font-weight:800}
+.profile-page .profile-support{background:#5fba48!important;color:#fff!important;border-radius:0;padding:20px 16px}
+.profile-page .profile-support p,.profile-page .profile-support a,.profile-page .profile-support strong,.profile-page .profile-support .profile-kicker{color:#fff!important}
+.profile-page .profile-support a{text-decoration:underline;font-weight:800}
+.profile-page .profile-copyright{color:#efffe9}
+.profile-page .profile-brand-footer img{max-width:92px}
+.profile-page .profile-admin-card{background:#fff!important}
+.cash-operation-shell{background:#fff!important;color:#171717!important;border:1px solid #e8e8e8;border-radius:18px;padding:16px}
+.cash-operation-hero{background:#f7f7f7!important;color:#171717!important;border-radius:14px}
+.cash-operation-hero h2,.cash-operation-hero p,.cash-operation-hero small{color:#171717!important}
+.cash-operation-status{background:#ff202d!important;color:#fff!important}
+.cash-operation-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:16px 0}
+.cash-operation-steps span{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 5px;border-radius:10px;background:#ededed;color:#555;font-size:11px;font-weight:800;text-align:center}
+.cash-operation-steps span.is-current{background:#ff202d;color:#fff}
+.cash-operation-steps span.is-done{background:#e2f4e7;color:#14743b}
+.cash-operation-steps i{font-style:normal;font-weight:900}
+.cash-step-screen{margin:14px 0}
+.cash-step-card{background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:17px;color:#171717;box-shadow:0 5px 20px rgba(0,0,0,.06)}
+.cash-step-card>small{display:inline-block;color:#168345;font-size:11px;font-weight:900;letter-spacing:.08em;margin-bottom:8px}
+.cash-step-card h3{color:#171717;font-size:19px;margin:4px 0 8px}
+.cash-step-card p{color:#626262;font-size:13px;line-height:1.5}
+.cash-step-card dl{display:grid;gap:0;margin:15px 0}
+.cash-step-card dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee}
+.cash-step-card dt{color:#777;font-size:12px}
+.cash-step-card dd{margin:0;color:#171717;font-size:13px;font-weight:800;text-align:right}
+.cash-step-final-amount{font-size:25px;font-weight:900;color:#168345;padding:14px 0}
+.cash-step-legal{padding:10px;border-radius:9px;background:#fff5e8;color:#7d4c11!important}
+.cash-step-card .primary-btn,.cash-operation-submit{background:#ff202d!important;color:#fff!important;border:0}
+.cash-field-help{display:block;color:#777;font-size:11px;line-height:1.4;margin-top:6px}
+.cash-history-toolbar{display:grid;gap:12px;margin:12px 0 16px}
+.cash-history-filters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 7px}
+.cash-history-filter{border:1px solid #e5e5e5;border-radius:999px;background:#fff;color:#222;padding:8px 13px;font-size:12px;font-weight:800;white-space:nowrap}
+.cash-history-filter.is-active{background:#ff202d;color:#fff;border-color:#ff202d}
+.cash-history-period{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#666;font-size:12px}
+.cash-history-period select{border:1px solid #e5e5e5;border-radius:8px;background:#fff;color:#171717;padding:9px}
+.cash-history-count{color:#777;font-size:11px}
+.cash-transaction{background:#fff;border:1px solid #ededed;border-radius:12px;padding:12px;margin:8px 0;color:#171717}
+.cash-transaction-main{display:grid;gap:5px;min-width:0}
+.cash-transaction-main strong{color:#171717}
+.cash-transaction-main small{color:#777;overflow-wrap:anywhere}
+.cash-transaction-side{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px}
+.cash-copy-reference{border:0;background:#f1f1f1;color:#444;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800}
+.cash-transaction-side .cash-status{font-size:11px;font-weight:800}
+.cash-form select:disabled,.cash-form option:disabled{color:#999}
+@media(max-width:420px){.profile-summary-link{font-size:10px}.cash-operation-shell{padding:12px}.cash-operation-steps span{font-size:10px}.cash-step-card{padding:13px}}
