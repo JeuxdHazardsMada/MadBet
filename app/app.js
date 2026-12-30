@@ -666,8 +666,27 @@ document.querySelectorAll('[data-menu-sport]').forEach(button=>button.addEventLi
   const labels={live:'Sports en direct',football:'Football',tennis:'Tennis',basketball:'Basketball',volleyball:'Volleyball'};
   const label=labels[key];if(!label)return;
   const content=$('#categoryDetailContent');
-  content.innerHTML=`<div class="category-detail-hero"><span>⚽</span><p class="eyebrow">UNIVERS SPORTS · MADBET</p><h1>${label}</h1><p>Calendrier, compétitions et rencontres de ${label.toLowerCase()}.</p></div><div class="category-provider-note"><b>Fournisseur sportif en attente</b><p>Les rencontres, cotes et résultats seront publiés ici après connexion et validation du fournisseur officiel. Aucun événement fictif n’est affiché.</p></div>`;
+  if(!content)return;
+  const sportKey=key==='live'?'live':'football';
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Indian/Antananarivo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  content.innerHTML=`<div class="category-detail-hero"><span>⚽</span><p class="eyebrow">UNIVERS SPORTS · MADBET</p><h1>${label}</h1><p>Rencontres officielles fournies par API-Football · Heure Madagascar.</p></div>
+    <div class="mb-sport-toolbar"><button type="button" class="active" data-mb-sport-mode="today">Matchs du jour</button><button type="button" data-mb-sport-mode="live">En direct</button><button type="button" data-mb-sport-refresh>↻ Actualiser</button></div>
+    <div class="mb-sport-status" data-mb-sport-status role="status">Chargement des rencontres…</div><div class="mb-sport-fixtures" data-mb-sport-fixtures></div>
+    <p class="mb-sport-footnote">Données sportives uniquement. Les cotes et paris ne sont pas activés par cette connexion API.</p>`;
   showView('category');
+  const list=content.querySelector('[data-mb-sport-fixtures]');
+  const status=content.querySelector('[data-mb-sport-status]');
+  const modeButtons=[...content.querySelectorAll('[data-mb-sport-mode]')];
+  let mode=sportKey==='live'?'live':'today';
+  const safe=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const render=fixtures=>{
+    if(!fixtures.length){list.innerHTML='<div class="mb-sport-empty">Tsy misy lalao hita amin’izao fotoana izao.</div>';return;}
+    list.innerHTML=fixtures.map(item=>{const home=item.teams?.home||{},away=item.teams?.away||{},league=item.league||{},fixture=item.fixture||{},state=fixture.status||{};const live=Boolean(state.elapsed)||['1H','2H','HT','ET','P','LIVE'].includes(state.short);const when=fixture.date?new Intl.DateTimeFormat('fr-FR',{timeZone:'Indian/Antananarivo',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}).format(new Date(fixture.date)):'Horaire indisponible';const score=(item.goals?.home??'-')+' - '+(item.goals?.away??'-');return `<article class="mb-sport-match"><div class="mb-sport-league">${league.logo?`<img src="${safe(league.logo)}" alt="" loading="lazy">`:''}<span>${safe(league.name||'Football')} · ${safe(league.country||'')}</span><small>${safe(state.long||'À venir')}</small></div><div class="mb-sport-teams"><div><img src="${safe(home.logo||'')}" alt="" loading="lazy"><b>${safe(home.name||'Équipe domicile')}</b></div><strong>${live||state.short==='FT'?score:'VS'}</strong><div><img src="${safe(away.logo||'')}" alt="" loading="lazy"><b>${safe(away.name||'Équipe extérieure')}</b></div></div><footer><span>${safe(when)}</span><span>${live&&state.elapsed?`${safe(state.elapsed)}’`:safe(state.short||'À venir')}</span></footer></article>`}).join('');
+  };
+  const load=async()=>{modeButtons.forEach(btn=>{const active=btn.dataset.mbSportMode===mode;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});status.textContent='Chargement API-Football…';list.innerHTML='';try{const path=mode==='live'?'/sport/live':`/sport/fixtures?date=${encodeURIComponent(today)}&timezone=Indian%2FAntananarivo`;const response=await fetch(`${API}${path}`,{headers:{Accept:'application/json'},cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||`Erreur HTTP ${response.status}`);render(Array.isArray(data.fixtures)?data.fixtures:[]);status.textContent=`${Number(data.results)||0} rencontre(s) · Source : API-Football`;}catch(error){status.textContent=`Impossible de charger les rencontres : ${error.message}`;list.innerHTML='<div class="mb-sport-empty">Vérifiez la connexion et réessayez.</div>';}};
+  modeButtons.forEach(btn=>btn.addEventListener('click',()=>{mode=btn.dataset.mbSportMode;load();}));
+  content.querySelector('[data-mb-sport-refresh]')?.addEventListener('click',load);
+  load();
 }));
 document.querySelectorAll('[data-menu-category]').forEach(button => button.addEventListener('click', () => {
   const oldBack=document.querySelector('.category-detail-page > [data-back-menu]'); if(oldBack) oldBack.hidden=false;
