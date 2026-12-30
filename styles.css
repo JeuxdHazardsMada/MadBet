@@ -3464,3 +3464,47 @@ body.native-game-open{overflow:hidden!important}
 /* Accueil and game catalogue spacing */
 [data-view="menu"] .menu-active-games,[data-view="menu"] .menu-category-grid,[data-view="menu"] .menu-section-grid,[data-view="menu"] .menu-quick-grid{gap:12px!important;align-items:stretch!important}
 [data-view="menu"] .menu-active-game,[data-view="menu"] .menu-category-card,[data-view="menu"] .menu-section-grid>*{min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+
+
+/* MadBet 3.2.7 — clean account typography, side-by-side wallet actions and safe submenu return */
+.profile-page .profile-account-summary,
+.profile-page .profile-money-card,
+.profile-page .profile-stats-card,
+.profile-page .profile-admin-card,
+.profile-page .profile-support,
+.profile-page .profile-panel:not(.profile-subpage-active),
+.profile-page .profile-balance-hero{
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.profile-page .profile-account-summary,
+.profile-page .profile-money-card,
+.profile-page .profile-stats-card,
+.profile-page .profile-admin-card,
+.profile-page .profile-support{
+  background:transparent!important;
+}
+.profile-page .profile-account-summary{display:flex!important;align-items:center!important;gap:12px!important;padding:14px 0!important;border-bottom:1px solid rgba(205,181,119,.18)!important}
+.profile-page .profile-balance-hero{padding:20px 0 18px!important;background:transparent!important;border-bottom:1px solid rgba(205,181,119,.18)!important}
+.profile-page .profile-money-card{padding:17px 0!important;border-bottom:1px solid rgba(205,181,119,.18)!important}
+.profile-page .profile-section-heading{margin:0 0 14px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.profile-page .profile-money-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;margin:0 0 18px!important;align-items:stretch!important}
+.profile-page .profile-money-btn{display:flex!important;min-width:0!important;width:100%!important;min-height:58px!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;padding:10px!important;border-radius:12px!important;box-sizing:border-box!important}
+.profile-page .profile-money-btn>span:last-child{min-width:0!important;display:grid!important;gap:3px!important}
+.profile-page .profile-money-btn strong{font-size:12px!important;line-height:1.2!important}
+.profile-page .profile-money-btn small{font-size:9px!important;line-height:1.25!important}
+.profile-page .profile-shortcuts{display:grid!important;gap:0!important;background:transparent!important;border:0!important;border-radius:0!important}
+.profile-page .profile-row{min-width:0!important;margin:0!important;padding:14px 2px!important;border:0!important;border-bottom:1px solid rgba(205,181,119,.14)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.profile-page .profile-stats-card,.profile-page .profile-admin-card{padding:17px 0!important;border-bottom:1px solid rgba(205,181,119,.18)!important}
+.profile-page .profile-support{display:grid!important;gap:16px!important;margin:0!important;padding:22px 0 calc(20px + env(safe-area-inset-bottom))!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.profile-page .profile-support-heading{display:grid!important;gap:8px!important;text-align:left!important;padding:0!important;background:transparent!important;border:0!important}
+.profile-page .profile-support>p{margin:0!important;padding:0!important;line-height:1.6!important;background:transparent!important;border:0!important}
+.profile-page .profile-responsible{padding:10px 0!important;background:transparent!important;border:0!important;border-top:1px solid rgba(205,181,119,.14)!important;border-radius:0!important;text-align:center!important}
+.profile-page .profile-logout-row{margin:0!important;padding:15px 2px!important;background:transparent!important;border:0!important;border-top:1px solid rgba(205,181,119,.18)!important;border-bottom:1px solid rgba(205,181,119,.18)!important;border-radius:0!important}
+.profile-page .profile-brand-footer{display:grid!important;justify-items:center!important;gap:10px!important;margin:0!important;padding:18px 0 4px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.profile-page .profile-brand-footer img{max-width:90px!important}
+.profile-page .profile-brand-footer span,.profile-page .profile-brand-footer strong{background:transparent!important;border:0!important;box-shadow:none!important}
+.profile-page .profile-detail{padding:11px 0!important;border:0!important;border-bottom:1px solid rgba(205,181,119,.16)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.profile-page .profile-panel.profile-subpage-active .profile-detail{padding:11px 0!important;border:0!important;border-bottom:1px solid rgba(205,181,119,.16)!important;border-radius:0!important;background:transparent!important}
+/* A fixed pseudo-element is decorative only; JS now removes its body state on every exit path. */
+.profile-subpage-open:before,.cash-subpage-open:before{pointer-events:none!important}
+@media(max-width:380px){.profile-page .profile-money-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}.profile-page .profile-money-btn{padding:9px 7px!important;gap:6px!important}.profile-page .profile-money-btn>span:first-child{flex:0 0 28px!important;width:28px!important;height:28px!important}.profile-page .profile-money-btn strong{font-size:11px!important}}
