@@ -278,7 +278,7 @@ async function refreshAccount() {
     const hasAdminRole = Boolean(profile) && roleFromDatabase === 'admin';
     const role = (hasAdminRole && isDesignatedAdmin) ? 'admin' : 'user';
     adminAccessVerified = !isSuspended && hasAdminRole && isDesignatedAdmin;
-    currentUser={id:user.id,email:user.email,fullName:profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',phone:profile?.phone || user.user_metadata?.phone || '',role,isSuspended};
+    currentUser={id:user.id,email:user.email,fullName:profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Joueur',phone:profile?.phone || user.user_metadata?.phone || '',phoneLocked:Boolean(String(profile?.phone||'').trim()),role,isSuspended};
     setUserUI();
     await loadDemoWallet();
     startPresence();
@@ -321,12 +321,12 @@ async function loadDemoWallet() {
 }
 let mesParisRows = [];
 let mesParisPage = 1;
+let mesParisCategory = 'all';
+let mesParisOutcome = 'all';
+let mesParisDays = '30';
 const MES_PARIS_PAGE_SIZE = 5;
 function renderMesParisPage() {
   const panel = $('#profilePanel'); if (!panel) return;
-  const totalPages=Math.max(1,Math.ceil(mesParisRows.length/MES_PARIS_PAGE_SIZE));
-  mesParisPage=Math.min(Math.max(1,mesParisPage),totalPages);
-  const pageRows=mesParisRows.slice((mesParisPage-1)*MES_PARIS_PAGE_SIZE,mesParisPage*MES_PARIS_PAGE_SIZE);
   const money=v=>`${Number(v||0).toLocaleString('fr-FR')} MGA`;
   const label=status=>({
     cashed_out:'Gagné',won:'Gagné',win:'Gagné',paid:'Gagné',success:'Gagné',
@@ -336,19 +336,57 @@ function renderMesParisPage() {
     settled:'Terminé',finished:'Terminé',completed:'Terminé',closed:'Terminé',
     cancelled:'Annulé',canceled:'Annulé',void:'Annulé',refunded:'Remboursé'
   })[String(status||'').trim().toLowerCase()]||'Statut à vérifier';
+  const classify=row=>{
+    const g=String(row.game||'').toLowerCase();
+    if(g.includes('virtuel')||g.includes('simul'))return 'simulated';
+    if(g.includes('aviator')||g.includes('aviad')||g.includes('jetx')||g.includes('jetav')||g.includes('casino'))return 'casino';
+    if(g.includes('sport')||g.includes('football')||g.includes('basket')||g.includes('tennis'))return 'sport';
+    return 'other';
+  };
+  const now=Date.now();
+  const filtered=mesParisRows.filter(row=>{
+    if(mesParisCategory!=='all'&&classify(row)!==mesParisCategory)return false;
+    const status=String(row.status||'').toLowerCase(),state=label(status);
+    if(mesParisOutcome==='won'&&!['Gagné'].includes(state))return false;
+    if(mesParisOutcome==='lost'&&!['Perdu'].includes(state))return false;
+    if(mesParisDays!=='all'){
+      const stamp=new Date(row.created_at||0).getTime();
+      if(!Number.isFinite(stamp)||stamp<now-Number(mesParisDays)*86400000)return false;
+    }
+    return true;
+  });
+  const totalPages=Math.max(1,Math.ceil(filtered.length/MES_PARIS_PAGE_SIZE));
+  mesParisPage=Math.min(Math.max(1,mesParisPage),totalPages);
+  const pageRows=filtered.slice((mesParisPage-1)*MES_PARIS_PAGE_SIZE,mesParisPage*MES_PARIS_PAGE_SIZE);
   const rowsHtml=pageRows.map(row=>{
     const status=String(row.status||'').toLowerCase(),state=label(status);
-    const won=['cashed_out','won','win','paid'].includes(status)||(status==='settled'&&Number(row.payout)>0);
-    const lost=['lost','lose','lost_settled'].includes(status)||(status==='settled'&&Number(row.payout)<=0);
+    const won=['cashed_out','won','win','paid','success'].includes(status)||(status==='settled'&&Number(row.payout)>0);
+    const lost=['lost','lose','lost_settled','failed'].includes(status)||(status==='settled'&&Number(row.payout)<=0);
     const amount=won?`+${money(row.payout)}`:lost?`-${money(row.stake)}`:['En cours','En attente'].includes(state)?'En attente':'—';
     const date=row.created_at?new Date(row.created_at).toLocaleString('fr-FR'):'Date indisponible';
     let detail=row.detail||'';
     if(row.game==='Aviator GM'||row.game==='JetX')detail=`Tour #${row.round_no??row.round??'—'} · Mise ${money(row.stake)}`+(row.cashout_multiplier?` · Cashout ${Number(row.cashout_multiplier).toFixed(2)}x`:'');
     if(row.game==='Foot Virtuel')detail=`${row.home_team||'Équipe'} – ${row.away_team||'Équipe'}${Number.isFinite(Number(row.home_score))&&Number.isFinite(Number(row.away_score))?` · ${row.home_score}-${row.away_score}`:''} · ${row.selection||row.market||'Pari'} · Mise ${money(row.stake)}`;
-    return `<article class="profile-bet-row"><div class="profile-bet-title"><strong>${row.game==='Aviator GM'?'✈':row.game==='JetX'?'🚀':'⚽'} ${escapeHtml(row.game==='Aviator GM'?'AviaD MG':row.game==='JetX'?'JetAv MG':row.game)}</strong><small>${escapeHtml(detail)} · ${escapeHtml(date)}</small></div><span class="profile-bet-status ${escapeHtml(status)}">${state}</span><b>${amount}</b></article>`;
+    const gameName=row.game==='Aviator GM'?'AviaD MG':row.game==='JetX'?'JetAv MG':row.game;
+    const icon=classify(row)==='casino'?'♠':classify(row)==='simulated'?'◉':'⚽';
+    return `<article class="profile-bet-row"><div class="profile-bet-title"><strong>${icon} ${escapeHtml(gameName)}</strong><small>${escapeHtml(detail)} · ${escapeHtml(date)}</small></div><span class="profile-bet-status ${escapeHtml(status)}">${state}</span><b>${amount}</b></article>`;
   }).join('');
-  panel.innerHTML=`<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Historiques</h2><p>Historique réel de vos jeux, parties terminées et en cours</p></div></div><section class="profile-game-history"><h3>Activités de jeu</h3>${rowsHtml||'<div class="empty-state">Aucun historique de jeu enregistré pour le moment.</div>'}${mesParisRows.length>MES_PARIS_PAGE_SIZE?`<nav class="profile-history-pagination" aria-label="Pagination des historiques"><button type="button" data-mes-paris-page="-1" ${mesParisPage===1?'disabled':''}>‹ Précédent</button><span>Page ${mesParisPage} / ${totalPages} · ${mesParisRows.length} paris</span><button type="button" data-mes-paris-page="1" ${mesParisPage===totalPages?'disabled':''}>Suivant ›</button></nav>`:''}</section>`;
+  const categories=[['all','Tout'],['sport','Sport'],['casino','Casino'],['simulated','Simulés']];
+  const outcomes=[['all','Tout'],['won','Gagné'],['lost','Perdu']];
+  panel.innerHTML=`<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button>
+    <div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Mes paris</h2><p>Historique de vos paris et parties enregistrés</p></div></div>
+    <section class="profile-game-history">
+      <div class="mes-paris-tabs" role="group" aria-label="Type de paris">${categories.map(([v,t])=>`<button type="button" data-mp-category="${v}" class="${mesParisCategory===v?'is-active':''}" aria-pressed="${mesParisCategory===v}">${t}</button>`).join('')}</div>
+      <div class="mes-paris-toolbar"><div class="mes-paris-outcomes" role="group" aria-label="Résultat">${outcomes.map(([v,t])=>`<button type="button" data-mp-outcome="${v}" class="${mesParisOutcome===v?'is-active':''}" aria-pressed="${mesParisOutcome===v}">${t}</button>`).join('')}</div>
+      <label class="mes-paris-period"><span>Période</span><select id="mesParisDays"><option value="7" ${mesParisDays==='7'?'selected':''}>7 derniers jours</option><option value="30" ${mesParisDays==='30'?'selected':''}>30 derniers jours</option><option value="90" ${mesParisDays==='90'?'selected':''}>90 derniers jours</option><option value="all" ${mesParisDays==='all'?'selected':''}>Toutes les dates</option></select></label></div>
+      <p class="mes-paris-count">${filtered.length} pari${filtered.length===1?'':'s'} affiché${filtered.length===1?'':'s'}</p>
+      <div class="mes-paris-list">${rowsHtml||'<div class="empty-state">Aucun pari ne correspond à ces filtres pour le moment.</div>'}</div>
+      ${filtered.length>MES_PARIS_PAGE_SIZE?`<nav class="profile-history-pagination" aria-label="Pagination des paris"><button type="button" data-mes-paris-page="-1" ${mesParisPage===1?'disabled':''}>‹ Précédent</button><span>Page ${mesParisPage} / ${totalPages}</span><button type="button" data-mes-paris-page="1" ${mesParisPage===totalPages?'disabled':''}>Afficher plus ›</button></nav>`:''}
+    </section>`;
   panel.querySelector('[data-profile-back]')?.addEventListener('click', returnToProfileHome);
+  panel.querySelectorAll('[data-mp-category]').forEach(b=>b.addEventListener('click',()=>{mesParisCategory=b.dataset.mpCategory;mesParisPage=1;renderMesParisPage();}));
+  panel.querySelectorAll('[data-mp-outcome]').forEach(b=>b.addEventListener('click',()=>{mesParisOutcome=b.dataset.mpOutcome;mesParisPage=1;renderMesParisPage();}));
+  panel.querySelector('#mesParisDays')?.addEventListener('change',e=>{mesParisDays=e.target.value;mesParisPage=1;renderMesParisPage();});
 }
 async function loadDemoBets() {
   const panel=$('#profilePanel'); panel.innerHTML='<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><h2>Historiques</h2><p class="muted">Chargement de votre historique…</p>'; panel.querySelector('[data-profile-back]')?.addEventListener('click',returnToProfileHome);
@@ -381,7 +419,7 @@ async function loadDemoBets() {
       const identity=row.id||row.bet_id||row.ticket_id||`${row.round_id||row.match_id||row.round_no||row.match_no||'unknown'}:${row.created_at||''}:${row.stake||0}:${row.selection||row.market||''}`;
       const key=`${row.game}:${identity}`;if(seen.has(key))return false;seen.add(key);return true;
     }).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
-    mesParisPage=1;renderMesParisPage();
+    mesParisPage=1;mesParisCategory='all';mesParisOutcome='all';mesParisDays='30';renderMesParisPage();
   }catch(error){panel.innerHTML=`<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><h2>Historiques</h2><div class="empty-state">Historique indisponible : ${escapeHtml(error.message)}</div>`;panel.querySelector('[data-profile-back]')?.addEventListener('click',returnToProfileHome);}
 }
 document.addEventListener('click',event=>{const button=event.target.closest('[data-mes-paris-page]');if(button&&!button.disabled){mesParisPage+=Number(button.dataset.mesParisPage||0);renderMesParisPage();}});
@@ -1046,7 +1084,7 @@ function setProfileTab(tab) {
     bets: '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♜</span><div><h2>Historiques</h2><p>Historique réel de vos activités de jeu</p></div></div><div class="empty-state">Aucun historique enregistré.</div>',
     'game-stats': '<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">▥</span><div><h2>Statistiques des jeux</h2><p>Vos résultats personnels enregistrés</p></div></div><div id="profileGameStats" class="profile-game-stats"><p class="muted">Chargement des statistiques…</p></div>',
     transactions: '<div class="cash-history-topbar"><button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><span>PORTEFEUILLE MADBET</span></div><div class="profile-subpage-heading"><span class="profile-subpage-icon">⇄</span><div><h2>Historique des dépôts et retraits</h2><p>Historique de votre portefeuille MadBet</p></div></div><div id="cashTransactionHistory" class="cash-transaction-list"><p class="muted">Chargement…</p></div>',
-    account: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♙</span><div><h2>Informations du compte</h2><p>Vos informations personnelles</p></div></div><div class="profile-detail"><span>Nom complet</span><strong>${escapeHtml(currentUser?.fullName || 'Joueur')}</strong></div><div class="profile-detail"><span>Adresse e-mail</span><strong>${escapeHtml(currentUser?.email || '—')}</strong></div><div class="profile-detail profile-phone-editor"><label for="profilePhoneInput">Numéro de téléphone du compte</label><input id="profilePhoneInput" type="tel" inputmode="tel" maxlength="15" placeholder="Ex. 0341234567" value="${escapeHtml(currentUser?.phone || '')}"><button type="button" class="primary-btn" id="saveProfilePhone">Enregistrer le numéro</button><small>Ce numéro sera utilisé automatiquement pour vos retraits.</small></div><div class="profile-detail"><span>Identifiant du compte</span><strong id="profileNumericId">${numericAccountId(currentUser?.id)}</strong></div><div class="profile-detail"><span>Solde disponible</span><strong>${cashFormat(cashBalance)}</strong></div><div class="profile-detail"><span>Statut</span><strong class="status-active">Compte connecté</strong></div>`,
+    account: `<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><div class="profile-subpage-heading"><span class="profile-subpage-icon">♙</span><div><h2>Informations du compte</h2><p>Vos informations personnelles</p></div></div><div class="profile-detail"><span>Nom complet</span><strong>${escapeHtml(currentUser?.fullName || 'Joueur')}</strong></div><div class="profile-detail"><span>Adresse e-mail</span><strong>${escapeHtml(currentUser?.email || '—')}</strong></div><div class="profile-detail profile-phone-editor ${currentUser?.phoneLocked?'is-locked':''}"><label for="profilePhoneInput">Numéro de téléphone du compte</label><input id="profilePhoneInput" type="tel" inputmode="tel" maxlength="15" placeholder="Ex. 0341234567" value="${escapeHtml(currentUser?.phone || '')}" ${currentUser?.phoneLocked?'readonly aria-readonly="true"':''}><button type="button" class="primary-btn" id="saveProfilePhone" ${currentUser?.phoneLocked?'hidden disabled':''}>Enregistrer le numéro</button><small>${currentUser?.phoneLocked?'Numéro verrouillé : il ne peut plus être modifié après son premier enregistrement. Il sera utilisé pour tous vos retraits.':'Enregistrez votre numéro une seule fois. Après validation, il sera verrouillé et utilisé pour vos retraits.'}</small></div><div class="profile-detail"><span>Identifiant du compte</span><strong id="profileNumericId">${numericAccountId(currentUser?.id)}</strong></div><div class="profile-detail"><span>Solde disponible</span><strong>${cashFormat(cashBalance)}</strong></div><div class="profile-detail"><span>Statut</span><strong class="status-active">Compte connecté</strong></div>`,
     deposit: `<button type="button" class="profile-panel-back" data-profile-back>‹ Retour au compte</button><section class="cash-operation-shell cash-deposit-shell"><header class="cash-operation-hero"><span class="cash-operation-mark">＋</span><div><small>PORTEFEUILLE MADBET · OPÉRATION 01</small><h2>Nouveau dépôt</h2><p>Ajoutez des fonds à votre portefeuille en toute sécurité.</p></div><b class="cash-operation-status">DÉPÔT</b></header><div class="cash-operation-steps"><span class="is-current"><i>1</i> Informations</span><span><i>2</i> Paiement</span><span><i>3</i> Confirmation</span></div><div class="cash-operation-limit"><span>Montant autorisé</span><strong>1 000 – 100 000 Ar</strong></div>
       <form id="cashDepositForm" class="cash-form cash-form-premium"><label>Moyen de dépôt<select id="depositMethod"><option value="mvola">MVola</option><option value="orange">Orange Money</option><option value="airtel" disabled>Airtel Africa · en attente d’activation</option><option value="bettingshop" disabled>BettingShop · momentanément indisponible</option></select><small class="cash-field-help">Airtel Money et BettingShop seront activés après intégration et vérification de leur système de paiement.</small></label><label>Numéro ayant effectué le dépôt</label><div class="cash-phone-field"><select id="depositPhonePrefix" aria-label="Préfixe du numéro"><option value="034">034</option><option value="036">036</option><option value="038">038</option><option value="032" hidden>032</option><option value="037" hidden>037</option></select><input id="depositPhoneDigits" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="7" pattern="[0-9]{7}" placeholder="7 chiffres" aria-label="Les sept chiffres restants" required></div><small class="cash-field-help">Saisissez le numéro utilisé pour effectuer le paiement.</small><label>Montant du dépôt (Ar)<input id="depositAmount" type="number" min="1000" max="100000" step="1" inputmode="numeric" placeholder="Ex. 10 000" required></label><div class="cash-amount-presets" aria-label="Montants rapides"><button type="button" data-cash-preset="depositAmount" data-value="5000">5 000 Ar</button><button type="button" data-cash-preset="depositAmount" data-value="10000">10 000 Ar</button><button type="button" data-cash-preset="depositAmount" data-value="20000">20 000 Ar</button><button type="button" data-cash-preset="depositAmount" data-value="50000">50 000 Ar</button></div><p class="cash-hint" id="depositHint">Code USSD : <b id="depositCodePreview">#111*1*2*0383955105*1000*1*21#</b></p><button class="primary-btn full cash-operation-submit" type="submit">Continuer vers le paiement <span>→</span></button></form><div id="depositInstructions"></div><p class="cash-warning">Après le paiement, revenez ici et appuyez sur « Valider le dépôt » pour préparer le SMS de confirmation. Le dépôt sera crédité uniquement après vérification par l’administrateur. Ne communiquez jamais votre code secret ou OTP.</p></section>`,
     withdraw: `<button type="button" class="profile-panel-back" data-profile-back>‹ Retour au compte</button><section class="cash-operation-shell cash-withdraw-shell"><header class="cash-operation-hero"><span class="cash-operation-mark">↗</span><div><small>PORTEFEUILLE MADBET · OPÉRATION 02</small><h2>Nouveau retrait</h2><p>Recevez vos fonds sur votre compte mobile money.</p></div><b class="cash-operation-status">RETRAIT</b></header><div class="cash-operation-steps"><span class="is-current"><i>1</i> Bénéficiaire</span><span><i>2</i> Montant</span><span><i>3</i> Confirmation</span></div><div class="cash-balance-line"><span>Solde disponible</span><strong>${cashFormat(cashBalance)}</strong></div><div class="cash-operation-limit"><span>Montant autorisé · 2 demandes / 24 h</span><strong>10 000 – 500 000 Ar</strong></div>
@@ -1066,6 +1104,7 @@ function setProfileTab(tab) {
   if (tab === 'preferences') { const privacy=$('#profilePrivacyToggle'); const saved=localStorage.getItem('klsbet-profile-hide-balance')==='true'; privacy.checked=saved; document.body.classList.toggle('profile-balance-hidden',saved); $('#toggleProfileBalance').setAttribute('aria-pressed',String(saved)); $('#toggleProfileBalance').textContent=saved?'◉ Afficher le solde':'◉ Masquer le solde'; $('#profileBalance').textContent=saved?'•••••• MGA':cashFormat(cashBalance); privacy.addEventListener('change',()=>{localStorage.setItem('klsbet-profile-hide-balance',String(privacy.checked));document.body.classList.toggle('profile-balance-hidden',privacy.checked);$('#toggleProfileBalance').setAttribute('aria-pressed',String(privacy.checked));$('#toggleProfileBalance').textContent=privacy.checked?'◉ Afficher le solde':'◉ Masquer le solde';$('#profileBalance').textContent=privacy.checked?'•••••• MGA':cashFormat(cashBalance);}); }
   if (tab === 'account') {
     const phoneInput=$('#profilePhoneInput'), savePhone=$('#saveProfilePhone');
+    if (currentUser?.phoneLocked) { if(phoneInput) phoneInput.readOnly=true; if(savePhone) { savePhone.hidden=true; savePhone.disabled=true; } }
     savePhone?.addEventListener('click',async()=>{
       const phone=String(phoneInput?.value||'').replace(/\\s+/g,'').trim();
       if(!/^(0[0-9]{9}|\\+261[0-9]{9})$/.test(phone)){showNotice('Entrez un numéro malgache valide (ex. 0341234567).','error');phoneInput?.focus();return;}
@@ -1075,6 +1114,7 @@ function setProfileTab(tab) {
         if(error)throw error;
         if(!data?.success)throw new Error(data?.message||'Le numéro n’a pas été enregistré.');
         currentUser.phone=String(data.phone||phone);
+        currentUser.phoneLocked=true;
         showNotice('Numéro du compte enregistré. Il sera utilisé pour les retraits.','success');
         setProfileTab('account');
       }catch(error){showNotice(error.message||'Impossible d’enregistrer le numéro.','error');}
