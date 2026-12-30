@@ -1,0 +1,10 @@
+MADBET 3.1.8 — TABLEAU DE BORD ADMINISTRATEUR
+
+- Cartes statistiques administrateur réorganisées avec repères visuels distincts.
+- Ajout d'un court descriptif pour chaque indicateur.
+- Ajout de l'heure de dernière actualisation après chargement réussi des données.
+- Amélioration responsive des cartes sur petits écrans.
+- Les valeurs continuent de provenir exclusivement de klsbet_admin_overview ; aucune donnée statistique fictive ajoutée.
+- Aucune modification des RPC, permissions, paiements ou logique de jeu.
+
+Validation : node --check app/app.js ; vérification des sélecteurs, des cinq indicateurs et de l'archive ZIP.
