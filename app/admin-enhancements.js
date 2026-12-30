@@ -242,7 +242,7 @@
     const releaseStatus = node('div','admin-release-status'); releaseStatus.id = 'adminReleaseCurrent'; release.append(releaseStatus);
     const releaseForm = node('form','admin-release-form'); releaseForm.id = 'adminReleaseForm';
     const releaseVersionLabel = node('label','','Nouvelle version');
-    const releaseVersion = node('input'); releaseVersion.id = 'adminReleaseVersion'; releaseVersion.type = 'text'; releaseVersion.placeholder = '3.1.9'; releaseVersion.required = true; releaseVersion.maxLength = 24; releaseVersion.pattern = '[0-9]+\.[0-9]+\.[0-9]+';
+    const releaseVersion = node('input'); releaseVersion.id = 'adminReleaseVersion'; releaseVersion.type = 'text'; releaseVersion.placeholder = '3.1.9'; releaseVersion.required = true; releaseVersion.maxLength = 24; releaseVersion.pattern = '[0-9]+\\.[0-9]+\\.[0-9]+';
     releaseVersionLabel.append(releaseVersion);
     const releaseNotesLabel = node('label','','Détails de la mise à jour');
     const releaseNotes = node('textarea'); releaseNotes.id = 'adminReleaseNotes'; releaseNotes.rows = 4; releaseNotes.maxLength = 1200; releaseNotes.placeholder = 'Améliorations, corrections et nouveautés…';
