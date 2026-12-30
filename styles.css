@@ -3696,3 +3696,88 @@ body:has(.madbet-info-page:not([hidden])){background:#060b08!important}body:has(
  .discover-active-games-heading>span{white-space:normal!important}
 }
 @media(prefers-reduced-motion:reduce){.menu-active-game,.native-game-tile{transition:none!important}}
+
+/* MadBet 3.2.45 — luxury navigation, Foot Virtuel shortcut and catalogue search */
+.menu-page.menu-restored{padding-bottom:calc(34px + env(safe-area-inset-bottom))!important}
+.menu-page .menu-intro{position:relative!important;overflow:hidden!important;background:radial-gradient(circle at 92% 8%,rgba(207,171,95,.17),transparent 32%),linear-gradient(135deg,#172b20 0%,#0a130e 78%)!important;border-color:rgba(204,169,99,.28)!important}
+.menu-page .menu-intro:after{content:"♛";position:absolute;right:17px;top:13px;color:rgba(218,184,113,.11);font-size:76px;line-height:1;pointer-events:none}
+.menu-page .menu-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
+.menu-page .menu-category-card{position:relative!important;min-height:132px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;gap:5px!important;padding:17px!important;overflow:hidden!important;border-color:rgba(204,169,99,.24)!important;background:radial-gradient(circle at 85% 15%,rgba(211,174,103,.16),transparent 38%),linear-gradient(145deg,#192b20,#0a130e)!important}
+.menu-page .menu-category-card>span{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;margin-bottom:7px!important;border:1px solid rgba(218,184,113,.38)!important;border-radius:14px!important;background:linear-gradient(145deg,#3b3020,#18251b)!important;color:#e7c77f!important;font-size:22px!important}
+.menu-page .menu-category-card>b{font-size:12px!important;letter-spacing:1.1px!important}
+.menu-page .menu-category-card>small{font-size:10px!important;line-height:1.4!important}
+.menu-page .menu-category-card>em{position:absolute!important;right:11px!important;top:11px!important;padding:5px 8px!important;border:1px solid rgba(217,185,119,.24)!important;border-radius:999px!important;background:#211d14!important;color:#e5c77f!important;font-size:8px!important;font-style:normal!important;letter-spacing:.6px!important}
+.menu-page .menu-sport-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;margin:15px 0 20px!important}
+.menu-page .menu-sport-tabs button{min-height:43px!important;justify-content:center!important;border-color:rgba(204,169,99,.2)!important;background:linear-gradient(145deg,#17251b,#0b130e)!important;font-size:10px!important}
+.menu-page .menu-sport-tabs button.active{border-color:#d4b36f!important;background:linear-gradient(120deg,#d6b875,#9b753b)!important;color:#16140f!important}
+.menu-featured-games{margin:18px 0 22px!important;padding:16px!important;border:1px solid rgba(204,169,99,.23)!important;border-radius:20px!important;background:linear-gradient(150deg,#121e16,#090f0b)!important;box-shadow:0 14px 30px #0004!important}
+.menu-featured-heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:10px!important;margin:0 0 13px!important}
+.menu-featured-heading small{color:#c9a968!important;font-size:9px!important;font-weight:900!important;letter-spacing:1.5px!important}
+.menu-featured-heading h2{margin:4px 0 0!important;color:#f3f5ed!important;font-size:18px!important;font-weight:850!important}
+.menu-featured-heading>span{padding:5px 8px!important;border:1px solid #806a3c!important;border-radius:999px!important;color:#d9bd7b!important;font-size:8px!important;font-weight:850!important;white-space:nowrap!important}
+.menu-featured-game{width:100%!important;min-width:0!important;display:grid!important;grid-template-columns:52px minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;padding:13px!important;border:1px solid rgba(209,174,102,.4)!important;border-radius:16px!important;background:radial-gradient(circle at 0 0,rgba(201,163,88,.17),transparent 55%),linear-gradient(130deg,#1c2a20,#0c1510)!important;color:#f5f6ef!important;text-align:left!important;box-shadow:inset 0 1px #ffffff0d,0 8px 20px #0003!important}
+.menu-featured-icon{display:grid!important;place-items:center!important;width:50px!important;height:50px!important;border:1px solid #977a43!important;border-radius:15px!important;background:linear-gradient(145deg,#45351e,#18251a)!important;color:#efd28b!important;font-size:25px!important}
+.menu-featured-copy{display:grid!important;gap:3px!important;min-width:0!important}
+.menu-featured-copy small{color:#d1ae69!important;font-size:8px!important;font-weight:900!important;letter-spacing:1px!important}
+.menu-featured-copy b{color:#f6f5ed!important;font-size:14px!important;font-weight:850!important}
+.menu-featured-copy em{color:#aab8aa!important;font-size:10px!important;font-style:normal!important}
+.menu-featured-game>strong{display:grid!important;gap:3px!important;justify-items:end!important;color:#d8b66f!important;font-size:8px!important;letter-spacing:.5px!important;white-space:nowrap!important}
+.menu-featured-game>strong i{font-size:17px!important;font-style:normal!important}
+.menu-page .madbet-ad-card{margin-top:22px!important}
+.menu-page .menu-directory{margin:28px 0 0!important;padding:18px!important;border:1px solid rgba(204,169,99,.23)!important;border-radius:20px!important;background:linear-gradient(150deg,#121d16,#090f0b)!important;box-shadow:0 12px 28px #0003!important}
+.menu-page .casino-directory-title{display:flex!important;align-items:center!important;gap:10px!important;margin-bottom:12px!important;color:#d6b775!important}
+.menu-page .casino-directory-title:before{content:"ⓘ";display:grid;place-items:center;width:30px;height:30px;border:1px solid #8b7040;border-radius:10px;background:#282316;color:#e8ca85;font-size:14px}
+.menu-page .casino-help-list{display:grid!important;gap:7px!important}
+.menu-page .casino-help-list button{min-height:43px!important;padding:10px 11px!important;border:1px solid rgba(204,169,99,.13)!important;border-radius:11px!important;background:#111b14!important}
+/* 11-game catalogue: one consistent search/filter hierarchy and stable card placement */
+.discover-page{background:radial-gradient(ellipse at 100% 0,rgba(183,146,75,.09),transparent 31%),linear-gradient(180deg,#080e0b,#0a120d 70%,#080e0b)!important}
+.discover-page .discover-header{border-bottom-color:rgba(205,171,103,.23)!important}
+.discover-page .discover-header small,.discover-page .native-games-heading>small{color:#d1ae69!important}
+.discover-page .discover-hero{border-color:rgba(205,171,103,.3)!important;background:radial-gradient(circle at 90% 10%,rgba(207,173,104,.17),transparent 35%),linear-gradient(130deg,#1a2b20,#0b140e)!important}
+.discover-page .discover-catalogue-tools{position:relative!important;gap:13px!important;margin:20px 0 16px!important;padding:15px!important;border-color:rgba(205,171,103,.28)!important;border-radius:20px!important;background:linear-gradient(145deg,#151f17,#0b120d)!important;box-shadow:0 14px 30px #0004!important}
+.discover-page .discover-search{min-height:54px!important;padding:0 15px!important;border-color:#947743!important;border-radius:14px!important;background:linear-gradient(145deg,#0b130d,#111c14)!important;box-shadow:inset 0 1px #ffffff0a,0 0 0 3px rgba(195,159,89,.05)!important}
+.discover-page .discover-search>span{color:#d8b66f!important;font-size:27px!important}
+.discover-page .discover-search input{font-size:13px!important;font-weight:600!important}
+.discover-page .discover-search input::placeholder{color:#9ba99e!important}
+.discover-page .discover-search kbd{border-color:#78643c!important;background:#211d13!important;color:#e4c77f!important}
+.discover-page .discover-filter-row{gap:8px!important;padding:3px 1px 6px!important;scrollbar-width:none!important}
+.discover-page .discover-filter-row button{min-height:38px!important;padding:8px 13px!important;border-color:rgba(205,171,103,.23)!important;background:#111b14!important;color:#d1d9cf!important;font-size:10px!important}
+.discover-page .discover-filter-row button b{background:#2a281d!important;color:#e5ca8a!important}
+.discover-page .discover-filter-row button.is-active{border-color:#d7b875!important;background:linear-gradient(120deg,#d9bd7d,#a17a3e)!important;color:#17150f!important}
+.discover-page .discover-filter-row button.is-active b{background:#211b10!important;color:#f4dfaa!important}
+.discover-page .discover-results-count{padding:0 3px!important;color:#d4b675!important;font-size:10px!important;font-weight:750!important}
+.discover-page .native-games-catalogue{gap:17px!important}
+.discover-page .discover-category{padding:16px!important;border-color:rgba(205,171,103,.2)!important;background:linear-gradient(155deg,#121d16,#090f0b)!important}
+.discover-page .discover-category-head>span{border-color:#8d7141!important;background:linear-gradient(145deg,#3c3020,#17251a)!important;color:#e6c77e!important}
+.discover-page .discover-category-head small{color:#c9a967!important}
+.discover-page .discover-category-head>b{color:#d9b873!important}
+.discover-page .discover-category-grid{align-items:stretch!important;gap:10px!important}
+.discover-page .native-game-tile{position:relative!important;min-height:124px!important;padding:14px!important;border-color:rgba(205,171,103,.19)!important;border-radius:16px!important;background:radial-gradient(circle at 100% 0,rgba(194,157,86,.11),transparent 42%),linear-gradient(145deg,#19271d,#0b140e)!important}
+.discover-page .native-game-tile>span{width:39px!important;height:39px!important;border-color:#8c7040!important;background:linear-gradient(145deg,#3b3020,#15251a)!important;color:#e7c77e!important}
+.discover-page .native-game-tile>b{font-size:12px!important}
+.discover-page .native-game-tile>i{color:#d4b36f!important}
+.discover-page .native-game-tile.is-locked{opacity:.78!important}
+.mb-sport-odds-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.mb-sport-odds-card{min-width:0;padding:12px;border:1px solid rgba(205,171,103,.23);border-radius:14px;background:linear-gradient(145deg,#17251b,#0b130e);color:#edf4ed}
+.mb-sport-odds-card>small{display:block;margin-bottom:5px;color:#c9a967;font-size:9px;font-weight:850}
+.mb-sport-odds-card>b{display:block;margin-bottom:9px;color:#f2f5ed;font-size:12px}
+.mb-sport-odds-card>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mb-sport-odds-card>div>span{display:flex;justify-content:space-between;gap:5px;padding:7px;border:1px solid #6d5a35;border-radius:8px;background:#211f16;font-size:10px}
+.mb-sport-odds-card em{overflow:hidden;color:#c5d0c5;font-style:normal;text-overflow:ellipsis}
+.mb-sport-odds-card strong{color:#e8c97f;font-variant-numeric:tabular-nums}
+.mb-sport-odds-empty{margin:12px 0 18px;padding:14px;border:1px dashed #80683d;border-radius:13px;background:#151910;color:#e9e4d5}
+.mb-sport-odds-empty b{color:#e4c47a;font-size:12px}
+.mb-sport-odds-empty p{margin:6px 0 0;color:#aab5a9;font-size:11px;line-height:1.5}
+@media(max-width:420px){.menu-page .menu-category-card{min-height:120px!important;padding:13px!important}.menu-featured-game{grid-template-columns:45px minmax(0,1fr) auto!important;gap:9px!important;padding:10px!important}.menu-featured-icon{width:43px!important;height:43px!important}.menu-featured-copy em{font-size:9px!important}.menu-featured-game>strong{font-size:7px!important}.mb-sport-odds-grid{grid-template-columns:1fr}}
+
+/* MadBet 3.2.45 — dedicated Foot Virtuel screen */
+.virtual-football-page{background:radial-gradient(ellipse at 95% 0,rgba(201,164,92,.12),transparent 34%),linear-gradient(180deg,#080f0b,#0c1710 65%,#080f0b)!important}
+.virtual-football-page .vf-header{padding-bottom:14px!important;border-bottom:1px solid rgba(205,171,103,.25)!important}
+.virtual-football-page .vf-header h1{color:#f5f1e6!important}
+.virtual-football-page .vf-live-pill{border:1px solid #977a45!important;background:#211d14!important;color:#e4c77f!important}
+.virtual-football-page .vf-hero{position:relative!important;overflow:hidden!important;border:1px solid rgba(205,171,103,.27)!important;border-radius:22px!important;background:radial-gradient(circle at 90% 10%,rgba(204,169,96,.17),transparent 38%),linear-gradient(135deg,#1a2c20,#0a130e)!important;box-shadow:0 16px 34px #0004!important}
+.virtual-football-page .vf-hero h2{color:#f4f3e9!important}
+.virtual-football-page .vf-hero p{color:#b7c4b7!important}
+.virtual-football-page .vf-kicker{color:#d8b875!important}
+.virtual-football-page .vf-section-title h2{color:#f1f3eb!important}
+.virtual-football-page .vf-coupon{border-color:rgba(205,171,103,.27)!important;background:linear-gradient(145deg,#142019,#0a120d)!important}
