@@ -1,6 +1,5 @@
 {
+  "version": "3.2.4",
   "name": "MadBet",
-  "version": "3.2.3",
-  "channel": "production",
-  "deployed_at": "2026-12-30T10:50:00.000Z"
+  "updatedAt": "2026-12-30"
 }
