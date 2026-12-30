@@ -3154,120 +3154,12 @@ body.native-game-open{overflow:hidden!important}
  .profile-page{padding-left:15px!important;padding-right:15px!important}
  .profile-page .profile-money-actions{grid-template-columns:1fr!important;gap:9px!important}
 }
-/* MadBet 3.1.1 — reference-inspired global interface refresh */
-:root{--bg:#f4f5f4;--panel:#fff;--panel2:#f7f8f7;--red:#f52235;--red2:#d91529;--green:#58bf45;--gold:#f0b51b;--white:#171b18;--muted:#737b75;--line:#e4e8e4;color-scheme:light}
-html,body{background:#f4f5f4!important;color:#171b18!important}
-body{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
-.shell.app-shell{width:100%;max-width:760px;margin:0 auto;padding:0 0 18px!important;background:#f4f5f4!important;min-height:100dvh;box-shadow:0 0 35px #1820190a}
-main{background:#f4f5f4!important}
-.app-topbar{height:58px!important;min-height:58px!important;position:sticky!important;top:0!important;z-index:130!important;margin:0!important;padding:0 14px!important;background:#fff!important;color:#171b18!important;border:0!important;border-bottom:1px solid #e7e9e7!important;box-shadow:0 2px 9px #1420140c!important}
-.app-topbar .brand img{width:116px!important;height:42px!important;object-fit:contain!important}
-.header-wallet{background:#f3f5f2!important;color:#171b18!important;border:1px solid #e5e9e4!important;border-radius:24px!important}
-.header-wallet b{color:#171b18!important}.header-wallet small{color:#6c756d!important}.wallet-plus{background:#f5bd20!important;color:#352600!important}
-.global-back,.avatar-btn,.gift-btn{color:#171b18!important}
-.section,.casino-home,.games-page,.menu-page,.profile-page,.discover-page,.category-detail-page{color:#171b18!important}
-.section{background:#f4f5f4!important}
-.discover-hero,.promo-slide,.game-cover{border-radius:13px!important}
-.discover-hero{background:linear-gradient(120deg,#fff,#edf5eb)!important;border:1px solid #e2e9df!important;color:#171b18!important;box-shadow:0 3px 12px #10201008!important}
-.discover-hero h2,.discover-hero p{color:#171b18!important}.discover-hero small{color:#4a9d3b!important}
-.primary-btn,.auth-main-btn,.auth-submit,.maintenance-return-btn{background:linear-gradient(100deg,#fa2639,#e7192e)!important;color:#fff!important;border:0!important;box-shadow:0 5px 14px #ef243322!important}
-.secondary-auth-btn{background:#fff!important;color:#222!important;border:1px solid #dfe4df!important}
-.auth-welcome{background:#fff!important;color:#171b18!important;min-height:calc(100dvh - 60px)!important}
-.auth-welcome .eyebrow{color:#4c9e3b!important}.auth-welcome h1{color:#171b18!important}.auth-welcome .muted{color:#6f7770!important}
-.auth-brand-footer{color:#747c75!important}.auth-brand-footer strong{color:#4c9e3b!important}
-.auth-promo-marquee{background:#f5f8f4!important;border:1px solid #e5ece2!important;color:#4b8d3d!important}
-#authDialog,.contact-dialog{background:#fff!important;color:#171b18!important;border:1px solid #e5e8e5!important;border-radius:16px!important;box-shadow:0 18px 60px #0003!important}
-.auth-box{background:#fff!important;color:#171b18!important}.auth-box label{color:#343b35!important}.auth-box input,.auth-box select,.auth-box textarea{background:#f8faf8!important;color:#171b18!important;border:1px solid #dce3dc!important;border-radius:9px!important}
-.menu-page{background:#fff!important;color:#171b18!important}
-.menu-page>a,.menu-page>button,.menu-page .menu-utility-list button,.menu-page .menu-utility-list a{background:#fff!important;color:#222!important;border:0!important;border-bottom:1px solid #e7eae7!important;border-radius:0!important;box-shadow:none!important}
-.menu-page .menu-support{background:#fff!important;color:#171b18!important;border:1px solid #e6eae6!important;border-radius:12px!important}
-.menu-page .menu-support a{color:#398d32!important}
-.profile-page{background:#f4f5f4!important;color:#171b18!important}
-.profile-page .profile-panel,.profile-page .profile-card{background:#fff!important;color:#171b18!important;border:1px solid #e7eae7!important;border-radius:12px!important;box-shadow:0 3px 12px #10201009!important}
-.profile-page .profile-panel h2,.profile-page .profile-panel h3,.profile-page .profile-panel strong,.profile-page .profile-panel b,.profile-page .profile-panel label,.profile-page .profile-panel p,.profile-page .profile-panel span{color:inherit}
-.profile-page .profile-panel input,.profile-page .profile-panel select,.profile-page .profile-panel textarea{background:#fff!important;color:#171b18!important;border:1px solid #dce3dc!important}
-.profile-balance{background:linear-gradient(120deg,#268b36,#55bd42)!important;border:0!important;border-radius:12px!important}
-.profile-balance small,.profile-balance strong,.profile-balance span{color:#fff!important}
-.bottom-nav{position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;transform:translateX(-50%)!important;width:min(760px,100%)!important;z-index:150!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;background:#fff!important;border-top:1px solid #e4e8e4!important;box-shadow:0 -3px 14px #14201410!important}
-.bottom-nav button{color:#7a817b!important;padding:5px 2px!important}.bottom-nav button.active{color:#e91e32!important}.bottom-nav button.active svg{filter:none!important}.bottom-nav button small{font-weight:700!important;font-size:10px!important}
-.app-footer{background:#59bd46!important;color:#fff!important;border:0!important;border-radius:0!important;margin:18px 0 0!important;padding:22px 14px calc(22px + env(safe-area-inset-bottom))!important;text-align:center!important}
-.app-footer a,.app-footer .copyright,.app-footer .copyright span{color:#fff!important}
-.app-footer .footer-links a{color:#fff!important}
-.notice{background:#fff9e8!important;color:#705313!important;border-color:#f0d88b!important;box-shadow:0 4px 14px #0000000d!important}
-.notice[data-kind="success"]{background:#edf9eb!important;color:#287c2b!important;border-color:#b7dfae!important}
-.game-maintenance-view,.game-maintenance-shell{color:#171b18!important}
-input,select,textarea{accent-color:#e91e32}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e91e32!important;outline-offset:2px!important}
-@media(min-width:761px){.shell.app-shell{border-left:1px solid #e9ece9;border-right:1px solid #e9ece9}.app-topbar{padding-left:22px!important;padding-right:22px!important}}
-@media(max-width:520px){.shell.app-shell{padding-left:0!important;padding-right:0!important}.section,.casino-home{padding-left:13px!important;padding-right:13px!important}.menu-page{padding-left:0!important;padding-right:0!important}.profile-page{padding-left:13px!important;padding-right:13px!important}.app-footer{margin-left:0!important;margin-right:0!important}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-
-/* MadBet 3.1.2 — écrans Sports, coupon et portefeuille, harmonisation détaillée */
-.virtual-football-page{background:#f4f5f4!important;color:#202620!important;padding:12px clamp(10px,2.5vw,22px) 24px!important}
-.virtual-football-page .vf-header{align-items:center;gap:10px;margin:0 -2px 12px;padding:7px 2px 11px;border-bottom:1px solid #e3e8e3}
-.virtual-football-page .vf-header>button{width:36px;height:36px;border:1px solid #e4e8e4!important;border-radius:10px;background:#fff!important;color:#242a25!important}
-.virtual-football-page .vf-header h1{font-size:clamp(18px,4vw,24px)!important;color:#202620!important}
-.virtual-football-page .vf-header small{color:#4a9e3e!important}
-.virtual-football-page .vf-live-pill{margin-left:auto;border:1px solid #bde4b6;background:#eff9ed;color:#278b35}
-.virtual-football-page .vf-hero{padding:16px!important;margin-bottom:10px;border:1px solid #dce9d9!important;border-radius:12px!important;background:linear-gradient(110deg,#fff,#eff8ed)!important;box-shadow:0 3px 12px #1725170a}
-.virtual-football-page .vf-hero h2{font-size:clamp(19px,4vw,26px)!important;color:#202620!important}
-.virtual-football-page .vf-hero p{color:#707970!important}
-.virtual-football-page .vf-kicker{color:#399c3d!important}
-.virtual-football-page .vf-hero>b{color:#58b948!important}
-.virtual-football-page .vf-status{padding:9px 12px!important;border:1px solid #dcebd9!important;border-radius:9px!important;background:#f0f8ee!important;color:#287d32!important}
-.virtual-football-page .vf-status strong{color:#398d3c!important}
-.virtual-football-page .vf-competitions{gap:7px;padding:4px 1px 11px}
-.virtual-football-page .vf-competitions button{padding:8px 12px;border:1px solid #e0e5e0;border-radius:7px;background:#fff;color:#515a52;font-weight:800}
-.virtual-football-page .vf-competitions button.active{background:#eaf7e7!important;color:#268b35!important;border-color:#91d187!important}
-.virtual-football-page .vf-section-title{margin:12px 0 9px;padding:0 1px}
-.virtual-football-page .vf-section-title small{color:#409c3d!important}
-.virtual-football-page .vf-section-title h2{font-size:17px!important;color:#222922!important}
-.virtual-football-page .vf-section-title button{border:1px solid #dce6da!important;border-radius:7px;background:#fff!important;color:#338c38!important}
-.virtual-football-page .vf-match-list{gap:9px}
-.virtual-football-page .vf-match-card{padding:11px!important;border:1px solid #e2e7e2!important;border-radius:10px!important;background:#fff!important;box-shadow:0 2px 9px #1824180a!important}
-.virtual-football-page .vf-match-meta{color:#5c685e!important;font-size:9px!important}
-.virtual-football-page .vf-match-meta>span:first-child{color:#368e3b!important}
-.virtual-football-page .vf-match-live{background:#eaf8e9!important;color:#238a37!important}
-.virtual-football-page .vf-match-finished{background:#f0f1f0!important;color:#687069!important}
-.virtual-football-page .vf-teams{padding:12px 3px!important}
-.virtual-football-page .vf-teams b{font-size:12px!important;color:#252b26!important}
-.virtual-football-page .vf-teams small{color:#818981!important}
-.virtual-football-page .vf-teams>strong{font-size:16px!important;color:#e52a3d!important}
-.virtual-football-page .vf-market-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.virtual-football-page .vf-market{padding:7px!important;border:0!important;border-radius:7px!important;background:#f5f7f5!important}
-.virtual-football-page .vf-market>b{margin-bottom:6px;color:#626b63!important;font-size:9px!important}
-.virtual-football-page .vf-market>div{gap:5px}
-.virtual-football-page .vf-odd{min-width:0;padding:8px 6px!important;border:1px solid #dce8d9!important;border-radius:5px!important;background:#edf7eb!important;color:#273329!important;font-size:10px!important}
-.virtual-football-page .vf-odd b{color:#218b35!important;font-size:11px!important}
-.virtual-football-page .vf-odd.selected{border-color:#e52b3e!important;background:#fff0f1!important;color:#b51c2b!important}
-.virtual-football-page .vf-odd.selected b{color:#c51e30!important}
-.virtual-football-page .vf-coupon{margin-top:14px;padding:13px!important;border:1px solid #dfe6df!important;border-radius:11px!important;background:#fff!important;box-shadow:0 3px 12px #1725170a!important}
-.virtual-football-page .vf-coupon-head small{color:#419a3c!important}
-.virtual-football-page .vf-coupon-head h2{color:#222922!important}
-.virtual-football-page .vf-coupon-row{background:#f4f7f4!important;border:1px solid #e5eae5!important}
-.virtual-football-page .vf-coupon-row b{color:#252c26!important}
-.virtual-football-page .vf-coupon-row small{color:#687269!important}
-.virtual-football-page .vf-coupon-row>button{background:#fff0f1!important;color:#c82032!important}
-.virtual-football-page .vf-coupon-summary>div,.virtual-football-page .vf-stake-summary>div{background:#f3f8f1!important;border:1px solid #e0ecdd!important;border-radius:7px}
-.virtual-football-page .vf-coupon-summary span,.virtual-football-page .vf-stake-summary span{color:#687369!important}
-.virtual-football-page .vf-coupon-summary b,.virtual-football-page .vf-stake-summary b{color:#278b35!important}
-.virtual-football-page .vf-validate-coupon,.virtual-football-page .vf-stake-stage button:not(#vfBackToCoupon){background:linear-gradient(100deg,#f32639,#d91c30)!important;color:#fff!important;border:0!important;border-radius:7px!important;box-shadow:0 4px 10px #df24301e}
-.virtual-football-page .vf-validate-coupon:disabled{background:#d9ded9!important;color:#7c857d!important;box-shadow:none!important}
-.virtual-football-page .vf-stake-stage{background:#fff!important;color:#202620!important}
-.virtual-football-page .vf-stake-stage label{color:#4f5a50!important}
-.virtual-football-page .vf-stake-stage input{background:#fff!important;color:#202620!important;border:1px solid #dce4dc!important;border-radius:7px!important}
-.virtual-football-page .vf-wallet-card{margin-top:12px;padding:13px!important;border:0!important;border-radius:10px!important;background:linear-gradient(110deg,#2b963b,#62bf4c)!important;box-shadow:0 5px 14px #2c963522!important}
-.virtual-football-page .vf-wallet-card small,.virtual-football-page .vf-wallet-card strong,.virtual-football-page .vf-wallet-card span{color:#fff!important}
-.virtual-football-page .vf-wallet-card button{background:#fff!important;color:#278b35!important;border:0!important}
-/* Dépôt / retrait : mêmes surfaces claires et actions lisibles */
-.profile-panel.cash-history-active,.profile-panel.cash-operation-active{background:#f4f5f4!important;color:#202620!important}
-.profile-panel.cash-operation-active .cash-operation-hero,.profile-panel.cash-operation-active .cash-form{color:#202620!important}
-.profile-panel.cash-operation-active .cash-form label,.profile-panel.cash-operation-active .cash-field-help,.profile-panel.cash-operation-active .cash-warning,.profile-panel.cash-operation-active .cash-hint{color:#59635a!important}
-.profile-panel.cash-operation-active .cash-form input,.profile-panel.cash-operation-active .cash-form select,.profile-panel.cash-operation-active .cash-phone-field input,.profile-panel.cash-operation-active .cash-phone-field select{background:#fff!important;color:#202620!important;border:1px solid #dce4dc!important;color-scheme:light}
-.profile-panel.cash-operation-active .cash-instructions,.profile-panel.cash-operation-active .payment-pending{background:#fff!important;color:#263027!important;border:1px solid #e1e8e0!important;border-radius:10px!important}
-.profile-panel.cash-history-active h2,.profile-panel.cash-history-active h3,.profile-panel.cash-history-active p,.profile-panel.cash-history-active span,.profile-panel.cash-history-active strong,.profile-panel.cash-history-active b,.profile-panel.cash-operation-active h2,.profile-panel.cash-operation-active h3,.profile-panel.cash-operation-active p,.profile-panel.cash-operation-active span,.profile-panel.cash-operation-active strong,.profile-panel.cash-operation-active b{color:inherit}
-.profile-panel.cash-operation-active .cash-form button,.profile-panel.cash-operation-active button[type=submit]{background:#ed2639!important;color:#fff!important;border:0!important;border-radius:8px!important}
-@media(max-width:560px){.virtual-football-page .vf-market-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.virtual-football-page .vf-odd{flex-direction:column;gap:3px}.virtual-football-page .vf-teams{gap:7px}.virtual-football-page .vf-teams b{font-size:11px}}
-@media(max-width:360px){.virtual-football-page .vf-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.virtual-football-page .vf-match-card{padding:9px!important}}
-@media(prefers-reduced-motion:reduce){.virtual-football-page *{animation:none!important;transition:none!important}}
+/* MadBet 3.1.3 — Découvrir catalogue search and category filters */
+.discover-catalogue-tools{display:grid;gap:11px;margin:18px 0 4px;padding:13px;border:1px solid rgba(219,184,117,.2);border-radius:18px;background:linear-gradient(145deg,rgba(24,31,29,.96),rgba(11,16,16,.98));box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.discover-search{display:flex;align-items:center;gap:10px;min-height:47px;padding:0 13px;border:1px solid rgba(217,185,119,.24);border-radius:12px;background:#090f10;color:#e5c780}
+.discover-search>span{font-size:25px;line-height:1}.discover-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:600 13px/1.3 inherit}.discover-search input::placeholder{color:#82908a}.discover-search kbd{display:grid;place-items:center;width:25px;height:25px;border:1px solid #39453d;border-radius:7px;color:#b9c4bc;font-size:16px}
+.discover-filter-row{display:flex;gap:7px;overflow-x:auto;padding:1px 0 3px;scrollbar-width:thin;scrollbar-color:#75613b transparent}.discover-filter-row button{display:flex;align-items:center;gap:7px;flex:0 0 auto;min-height:34px;padding:7px 11px;border:1px solid #34423a;border-radius:20px;background:#151d19;color:#c3cec5;font-size:10px;font-weight:850;white-space:nowrap;cursor:pointer}.discover-filter-row button b{display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#26342b;color:#b9c9bc;font-size:9px}.discover-filter-row button.is-active{border-color:#d5b46f;background:linear-gradient(110deg,#d7b56e,#a77e3c);color:#17150f;box-shadow:0 5px 15px rgba(183,143,68,.18)}.discover-filter-row button.is-active b{background:#19170f;color:#f1d99d}
+.discover-results-count{margin:0 2px;color:#8e9d93;font-size:9px;letter-spacing:.06em}.discover-results-count[data-empty="true"]{color:#e6a2a2}.native-games-catalogue [data-discover-category][hidden],.native-games-catalogue [data-native-game][hidden]{display:none!important}
+@media(min-width:700px){.discover-catalogue-tools{padding:15px 17px}.discover-filter-row{flex-wrap:wrap;overflow:visible}}
+@media(max-width:380px){.discover-catalogue-tools{padding:10px}.discover-filter-row button{font-size:9px;padding:7px 9px}}
