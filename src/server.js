@@ -17,6 +17,7 @@ import instantRoutes from './routes/instant.js';
 import slotsRoutes from './routes/slots.js';
 import luckyWheelRoutes from './routes/lucky-wheel.js';
 import sportRoutes from './routes/sport.js';
+import basketballRoutes from './routes/basketball.js';
 
 const app = express();
 // Render terminates TLS and forwards the client IP in X-Forwarded-For.
@@ -42,6 +43,8 @@ app.use('/api/v1/slots', slotsRoutes); // 777 + Fruit + Gems
 app.use('/api/v1/lucky-wheel', luckyWheelRoutes);
 app.use('/api/sport', rateLimit({ windowMs:60_000, limit:60, standardHeaders:true, legacyHeaders:false }));
 app.use('/api/sport', sportRoutes);
+app.use('/api/sport/basketball', rateLimit({ windowMs:60_000, limit:5, standardHeaders:true, legacyHeaders:false }));
+app.use('/api/sport/basketball', basketballRoutes);
 app.use((req,res) => res.status(404).json({ error:`Route API introuvable: ${req.method} ${req.path}` }));
 app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({ error:'Erreur serveur MadBet.' }); });
 // Always-on round driver: it advances both shared crash games even when no player is connected.
