@@ -331,7 +331,8 @@ router.get('/my-bets', async (req,res) => {
     const items = (updated || []).map(t => {
       const details = Array.isArray(t.selections) ? t.selections : [];
       const results = Array.isArray(t.settlement_data?.results) ? t.settlement_data.results : [];
-      return {id:t.id,ticket_id:t.id,game:'Foot Virtuel',status:t.status,stake:t.stake,payout:t.payout,combined_odds:t.combined_odds,potential_payout:t.potential_payout,selection:details.map(x=>`${x.home} - ${x.away} · ${x.marketName}: ${x.selectionLabel}`).join(' | '),market:details.map(x=>x.marketName).join(', '),created_at:t.created_at,results};
+      const matchDetails = details.map(pick => { const match = fixtureFromId(pick.matchId, Date.now()); return match ? {matchId:match.id,competition:match.competition.name,home:match.home.name,away:match.away.name,status:match.status,minute:match.minute,score:match.score,events:match.events,kickoff:match.kickoff} : {matchId:pick.matchId,status:'unavailable'}; });
+      return {id:t.id,ticket_id:t.id,game:'Foot Virtuel',status:t.status,stake:t.stake,payout:t.payout,combined_odds:t.combined_odds,potential_payout:t.potential_payout,selection:details.map(x=>`${x.home} - ${x.away} · ${x.marketName}: ${x.selectionLabel}`).join(' | '),market:details.map(x=>x.marketName).join(', '),created_at:t.created_at,selections:details,results,matchDetails};
     });
     res.set('Cache-Control','no-store'); return res.json({items});
   } catch (e) { return res.status(503).json({error:e.message || 'Historique indisponible.'}); }
