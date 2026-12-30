@@ -1,0 +1,22 @@
+MADBET 3.1.2 — PATCH SPORTS & PORTEFEUILLE
+
+Base : fichiers MadBet 3.1.1 issus du ZIP de référence.
+
+Fichiers inclus :
+- styles.css
+- app/styles.css
+- index.html
+- app/index.html
+
+Améliorations ciblées :
+- Écran Foot Virtuel : cartes de rencontres, compétitions, marchés et cotes plus proches de la référence claire.
+- Coupon : sélection, résumé, saisie de mise et action de validation harmonisés.
+- Portefeuille : écrans dépôt/retrait et historique harmonisés avec les surfaces claires et les actions rouges.
+- Responsive mobile et prise en compte de prefers-reduced-motion.
+- Version/cache portée à 3.1.2.
+
+Aucune logique JavaScript, API, clé, table ou fonction Supabase, moteur de jeu ou calcul de pari n’a été modifié. Les jeux encore en attente d’un fournisseur API restent en attente ; ce patch ne simule aucun fournisseur ni résultat.
+
+Installation : remplacer les quatre fichiers aux chemins identiques dans le projet, puis redéployer le site/worker Cloudflare. Garder une sauvegarde de la version précédente.
+
+Validation effectuée : contrôle de présence des sélecteurs HTML ciblés, cohérence des versions et syntaxe CSS (structure/braces). Un test fonctionnel connecté au fournisseur de données et aux moyens de paiement doit être effectué après déploiement.
