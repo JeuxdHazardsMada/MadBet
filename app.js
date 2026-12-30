@@ -778,7 +778,7 @@ document.querySelectorAll('[data-discover-panel]').forEach(button => button.addE
   const content={
     news:['Nouveautés MadBet','Les annonces et nouveautés officielles seront publiées dans cet espace. Revenez consulter cette rubrique pour découvrir les prochaines mises à jour.'],
     responsible:['Jeu responsable','Fixez un budget et une durée de jeu, ne cherchez jamais à récupérer vos pertes et interrompez votre session si le jeu devient difficile à contrôler. MadBet est réservé aux personnes majeures.'],
-    about:['À propos de MadBet','MadBet est une plateforme de divertissement en ligne. Version 3.2.61. Utilisez les rubriques Jeux et Compte pour accéder aux jeux, aux dépôts, aux retraits et au suivi de vos opérations.']
+    about:['À propos de MadBet','MadBet est une plateforme de divertissement en ligne. Version 3.2.62. Utilisez les rubriques Jeux et Compte pour accéder aux jeux, aux dépôts, aux retraits et au suivi de vos opérations.']
   }[button.dataset.discoverPanel];
   if(!content)return;
   panel.innerHTML=`<button type="button" class="discover-panel-close" aria-label="Fermer">×</button><h2>${content[0]}</h2><p>${content[1]}</p>`;
@@ -1114,7 +1114,7 @@ document.querySelectorAll('[data-category="tournaments"]').forEach(button => but
 
 // Dépôts et retraits : les écritures de solde sont effectuées exclusivement par les fonctions SQL sécurisées.
 async function refreshMadBetVersion() {
-  const fallback=String(document.querySelector('meta[name="klsbet-version"]')?.content||window.MADBET_VERSION||'3.2.61');
+  const fallback=String(document.querySelector('meta[name="klsbet-version"]')?.content||window.MADBET_VERSION||'3.2.62');
   const paint=value=>document.querySelectorAll('[data-app-version],.madbet-version-label').forEach(el=>{el.textContent=`Version ${value}`;});
   paint(fallback);
   try {
