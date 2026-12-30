@@ -133,6 +133,9 @@ async function showView(view) {
   }
   if (previousView && previousView !== view && typeof KLSBET_AUDIO !== 'undefined') KLSBET_AUDIO.stop();
   if (view !== 'splash' && view !== 'auth' && view !== 'category') localStorage.setItem('klsbet_last_view', view);
+  const routeForView = view === 'menu' ? '/jeux' : view === 'games' ? '/decouvrir' : view === 'category' ? (window.MADBET_ROUTE_OVERRIDE || '/sports') : view === 'info' ? (window.MADBET_ROUTE_OVERRIDE || '/faq') : view === 'profile' ? '/compte' : view === 'game' ? '/jeux/aviad-mg' : view === 'jetx' ? '/jeux/jetav-mg' : null;
+  if (routeForView && window.location.pathname !== routeForView) history.pushState({ madbetView:view, route:routeForView }, '', routeForView);
+  window.MADBET_ROUTE_OVERRIDE = null;
   document.querySelectorAll('[data-view]').forEach(section => { const active = section.dataset.view === view; section.hidden = !active; section.setAttribute('aria-hidden', String(!active)); });
   if (view === 'menu') loadActiveMadBetAd();
   if (view === 'profile') { document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card => { if (card.id !== 'profilePanel' && card.id !== 'profileAdminCard') card.hidden = false; }); const adminCard = $('#profileAdminCard'); if (adminCard) { adminCard.hidden = !canOpenAdmin(); adminCard.setAttribute('aria-hidden', String(!canOpenAdmin())); } returnToProfileHome(); }
@@ -146,7 +149,7 @@ async function showView(view) {
   const footer = document.querySelector('.app-footer');
   if (footer) footer.hidden = false;
   if ($('#bottomNav')) $('#bottomNav').hidden = view === 'auth';
-  document.querySelectorAll('[data-bottom]').forEach(button => button.classList.toggle('active', button.dataset.bottom === view || (view === 'category' && button.dataset.bottom === 'games') || ((view === 'game' && button.textContent.includes('AviaD MG')) || (view === 'jetx' && button.textContent.includes('JetAv MG')))));
+  document.querySelectorAll('[data-bottom]').forEach(button => button.classList.toggle('active', button.dataset.bottom === view || (view === 'category' && button.dataset.bottom === 'menu') || ((view === 'game' && button.textContent.includes('AviaD MG')) || (view === 'jetx' && button.textContent.includes('JetAv MG')))));
   if (view === 'game') startLive();
   if (view === 'jetx') startJetX();
   window.scrollTo({top:0, behavior:'smooth'});
@@ -720,12 +723,12 @@ async function renderMadBetBasketball() {
   };
   await load();
 }
-document.querySelectorAll('[data-menu-sport]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-menu-sport]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});const key=button.dataset.menuSport;if(key==='featured'){document.querySelector('.menu-directory')?.scrollIntoView({behavior:'smooth',block:'start'});return;}if(key==='basketball'){showView('category');renderMadBetBasketball();return;}madbetSportState.mode=key==='live'?'live':'featured';madbetSportState.sport='football';madbetSportState.page=1;renderSportShell();showView('category');}));
+document.querySelectorAll('[data-menu-sport]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-menu-sport]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});const key=button.dataset.menuSport;if(key==='featured'){document.querySelector('.menu-directory')?.scrollIntoView({behavior:'smooth',block:'start'});return;}if(key==='basketball'){window.MADBET_ROUTE_OVERRIDE='/sports/basketball';showView('category');renderMadBetBasketball();return;}madbetSportState.mode=key==='live'?'live':'featured';madbetSportState.sport='football';madbetSportState.page=1;window.MADBET_ROUTE_OVERRIDE='/sports/football';renderSportShell();showView('category');}));
 document.querySelectorAll('[data-menu-category]').forEach(button => button.addEventListener('click', () => {
   const oldBack=document.querySelector('.category-detail-page > [data-back-menu]'); if(oldBack) oldBack.hidden=false;
   const key=button.dataset.menuCategory;
   if (key==='casino') { showView('games'); return; }
-  if (key==='sports') { madbetSportState.mode='featured'; madbetSportState.sport='football'; renderSportShell(); showView('category'); return; }
+  if (key==='sports') { madbetSportState.mode='featured'; madbetSportState.sport='football'; renderSportShell(); window.MADBET_ROUTE_OVERRIDE='/sports'; showView('category'); return; }
   const data=menuCategoryContent[key]; if (!data) return;
   const content=$('#categoryDetailContent');
   content.innerHTML=`<div class="category-detail-hero"><span>${data.icon}</span><p class="eyebrow">RUBRIQUE</p><h1>${data.title}</h1><p>${data.subtitle}</p></div><div class="category-detail-list">${data.cards.map((card,i)=>`<article class="category-detail-card"><span>${data.icon}</span><div><b>${card[0]}</b><small>${card[1]}</small></div><strong>→</strong></article>`).join('')}</div><div class="category-provider-note">Cette rubrique est accessible. Les événements, résultats et services en direct seront affichés après connexion des fournisseurs officiels correspondants.</div>`;
@@ -733,24 +736,77 @@ document.querySelectorAll('[data-menu-category]').forEach(button => button.addEv
 }));
 document.querySelectorAll('[data-back-menu]').forEach(button=>button.addEventListener('click',()=>showView('menu')));
 document.querySelectorAll('[data-menu-competition]').forEach(button=>button.addEventListener('click',()=>{const name=button.dataset.menuCompetition||'Compétition';const content=$('#categoryDetailContent');if(!content)return;content.innerHTML=`<div class="category-detail-hero"><span>🏆</span><p class="eyebrow">COMPÉTITION · MADBET</p><h1>${name}</h1><p>Informations et rencontres de la compétition.</p></div><div class="category-provider-note"><b>Données non encore disponibles</b><p>Le calendrier, les cotes et les résultats de cette compétition apparaîtront après activation du fournisseur sportif officiel.</p></div>`;showView('category');}));
-const casinoInfoCopy={
- countries:['Tous les pays','La liste des pays et des compétitions sera alimentée par le fournisseur sportif.'],
- funbets:['Funbets','Retrouvez ici les sélections et contenus Funbets lorsqu’ils seront disponibles.'],
- faq:['FAQ','Les réponses aux questions fréquentes seront publiées dans cette rubrique.'],
- responsible:['Jeu responsable','Jouez de manière responsable. Fixez des limites et ne misez jamais de l’argent nécessaire à vos dépenses essentielles.'],
- sportsrules:['Règles paris sportifs','Les règles détaillées seront publiées avant l’activation des paris sportifs.'],
- horserules:['Règles hippiques','Les règles détaillées seront publiées avant l’activation des jeux hippiques.'],
- lotteryrules:['Règles loterie','Les règles détaillées seront publiées avant l’activation des tirages.'],
- virtualrules:['Règles virtuel','Les règles détaillées seront publiées avant l’activation des événements virtuels.'],
- promotions:['Promotions','Aucune promotion monétaire n’est activée actuellement. Consultez les annonces officielles.'],
- download:['Application Android','L’application Android sera proposée ici dès que le paquet officiel sera prêt.']
+const madbetInfoPages = {
+ faq: {path:'/faq', icon:'❔', kicker:'CENTRE D’ASSISTANCE', title:'Questions fréquentes', subtitle:'Toutes les informations utiles pour utiliser MadBet en toute confiance.', accent:'gold', sections:[
+  ['Compte & inscription',[
+   ['Comment créer un compte MadBet ?','Ouvrez la page d’inscription, renseignez les informations demandées, choisissez un mot de passe sécurisé, confirmez votre majorité et suivez les étapes de validation affichées.'],
+   ['Comment me connecter ?','Sélectionnez Connexion puis saisissez l’adresse e-mail et le mot de passe associés à votre compte.'],
+   ['J’ai oublié mon mot de passe.','Utilisez « Mot de passe oublié » si cette option est disponible sur l’écran de connexion. Suivez le lien ou les instructions reçues par e-mail.'],
+   ['Puis-je créer plusieurs comptes ?','Un compte personnel par utilisateur est la règle. Les comptes multiples destinés à contourner les contrôles ou les limites peuvent être suspendus après vérification.'],
+   ['Comment protéger mon compte ?','Choisissez un mot de passe unique, ne le partagez pas, protégez votre téléphone et déconnectez-vous des appareils qui ne vous appartiennent pas.']]],
+  ['Dépôts, retraits & portefeuille',[
+   ['Quelle devise utilise MadBet ?','Le portefeuille MadBet est affiché en Ariary malgache (MGA).'],
+   ['Comment effectuer un dépôt ?','Ouvrez la rubrique Compte ou Portefeuille, choisissez un moyen de paiement effectivement disponible, indiquez le montant et suivez les instructions affichées.'],
+   ['Pourquoi mon dépôt n’apparaît-il pas ?','Une confirmation du prestataire ou une vérification peut être nécessaire. Gardez la référence de transaction et contactez le support si le solde ne se met pas à jour.'],
+   ['Comment demander un retrait ?','Accédez à Retrait, choisissez un moyen disponible, indiquez le montant et confirmez les informations demandées. Les demandes peuvent faire l’objet de contrôles.'],
+   ['Pourquoi mon retrait est-il en attente ?','La transaction peut être en cours de traitement ou de vérification. Consultez son statut et contactez le support avec sa référence.']]],
+  ['Jeux & paris sportifs',[
+   ['Quels jeux sont proposés ?','Consultez la rubrique Jeux pour voir les jeux actuellement accessibles. La disponibilité peut évoluer selon les mises à jour et les fournisseurs connectés.'],
+   ['Comment placer un pari sportif ?','Ouvrez Sports, choisissez une compétition et un match, sélectionnez un marché et une cote, ajoutez-la au coupon, vérifiez la mise et confirmez. Le pari n’est accepté que lorsque le système affiche sa confirmation.'],
+   ['Où retrouver mes tickets ?','Consultez la rubrique Mes paris ou l’historique correspondant dans votre espace compte.'],
+   ['Que signifie « en attente » ?','Le résultat de l’événement ou le règlement du marché n’a pas encore été finalisé.'],
+   ['Un match est annulé : que devient mon pari ?','Le traitement dépend du marché et des règles de règlement applicables. Les sélections annulées peuvent être déclarées nulles ou remboursées selon ces règles.']]],
+  ['Cotes, gains & assistance',[
+   ['Comment calculer un gain potentiel ?','Pour un pari simple, le gain brut potentiel est égal à la mise multipliée par la cote. Pour un combiné, la mise est multipliée par le produit des cotes des sélections.'],
+   ['Un pari confirmé peut-il être modifié ?','En règle générale, un ticket confirmé ne peut plus être modifié. Consultez les règles spécifiques du marché et du service.'],
+   ['Comment contacter MadBet ?','Écrivez à madbet.mg@gmail.com ou utilisez les coordonnées de contact affichées dans votre application.'],
+   ['Que transmettre au support ?','Indiquez votre identifiant, la référence du ticket ou de la transaction, la date et l’heure, ainsi qu’une description et une capture d’écran si utile. Ne transmettez jamais votre mot de passe ni un code secret.']]]
+ ]},
+ responsible: {path:'/jeu-responsable', icon:'🛡️', kicker:'PROTECTION DES JOUEURS', title:'Jeu responsable', subtitle:'Le jeu doit rester un divertissement. Gardez le contrôle de votre temps et de votre budget.', accent:'green', sections:[
+  ['Notre engagement', [['Le jeu doit-il être une source de revenus ?','Non. Les jeux et paris comportent un risque de perte. Ils ne constituent ni un revenu garanti, ni une solution aux difficultés financières. MadBet encourage une pratique mesurée et responsable.']]],
+  ['Les bons réflexes', [['Comment jouer de manière responsable ?','Fixez un budget avant de commencer et ne le dépassez jamais. Définissez une durée de session, faites des pauses, ne jouez qu’avec de l’argent disponible après vos dépenses essentielles et acceptez qu’une perte puisse arriver.'],['Dois-je essayer de récupérer mes pertes ?','Non. Ne cherchez jamais à récupérer une perte en augmentant vos mises ou en empruntant de l’argent. Arrêtez votre session et prenez du recul.'],['Puis-je jouer sous pression ou sous influence ?','Évitez de jouer lorsque vous êtes stressé, en colère, fatigué ou sous l’influence de l’alcool ou de substances.']]],
+  ['Reconnaître les signaux d’alerte', [['Quels comportements doivent m’alerter ?','Dépenser plus que prévu, cacher son activité, emprunter pour jouer, négliger ses proches ou ses obligations, jouer plus longtemps que prévu ou ressentir une forte anxiété lorsqu’on ne joue pas sont des signaux à prendre au sérieux.'],['Que faire si je perds le contrôle ?','Interrompez le jeu, parlez à une personne de confiance et demandez de l’aide à un professionnel ou à un service d’accompagnement compétent.']]],
+  ['Protection des mineurs', [['Les mineurs peuvent-ils utiliser MadBet ?','Non. Les services de jeux d’argent sont réservés aux personnes ayant atteint l’âge légal applicable. Ne partagez jamais votre compte avec un mineur et protégez vos appareils et moyens de paiement.']]],
+  ['Limites & pause', [['Quels outils de protection sont disponibles ?','Lorsqu’ils sont proposés dans votre espace, utilisez les limites de dépôt, de mise ou de temps, la pause temporaire et l’auto-exclusion. Si un outil n’apparaît pas dans votre compte, contactez le support pour connaître les possibilités réellement disponibles.'],['L’auto-exclusion est-elle immédiate ?','Les modalités, la durée et les effets dépendent de l’outil et des conditions applicables. Vérifiez la confirmation affichée par MadBet et conservez-la.']]],
+  ['Confidentialité & aide', [['Mes informations sont-elles protégées ?','MadBet traite les informations personnelles selon sa politique de confidentialité et les règles applicables. Ne communiquez jamais vos identifiants à un tiers.'],['Comment demander de l’aide ?','Contactez madbet.mg@gmail.com ou utilisez le canal d’assistance officiel. En cas de difficulté importante, recherchez également un accompagnement spécialisé près de chez vous.']]]
+ ]},
+ sportsrules: {path:'/regles-paris-sportifs', icon:'📜', kicker:'RÈGLEMENT SPORTIF', title:'Règles des paris sportifs', subtitle:'Conditions générales de sélection, validation et règlement des paris proposés sur MadBet.', accent:'blue', sections:[
+  ['1. Objet & accès', [['À quoi servent ces règles ?','Elles décrivent les principes applicables aux paris sportifs proposés sur MadBet. Elles complètent les conditions générales et les règles propres à chaque marché. En cas de différence, les règles spécifiques du marché et les conditions contractuelles applicables doivent être consultées.'],['Qui peut parier ?','L’utilisateur doit disposer d’un compte valide, avoir atteint l’âge légal applicable, utiliser son compte personnel et respecter les conditions de la plateforme. Des contrôles de sécurité ou d’identité peuvent être requis.']]],
+  ['2. Sports & événements', [['Quels sports sont concernés ?','Les sports et compétitions proposés sont ceux effectivement affichés dans l’interface, notamment le football et le basketball/NBA lorsque les marchés correspondants sont disponibles. La liste dépend des fournisseurs et de la couverture des événements.'],['Les données en direct sont-elles garanties ?','Non. Les calendriers, scores, statistiques et marchés dépendent des fournisseurs de données. Un flux peut être retardé, interrompu ou indisponible.']]],
+  ['3. Types de paris', [['Pari simple','Un seul pronostic est sélectionné sur un marché.'],['Pari combiné','Plusieurs sélections sont réunies dans un ticket. Le règlement suit les règles du combiné et le traitement des sélections annulées ou remboursées.'],['Résultat final','Pronostic sur le résultat d’une rencontre selon la période indiquée par le marché.'],['Double chance','Sélection de deux résultats possibles parmi les choix proposés.'],['Plus/Moins','Pronostic sur un total de buts, points ou autre statistique, au-dessus ou en dessous d’une ligne indiquée.'],['Handicap','Un avantage ou désavantage est appliqué selon la ligne de handicap affichée. Le résultat est calculé conformément au type de handicap.'],['Paris en direct','Les marchés live sont proposés uniquement lorsqu’ils sont activés. Les cotes peuvent évoluer rapidement et être suspendues pendant une rencontre.']]],
+  ['4. Cotes & calcul des gains', [['Que représente une cote ?','La cote est le coefficient utilisé pour calculer le gain potentiel. La cote applicable est celle acceptée lors de la confirmation du ticket, sous réserve des règles de validation affichées.'],['Comment calculer un pari simple ?','Gain brut potentiel = mise × cote. Exemple : 1 000 MGA × 2,00 = 2 000 MGA.'],['Comment calculer un combiné ?','Cote combinée = produit des cotes sélectionnées. Gain brut potentiel = mise × cote combinée. Exemple : 2 000 MGA × 1,50 × 2,00 = 6 000 MGA. Le gain net correspond au gain brut diminué de la mise, avant toute déduction applicable qui doit être annoncée.'],['Les cotes peuvent-elles changer ?','Oui. Elles peuvent évoluer avant validation. Vérifiez les sélections, la cote et le montant affichés juste avant de confirmer.']]],
+  ['5. Validation & ticket', [['Quand un pari est-il accepté ?','Uniquement lorsque le système confirme son enregistrement et affiche un ticket ou une référence. Un coupon préparé mais non confirmé ne constitue pas un pari accepté.'],['Puis-je modifier un ticket ?','Après acceptation, un ticket ne peut généralement plus être modifié ou annulé, sauf fonctionnalité explicitement proposée et autorisée par les règles applicables.'],['Quelles informations figurent sur un ticket ?','Selon le marché : référence, date et heure, événement, sélection, cote, mise, gain potentiel et statut. Conservez la référence pour toute réclamation.']]],
+  ['6. Résultats & règlement', [['Quelles sources déterminent le résultat ?','Les résultats sont traités à partir des sources officielles et des fournisseurs de données utilisés par MadBet. Les marchés sont réglés selon leur description, leur période et leurs règles spécifiques.'],['Comment sont traités les marchés football ?','La période prise en compte — temps réglementaire, prolongations ou autre — est celle indiquée dans le marché. Ne supposez pas qu’une période supplémentaire est incluse si elle n’est pas précisée.'],['Quels marchés NBA peuvent être proposés ?','Selon disponibilité : vainqueur, total de points, handicap, quart-temps ou statistiques individuelles. Chaque marché suit sa description et sa période de règlement.'],['Quand un pari est-il réglé ?','Après disponibilité et validation des informations nécessaires au règlement. Un ticket peut rester en attente jusqu’à la confirmation du résultat.']]],
+  ['7. Matchs reportés, suspendus ou annulés', [['Que se passe-t-il si un match est reporté ou annulé ?','Le traitement dépend du marché, de la période et des règles spécifiques. Une sélection impossible à déterminer peut être déclarée nulle ou remboursée selon les conditions applicables. Dans un combiné, les autres sélections restent soumises à leur propre règlement.'],['Que se passe-t-il si un match est interrompu ?','Le règlement suit les dispositions du marché concerné et les informations officielles disponibles.']]],
+  ['8. Erreurs, fraude & réclamations', [['Que se passe-t-il en cas d’erreur technique ou de cote manifestement incorrecte ?','MadBet peut examiner le ticket et les données de transaction. Toute correction ou annulation doit être motivée et respecter les conditions applicables et la réglementation.'],['Quels comportements sont interdits ?','La fraude, la manipulation d’événements, l’exploitation abusive de failles, l’utilisation de faux comptes et toute activité interdite par la loi ou les conditions de MadBet.'],['Comment contester un ticket ?','Contactez madbet.mg@gmail.com en fournissant la référence du ticket, l’événement, la date et l’heure, ainsi qu’une explication précise. Ne communiquez jamais votre mot de passe ou vos codes confidentiels.']]],
+  ['9. Dispositions finales', [['Où consulter les mises à jour ?','Les règles peuvent être actualisées. La version publiée sur la plateforme et les conditions en vigueur au moment concerné doivent être consultées. Les règles ne remplacent pas les exigences légales applicables.']]]
+ ]}
 };
-document.querySelectorAll('[data-casino-info]').forEach(button=>button.addEventListener('click',()=>{
- const item=casinoInfoCopy[button.dataset.casinoInfo];const panel=$('#casinoInfoPanel');if(!item||!panel)return;
- panel.innerHTML=`<button type="button" class="category-back" id="closeCasinoInfo">← Retour</button><h3>${item[0]}</h3><p>${item[1]}</p>`;panel.hidden=false;
- $('#closeCasinoInfo')?.addEventListener('click',()=>{panel.hidden=true;});
- panel.scrollIntoView({behavior:'smooth',block:'nearest'});
-}));
+function renderMadBetInfo(key, pushRoute=true) {
+ const page=madbetInfoPages[key]; const root=document.getElementById('madbetInfoContent'); if(!page||!root)return;
+ root.innerHTML=`<header class="mb-info-top"><button type="button" class="mb-info-back" id="mbInfoBack">← Retour aux Jeux</button><div class="mb-info-brand"><span>♛</span><b>MADBET <i>PREMIUM</i></b><small>CENTRE D’INFORMATION</small></div></header><section class="mb-info-hero mb-info-${page.accent}"><div class="mb-info-hero-icon">${page.icon}</div><p>${page.kicker}</p><h1>${page.title}</h1><div class="mb-info-rule"></div><h2>${page.subtitle}</h2><span class="mb-info-hero-glow"></span></section><div class="mb-info-content">${page.sections.map((section,i)=>`<section class="mb-info-section"><header><span>${String(i+1).padStart(2,'0')}</span><h2>${section[0]}</h2></header><div class="mb-info-qa">${section[1].map((item,j)=>`<details class="mb-info-item"><summary><span>${item[0]}</span><b>＋</b></summary><p>${item[1]}</p></details>`).join('')}</div></section>`).join('')}<footer class="mb-info-footer"><b>MADBET · INFORMATIONS OFFICIELLES</b><p>Pour toute question relative à votre compte ou à un ticket, contactez madbet.mg@gmail.com. Jouez avec modération.</p><small>Contenu informatif — les conditions contractuelles et la réglementation applicables prévalent.</small></footer></div>`;
+ document.getElementById('mbInfoBack')?.addEventListener('click',()=>showView('menu'));
+ if(pushRoute){window.MADBET_ROUTE_OVERRIDE=page.path;showView('info');} else {document.querySelectorAll('[data-view]').forEach(el=>{el.hidden=el.dataset.view!=='info';el.setAttribute('aria-hidden',String(el.hidden));});document.body.classList.remove('casino-view');if(document.getElementById('bottomNav'))document.getElementById('bottomNav').hidden=false;}
+}
+document.querySelectorAll('[data-casino-info]').forEach(button=>button.addEventListener('click',()=>renderMadBetInfo(button.dataset.casinoInfo)));
+
+// Deep links MadBet : URL unique pour chaque écran et restauration avec précédent/suivant.
+function madbetOpenRoute(path, replace=false) {
+ const clean=(path||'/').replace(/\/+$/,'')||'/';
+ const infoKey=Object.keys(madbetInfoPages).find(k=>madbetInfoPages[k].path===clean);
+ if(infoKey){renderMadBetInfo(infoKey,false);return;}
+ if(clean==='/sports/basketball'){window.MADBET_ROUTE_OVERRIDE=clean;showView('category');renderMadBetBasketball();return;}
+ if(clean==='/sports'||clean==='/sports/football'){madbetSportState.mode='featured';madbetSportState.sport='football';madbetSportState.page=1;renderSportShell();window.MADBET_ROUTE_OVERRIDE=clean;showView('category');return;}
+ if(clean==='/decouvrir'){showView('games');return;}
+ if(clean==='/compte'){showView('profile');return;}
+ if(clean==='/jeux'||clean==='/'){showView('menu');return;}
+ if(clean==='/jeux/aviad-mg'){void openGuardedGame('game','aviator');return;}
+ if(clean==='/jeux/jetav-mg'){void openGuardedGame('jetx','jetx');return;}
+ if(replace)history.replaceState({madbetView:'menu'},'','/jeux');showView('menu');
+}
+window.addEventListener('popstate',()=>madbetOpenRoute(location.pathname,true));
+// Directly opening a nested URL should render its matching MadBet screen after startup.
+if(location.pathname!=='/' && location.pathname!=='/jeux') window.addEventListener('load',()=>madbetOpenRoute(location.pathname,true),{once:true});
 
 // Rubrique Découvrir : chaque action ouvre un contenu ou une destination réelle.
 document.querySelectorAll('[data-open-contact]').forEach(button => button.addEventListener('click', () => document.getElementById('contactDialog')?.showModal()));
