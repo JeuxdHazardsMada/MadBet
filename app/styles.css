@@ -3713,3 +3713,65 @@ body.native-game-open{overflow:hidden!important}
 @media(max-width:340px){
   .discover-page .discover-info-grid{grid-template-columns:1fr!important}
 }
+
+
+/* MADBET 3.2.40 — visible premium finish for Jeux, Découvrir and Mes paris */
+.menu-page .mb-arena-home{
+  display:block!important;margin:0 0 18px!important;padding:clamp(14px,3vw,21px)!important;
+  border:1px solid rgba(244,198,94,.34)!important;border-radius:22px!important;
+  background:radial-gradient(circle at 90% 0%,rgba(210,166,76,.16),transparent 32%),linear-gradient(145deg,#101e33,#080f1c 78%)!important;
+  box-shadow:0 16px 38px #0005,inset 0 1px #ffffff0a!important;color:#f8faff!important;
+}
+.menu-page .mb-arena-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 18px!important}
+.menu-page .mb-arena-heading small,.menu-page .mb-group-heading small{color:#f4cf7d!important;font-size:9px!important;font-weight:900!important;letter-spacing:1.8px!important}
+.menu-page .mb-arena-heading h2{margin:5px 0!important;color:#fff!important;font-size:clamp(19px,4.8vw,26px)!important}
+.menu-page .mb-arena-heading p{margin:0!important;color:#aebdd0!important;font-size:11px!important}
+.menu-page .mb-live-indicator{flex:none!important;padding:7px 10px!important;border:1px solid #d7b66b55!important;border-radius:30px!important;color:#f4d58e!important;background:#d7b66b12!important;font-size:9px!important;font-weight:900!important}
+.menu-page .mb-live-indicator i{display:inline-block!important;width:7px!important;height:7px!important;margin-right:5px!important;border-radius:50%!important;background:#6ee7a0!important;box-shadow:0 0 10px #6ee7a0!important}
+.menu-page .mb-game-group{margin:16px 0 0!important;padding:14px!important;border:1px solid #ffffff16!important;border-radius:17px!important;background:linear-gradient(135deg,#15243a,#0c1728)!important}
+.menu-page .mb-group-heading{display:flex!important;align-items:center!important;gap:10px!important;margin:0 0 12px!important}
+.menu-page .mb-group-heading .mb-group-symbol{display:grid!important;place-items:center!important;flex:none!important;width:37px!important;height:37px!important;border:1px solid #d7b66b55!important;border-radius:12px!important;background:#d7b66b17!important;color:#f6d58b!important;font-size:20px!important}
+.menu-page .mb-group-heading>div{min-width:0!important;flex:1!important}
+.menu-page .mb-group-heading h3{margin:2px 0 0!important;color:#fff!important;font-size:17px!important}
+.menu-page .mb-group-heading>span:last-child{color:#aab8cc!important;font-size:9px!important;font-weight:900!important;letter-spacing:.8px!important}
+.menu-page .mb-game-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.menu-page .mb-game-card{display:grid!important;grid-template-columns:43px minmax(0,1fr) 14px!important;align-items:center!important;gap:9px!important;min-width:0!important;min-height:78px!important;padding:11px!important;border:1px solid #d7b66b35!important;border-radius:14px!important;background:linear-gradient(145deg,#21334d,#101b2d)!important;color:#fff!important;text-align:left!important;box-shadow:0 7px 18px #0004!important}
+.menu-page .mb-game-art{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border-radius:12px!important;background:#07101f!important;border:1px solid #ffffff1a!important}
+.menu-page .mb-game-art img{display:block!important;width:32px!important;height:32px!important;object-fit:contain!important}
+.menu-page .mb-game-info{display:grid!important;gap:4px!important;min-width:0!important}
+.menu-page .mb-game-info b{color:#fff!important;font-size:13px!important;font-weight:900!important}
+.menu-page .mb-game-info small{color:#aebdd0!important;font-size:9px!important;line-height:1.3!important}
+.menu-page .mb-game-arrow{color:#f4ce7a!important;font-size:16px!important}
+.menu-page .mb-virtual-card{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;padding:12px!important;border:1px solid #d7b66b44!important;border-radius:14px!important;background:linear-gradient(120deg,#1b3049,#111c2d)!important;color:#fff!important;text-align:left!important}
+.menu-page .mb-virtual-card img{width:43px!important;height:43px!important;object-fit:contain!important}
+.menu-page .mb-virtual-card>span{display:grid!important;gap:4px!important;flex:1!important;min-width:0!important}
+.menu-page .mb-virtual-card b{color:#fff!important;font-size:13px!important}
+.menu-page .mb-virtual-card small{color:#afbdd0!important;font-size:10px!important}
+.menu-page .mb-virtual-card>strong{color:#f4ce7a!important;font-size:10px!important;white-space:nowrap!important}
+.discover-page .native-games-grid{align-items:stretch!important}
+.discover-page .native-game-tile{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;overflow:hidden!important}
+.discover-page .native-game-tile>*{max-width:100%!important;overflow-wrap:anywhere!important}
+.profile-game-history .mes-paris-tabs{background:#101b2a!important;border:1px solid #2c3d52!important;padding:5px!important}
+.profile-game-history .mes-paris-tabs button,.profile-game-history .mes-paris-outcomes button{background:#17263a!important;color:#dbe5f2!important;border:1px solid #ffffff12!important;box-shadow:none!important}
+.profile-game-history .mes-paris-tabs button.is-active,.profile-game-history .mes-paris-outcomes button.is-active{background:linear-gradient(110deg,#f2cf7d,#c9953f)!important;color:#101827!important;border-color:#f2cf7d!important}
+.profile-game-history .mes-paris-period{color:#b8c6d8!important}
+.profile-game-history .mes-paris-period select{background:#101b2a!important;color:#f2f5fb!important;border-color:#35465d!important}
+.profile-game-history .mes-paris-count{color:#91a2b8!important}
+.profile-game-history .mes-paris-list .profile-bet-row{background:linear-gradient(145deg,#14243a,#0c1727)!important;border:1px solid #34445a!important;color:#edf3fb!important;border-radius:14px!important}
+.profile-game-history .profile-bet-title strong{color:#fff!important}
+.profile-game-history .profile-bet-title small{color:#aebdd0!important}
+.profile-game-history .profile-bet-row>b{color:#86e2ae!important}
+.profile-game-history .profile-bet-status{background:#27364a!important;color:#cbd7e7!important}
+.profile-game-history .profile-bet-status.won,.profile-game-history .profile-bet-status.cashed_out,.profile-game-history .profile-bet-status.paid{background:#123a2a!important;color:#8ce6b3!important}
+.profile-game-history .profile-bet-status.lost,.profile-game-history .profile-bet-status.failed{background:#3a2630!important;color:#f0a7b5!important}
+.admin-version-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(215,182,107,.35);border-radius:20px;background:#d7b66b12;color:#e7c77f;font-size:10px;font-weight:800;white-space:nowrap}
+.admin-version-chip b{color:#fff}
+@media(max-width:420px){
+ .menu-page .mb-arena-heading{align-items:flex-start!important}
+ .menu-page .mb-game-card{grid-template-columns:34px minmax(0,1fr)!important;gap:7px!important;padding:8px!important;min-height:70px!important}
+ .menu-page .mb-game-art{width:33px!important;height:33px!important}
+ .menu-page .mb-game-art img{width:26px!important;height:26px!important}
+ .menu-page .mb-game-arrow{display:none!important}
+ .menu-page .mb-game-info b{font-size:11px!important}
+ .menu-page .mb-game-info small{font-size:8px!important}
+}

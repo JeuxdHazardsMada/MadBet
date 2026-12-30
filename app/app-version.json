@@ -1,1 +1,6 @@
-{"version":"3.2.8","build":"2026-12-30","name":"MadBet"}
+{
+  "version": "3.2.40",
+  "build": "2026-12-30",
+  "name": "MadBet",
+  "deployed_at": "2026-12-30T00:00:00.000Z"
+}
