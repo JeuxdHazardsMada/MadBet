@@ -3176,24 +3176,21 @@ body.native-game-open{overflow:hidden!important}
 @media(max-width:600px){.native-game-room .native-live-stage{min-height:270px;padding:15px!important}.mb-scene{gap:12px}.scene-side{min-width:95px}.native-game-room .native-game-form{grid-template-columns:1fr}.native-game-room .native-game-actions{grid-template-columns:1fr 1fr}.baccarat-hand{padding:14px 5px}.plinko-board{width:52%}}
 @media(prefers-reduced-motion:reduce){.native-game-room *{animation:none!important;transition:none!important}}
 
+/* MadBet 3.1.3 — Découvrir catalogue search and category filters */
+.discover-catalogue-tools{display:grid;gap:11px;margin:18px 0 4px;padding:13px;border:1px solid rgba(219,184,117,.2);border-radius:18px;background:linear-gradient(145deg,rgba(24,31,29,.96),rgba(11,16,16,.98));box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.discover-search{display:flex;align-items:center;gap:10px;min-height:47px;padding:0 13px;border:1px solid rgba(217,185,119,.24);border-radius:12px;background:#090f10;color:#e5c780}
+.discover-search>span{font-size:25px;line-height:1}.discover-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:600 13px/1.3 inherit}.discover-search input::placeholder{color:#82908a}.discover-search kbd{display:grid;place-items:center;width:25px;height:25px;border:1px solid #39453d;border-radius:7px;color:#b9c4bc;font-size:16px}
+.discover-filter-row{display:flex;gap:7px;overflow-x:auto;padding:1px 0 3px;scrollbar-width:thin;scrollbar-color:#75613b transparent}.discover-filter-row button{display:flex;align-items:center;gap:7px;flex:0 0 auto;min-height:34px;padding:7px 11px;border:1px solid #34423a;border-radius:20px;background:#151d19;color:#c3cec5;font-size:10px;font-weight:850;white-space:nowrap;cursor:pointer}.discover-filter-row button b{display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#26342b;color:#b9c9bc;font-size:9px}.discover-filter-row button.is-active{border-color:#d5b46f;background:linear-gradient(110deg,#d7b56e,#a77e3c);color:#17150f;box-shadow:0 5px 15px rgba(183,143,68,.18)}.discover-filter-row button.is-active b{background:#19170f;color:#f1d99d}
+.discover-results-count{margin:0 2px;color:#8e9d93;font-size:9px;letter-spacing:.06em}.discover-results-count[data-empty="true"]{color:#e6a2a2}.native-games-catalogue [data-discover-category][hidden],.native-games-catalogue [data-native-game][hidden]{display:none!important}
+@media(min-width:700px){.discover-catalogue-tools{padding:15px 17px}.discover-filter-row{flex-wrap:wrap;overflow:visible}}
+@media(max-width:380px){.discover-catalogue-tools{padding:10px}.discover-filter-row button{font-size:9px;padding:7px 9px}}
 
-/* MadBet 3.1.5 — filtres de l'historique du portefeuille */
-.profile-premium .cash-history-filters{display:flex;gap:8px;overflow-x:auto;padding:3px 0 12px;scrollbar-width:thin;}
-.profile-premium .cash-history-filters button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:34px;padding:7px 12px;border:1px solid #315b40;border-radius:20px;background:#13251a;color:#d5ebdc;font-size:11px;font-weight:800;}
-.profile-premium .cash-history-filters button b{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#254b32;color:#aaffc3;font-size:10px;}
-.profile-premium .cash-history-filters button.is-active{border-color:#55e88b;background:#1d5733;color:#fff;}
-.profile-premium .cash-history-results{display:grid;gap:9px;}
-.profile-premium .cash-transaction{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #294b35;border-radius:13px;background:linear-gradient(135deg,#14271b,#101b14);}
-.profile-premium .cash-transaction-main{display:grid;gap:4px;min-width:0;}
-.profile-premium .cash-transaction-main strong{color:#f1fff5;font-size:12px;overflow-wrap:anywhere;}
-.profile-premium .cash-transaction-main small{color:#b6cdbd;font-size:10px;line-height:1.4;overflow-wrap:anywhere;}
-.profile-premium .cash-transaction-main .cash-transaction-note{color:#e5d49d;}
-.profile-premium .cash-transaction-side{display:grid;justify-items:end;gap:6px;flex:0 0 auto;}
-.profile-premium .cash-transaction-side>b{color:#fff;font-size:12px;font-variant-numeric:tabular-nums;}
-.profile-premium .cash-status{padding:4px 7px;border-radius:20px;font-size:9px;font-weight:850;white-space:nowrap;}
-.profile-premium .cash-status.status-approved{background:#153d28;color:#8dffb2;}
-.profile-premium .cash-status.status-rejected{background:#482126;color:#ffb4bb;}
-.profile-premium .cash-status.status-pending{background:#44371b;color:#ffe49b;}
-.profile-premium .cash-history-footnote{margin:12px 0 0;color:#a9c2b1;font-size:10px;line-height:1.5;}
-.profile-premium .cash-history-retry{display:block;margin-top:10px;padding:8px 12px;border:1px solid #4b9b66;border-radius:9px;background:#173d27;color:#eaffef;font-weight:800;}
-@media(max-width:360px){.profile-premium .cash-transaction{align-items:flex-start;flex-direction:column}.profile-premium .cash-transaction-side{display:flex;align-items:center;justify-items:start;width:100%;justify-content:space-between;}}
+/* MadBet 3.1.7 — admin cash request filters */
+.admin-cash-tools{display:grid;gap:10px;margin:0 0 14px;padding:12px;border:1px solid rgba(185,205,187,.16);border-radius:14px;background:rgba(10,17,13,.42)}
+.admin-cash-search{width:100%;min-height:42px;padding:10px 12px;border:1px solid #405448;border-radius:10px;background:#101914;color:#f4f7f3;font:inherit;outline:none}
+.admin-cash-search:focus-visible,.admin-cash-filter:focus-visible{outline:2px solid #d9b85e;outline-offset:2px}
+.admin-cash-filter-row{display:flex;flex-wrap:wrap;gap:7px}
+.admin-cash-filter{min-height:34px;padding:7px 13px;border:1px solid #405448;border-radius:999px;background:#1b2820;color:#dce6dc;font-size:12px;font-weight:700;cursor:pointer}
+.admin-cash-filter.is-active{border-color:#d5b65d;background:#d5b65d;color:#172017}
+.admin-cash-count{color:#aebcaf;font-size:11px}
+@media(max-width:520px){.admin-cash-tools{padding:10px}.admin-cash-filter{flex:1;min-width:82px}}

@@ -1,0 +1,9 @@
+MADBET 3.1.7 — ADMIN / CAISSE
+
+- Ajout d’une recherche locale dans les demandes de dépôts et retraits en attente.
+- Ajout de filtres Toutes / Dépôts / Retraits.
+- Ajout du compteur de demandes affichées.
+- Les actions de validation et de refus existantes sont conservées et restent reliées aux RPC existantes.
+- Aucun changement de schéma SQL, d’API, de portefeuille ou de logique de paiement.
+
+Validation : vérification syntaxique Node.js des deux fichiers JavaScript et contrôle de l’archive patch.

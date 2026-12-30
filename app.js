@@ -744,14 +744,21 @@ async function updateAdminUser(user, patch) {
     await loadAdminOverview();
   } catch(error) { showNotice(`Modification impossible : ${error.message}`,'error'); }
 }
-async function loadAdminCashRequests(){
-  const box=$('#adminCashRequests');if(!box||!canOpenAdmin())return;
-  box.replaceChildren(adminNode('p','empty','Chargement des demandes…'));
-  const {data,error}=await sb.rpc('klsbet_admin_cash_requests');
-  if(error){box.replaceChildren(adminNode('p','empty',`Demandes indisponibles : ${error.message}`));return;}
-  if(!Array.isArray(data)||!data.length){box.replaceChildren(adminNode('p','empty','Aucune demande en attente.'));return;}
+let adminCashRequestsCache=[];
+let adminCashFilter='all';
+function renderAdminCashRequests(){
+  const box=$('#adminCashRequests');if(!box)return;
+  const query=($('#adminCashSearch')?.value||'').trim().toLocaleLowerCase('fr');
+  const filtered=adminCashRequestsCache.filter(tx=>{
+    const kind=tx.kind==='deposit'?'deposit':'withdrawal';
+    const matchesKind=adminCashFilter==='all'||adminCashFilter===kind;
+    const haystack=[tx.full_name,tx.email,tx.reference,tx.phone,tx.account_name,tx.method].filter(Boolean).join(' ').toLocaleLowerCase('fr');
+    return matchesKind&&(!query||haystack.includes(query));
+  });
+  const count=$('#adminCashCount');if(count)count.textContent=`${filtered.length} demande${filtered.length===1?'':'s'} affichée${filtered.length===1?'':'s'} / ${adminCashRequestsCache.length}`;
   box.replaceChildren();
-  data.forEach(tx=>{
+  if(!filtered.length){box.append(adminNode('p','empty',adminCashRequestsCache.length?'Aucune demande ne correspond au filtre.':'Aucune demande en attente.'));return;}
+  filtered.forEach(tx=>{
     const row=adminNode('article','admin-cash-card');
     row.append(adminNode('strong','',`${tx.kind==='deposit'?'DÉPÔT':'RETRAIT'} · ${cashMethodLabel(tx.method)} · ${cashFormat(tx.amount)}`));
     row.append(adminNode('small','',`${tx.full_name||'Utilisateur'} · ${tx.email||''}`));
@@ -764,6 +771,27 @@ async function loadAdminCashRequests(){
     reject.addEventListener('click',()=>reviewCashRequest(tx,'rejected'));
     actions.append(approve,reject);row.append(actions);box.append(row);
   });
+}
+async function loadAdminCashRequests(){
+  const box=$('#adminCashRequests');if(!box||!canOpenAdmin())return;
+  box.replaceChildren(adminNode('p','empty','Chargement des demandes…'));
+  const {data,error}=await sb.rpc('klsbet_admin_cash_requests');
+  if(error){box.replaceChildren(adminNode('p','empty',`Demandes indisponibles : ${error.message}`));return;}
+  adminCashRequestsCache=Array.isArray(data)?data:[];
+  renderAdminCashRequests();
+}
+function initAdminCashFilters(){
+  const box=$('#adminCashRequests');if(!box||box.dataset.filtersReady==='true')return;
+  box.dataset.filtersReady='true';
+  const tools=adminNode('div','admin-cash-tools');
+  const search=adminNode('input','admin-cash-search');search.id='adminCashSearch';search.type='search';search.placeholder='Rechercher nom, e-mail, référence…';search.setAttribute('aria-label','Rechercher une demande de dépôt ou retrait');
+  const filters=adminNode('div','admin-cash-filter-row');filters.setAttribute('role','group');filters.setAttribute('aria-label','Filtrer les demandes');
+  [['all','Toutes'],['deposit','Dépôts'],['withdrawal','Retraits']].forEach(([value,label])=>{
+    const button=adminNode('button',`admin-cash-filter${value==='all'?' is-active':''}`,label);button.type='button';button.dataset.cashFilter=value;button.setAttribute('aria-pressed',String(value==='all'));
+    button.addEventListener('click',()=>{adminCashFilter=value;filters.querySelectorAll('button').forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});renderAdminCashRequests();});filters.append(button);
+  });
+  const count=adminNode('small','admin-cash-count','0 demande affichée');count.id='adminCashCount';
+  tools.append(search,filters,count);box.parentNode.insertBefore(tools,box);search.addEventListener('input',renderAdminCashRequests);
 }
 async function reviewCashRequest(tx,decision){
   if(!canOpenAdmin())return;
@@ -798,6 +826,7 @@ function renderAdminGameTables(){
 }
 
 async function loadAdminOverview(searchValue) {
+  initAdminCashFilters();
   if(!canOpenAdmin()) return showNotice('Accès réservé aux administrateurs.','error');
   const feedback=$('#adminFeedback'), stats=$('#adminStats'), users=$('#adminUsers'), audit=$('#adminAudit');
   renderAdminGameTables();
@@ -1001,30 +1030,10 @@ async function loadProfileGameStats() {
 
 async function loadCashTransactionHistory() {
   const box=$('#cashTransactionHistory'); if(!box || !sb || !currentUser) return;
-  box.innerHTML='<p class="muted" role="status">Chargement de vos opérations…</p>';
   const {data,error}=await sb.from('cash_transactions').select('reference,kind,method,amount,status,created_at,admin_note').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
-  if(error){box.innerHTML=`<div class="payment-pending" role="alert">Historique indisponible : ${escapeHtml(error.message)} <button type="button" class="cash-history-retry" id="cashHistoryRetry">Réessayer</button></div>`;box.querySelector('#cashHistoryRetry')?.addEventListener('click',loadCashTransactionHistory);return;}
-  const rows=Array.isArray(data)?data:[];
-  if(!rows.length){box.innerHTML='<div class="empty-state">Aucune transaction pour le moment. Vos dépôts et retraits validés ou en attente apparaîtront ici.</div>';return;}
-  const safeDate=value=>{const date=value?new Date(value):null;return date&&!Number.isNaN(date.getTime())?date.toLocaleString('fr-FR'):'Date indisponible';};
-  const safeKind=tx=>tx.kind==='deposit'?'deposit':tx.kind==='withdraw'?'withdraw':'other';
-  const kindLabel=kind=>kind==='deposit'?'Dépôt':kind==='withdraw'?'Retrait':'Opération';
-  const renderRows=(filter='all')=>{
-    const filtered=filter==='all'?rows:rows.filter(tx=>safeKind(tx)===filter);
-    const items=filtered.map(tx=>{
-      const kind=safeKind(tx),status=String(tx.status||'pending').toLowerCase();
-      const statusClass=['approved','rejected','pending'].includes(status)?status:'pending';
-      const amount=Number(tx.amount);
-      return `<article class="cash-transaction"><div class="cash-transaction-main"><strong>${kindLabel(kind)} · ${escapeHtml(cashMethodLabel(tx.method))}</strong><small>${safeDate(tx.created_at)} · ${escapeHtml(tx.reference||'Référence indisponible')}</small>${tx.admin_note?`<small class="cash-transaction-note">Note : ${escapeHtml(tx.admin_note)}</small>`:''}</div><div class="cash-transaction-side"><b>${Number.isFinite(amount)?cashFormat(amount):'—'}</b><span class="cash-status status-${statusClass}">${escapeHtml(cashStatusLabel(status))}</span></div></article>`;
-    }).join('');
-    const list=box.querySelector('#cashTransactionRows');
-    if(list)list.innerHTML=items||'<div class="empty-state">Aucune opération dans cette catégorie.</div>';
-    box.querySelectorAll('[data-cash-history-filter]').forEach(button=>{const active=button.dataset.cashHistoryFilter===filter;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
-  };
-  const deposits=rows.filter(tx=>safeKind(tx)==='deposit').length,withdrawals=rows.filter(tx=>safeKind(tx)==='withdraw').length;
-  box.innerHTML=`<div class="cash-history-filters" role="group" aria-label="Filtrer les opérations"><button type="button" class="is-active" data-cash-history-filter="all" aria-pressed="true">Tout <b>${rows.length}</b></button><button type="button" data-cash-history-filter="deposit" aria-pressed="false">Dépôts <b>${deposits}</b></button><button type="button" data-cash-history-filter="withdraw" aria-pressed="false">Retraits <b>${withdrawals}</b></button></div><div class="cash-history-results" id="cashTransactionRows" aria-live="polite"></div><p class="cash-history-footnote">Les 50 opérations les plus récentes sont affichées. Le statut est mis à jour après traitement par l’administration.</p>`;
-  box.querySelectorAll('[data-cash-history-filter]').forEach(button=>button.addEventListener('click',()=>renderRows(button.dataset.cashHistoryFilter)));
-  renderRows();
+  if(error){box.textContent=`Historique indisponible : ${error.message}`;return;}
+  if(!data?.length){box.innerHTML='<div class="empty-state">Aucune transaction pour le moment.</div>';return;}
+  box.innerHTML=data.map(tx=>`<article class="cash-transaction"><div><strong>${tx.kind==='deposit'?'Dépôt':'Retrait'} · ${cashMethodLabel(tx.method)}</strong><small>${new Date(tx.created_at).toLocaleString('fr-FR')} · ${escapeHtml(tx.reference)}</small>${tx.admin_note?`<small>Note : ${escapeHtml(tx.admin_note)}</small>`:''}</div><div class="cash-transaction-side"><b>${cashFormat(tx.amount)}</b><span class="cash-status status-${tx.status}">${cashStatusLabel(tx.status)}</span></div></article>`).join('');
 }
 function returnToProfileHome() {
   const panel=$('#profilePanel');
@@ -2300,7 +2309,40 @@ document.addEventListener('click',async event=>{
  const categoryMeta={tables:['01','TABLES DE CASINO','Roulette, cartes et stratégie','Jeux de table'],instant:['02','JEUX INSTANTANÉS','Des manches rapides et animées','Instant'],slots:['03','MACHINES À SOUS','Rouleaux, symboles et jackpots','Slots'],chance:['04','JEUX DE CHANCE','La roue et ses secteurs','Chance'],live:['05','LIVE CASINO','Tables avec croupier en direct','Live']};
  if(rootGrid&&!Object.values(grids).some(Boolean)){
    rootGrid.classList.add('native-games-catalogue');
-   rootGrid.innerHTML=Object.entries(categoryMeta).map(([key,meta])=>{const list=games.filter(g=>g[5]===key);return `<section class="discover-category discover-category-${key}"><header class="discover-category-head"><span>${meta[0]}</span><div><small>UNIVERS MADBET</small><h3>${meta[1]}</h3><p>${meta[2]}</p></div><b>${String(list.length).padStart(2,'0')}</b></header><div class="discover-category-grid">${list.map(card).join('')}</div></section>`;}).join('');
+   rootGrid.innerHTML=Object.entries(categoryMeta).map(([key,meta])=>{const list=games.filter(g=>g[5]===key);return `<section class="discover-category discover-category-${key}" data-discover-category="${key}"><header class="discover-category-head"><span>${meta[0]}</span><div><small>UNIVERS MADBET</small><h3>${meta[1]}</h3><p>${meta[2]}</p></div><b>${String(list.length).padStart(2,'0')}</b></header><div class="discover-category-grid">${list.map(card).join('')}</div></section>`;}).join('');
+   const toolbar=document.createElement('section');
+   toolbar.className='discover-catalogue-tools';
+   toolbar.setAttribute('aria-label','Recherche et filtres des jeux');
+   toolbar.innerHTML=`<label class="discover-search"><span aria-hidden="true">⌕</span><input type="search" id="discoverGameSearch" placeholder="Rechercher un jeu…" autocomplete="off" aria-label="Rechercher un jeu"><kbd>⌕</kbd></label><div class="discover-filter-row" role="group" aria-label="Filtrer par catégorie"><button type="button" class="is-active" data-discover-filter="all" aria-pressed="true">Tous les jeux <b>11</b></button><button type="button" data-discover-filter="tables" aria-pressed="false">Tables <b>3</b></button><button type="button" data-discover-filter="instant" aria-pressed="false">Instantanés <b>2</b></button><button type="button" data-discover-filter="slots" aria-pressed="false">Slots <b>3</b></button><button type="button" data-discover-filter="chance" aria-pressed="false">Chance <b>1</b></button><button type="button" data-discover-filter="live" aria-pressed="false">Live <b>2</b></button></div><p class="discover-results-count" id="discoverResultsCount" aria-live="polite">11 expériences disponibles</p>`;
+   rootGrid.parentNode.insertBefore(toolbar,rootGrid);
+   const search=toolbar.querySelector('#discoverGameSearch');
+   const count=toolbar.querySelector('#discoverResultsCount');
+   let selectedCategory='all';
+   const applyCatalogueFilter=()=>{
+     const query=(search.value||'').trim().toLocaleLowerCase('fr');
+     let visible=0;
+     rootGrid.querySelectorAll('[data-discover-category]').forEach(section=>{
+       const category=section.dataset.discoverCategory;
+       const categoryMatches=selectedCategory==='all'||selectedCategory===category;
+       let categoryVisible=0;
+       section.querySelectorAll('[data-native-game]').forEach(tile=>{
+         const matches=categoryMatches&&(!query||tile.textContent.toLocaleLowerCase('fr').includes(query));
+         tile.hidden=!matches;
+         if(matches){visible++;categoryVisible++;}
+       });
+       section.hidden=categoryVisible===0;
+     });
+     count.textContent=visible===1?'1 expérience disponible':`${visible} expériences disponibles`;
+     count.dataset.empty=String(visible===0);
+   };
+   search.addEventListener('input',applyCatalogueFilter);
+   toolbar.querySelectorAll('[data-discover-filter]').forEach(button=>button.addEventListener('click',()=>{
+     selectedCategory=button.dataset.discoverFilter;
+     toolbar.querySelectorAll('[data-discover-filter]').forEach(item=>{
+       const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));
+     });
+     applyCatalogueFilter();
+   }));
  } else {
    games.forEach(g=>{const host=grids[g[5]];if(host)host.insertAdjacentHTML('beforeend',card(g));});
  }
