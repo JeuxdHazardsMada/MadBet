@@ -1,0 +1,8 @@
+MADBET 3.1.5 — HISTORIQUE PORTEFEUILLE
+
+- Ajout de filtres Tout / Dépôts / Retraits sur l'historique des transactions.
+- Affichage des compteurs de chaque catégorie.
+- États de chargement, liste vide et erreur avec action Réessayer.
+- Sécurisation de l'affichage des champs issus des transactions (échappement HTML, statut borné).
+- Affichage tolérant des dates et montants invalides.
+- Aucun changement de schéma, d'API, de logique de paiement ou de validation administrative.

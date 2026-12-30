@@ -1001,10 +1001,30 @@ async function loadProfileGameStats() {
 
 async function loadCashTransactionHistory() {
   const box=$('#cashTransactionHistory'); if(!box || !sb || !currentUser) return;
+  box.innerHTML='<p class="muted" role="status">Chargement de vos opérations…</p>';
   const {data,error}=await sb.from('cash_transactions').select('reference,kind,method,amount,status,created_at,admin_note').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
-  if(error){box.textContent=`Historique indisponible : ${error.message}`;return;}
-  if(!data?.length){box.innerHTML='<div class="empty-state">Aucune transaction pour le moment.</div>';return;}
-  box.innerHTML=data.map(tx=>`<article class="cash-transaction"><div><strong>${tx.kind==='deposit'?'Dépôt':'Retrait'} · ${cashMethodLabel(tx.method)}</strong><small>${new Date(tx.created_at).toLocaleString('fr-FR')} · ${escapeHtml(tx.reference)}</small>${tx.admin_note?`<small>Note : ${escapeHtml(tx.admin_note)}</small>`:''}</div><div class="cash-transaction-side"><b>${cashFormat(tx.amount)}</b><span class="cash-status status-${tx.status}">${cashStatusLabel(tx.status)}</span></div></article>`).join('');
+  if(error){box.innerHTML=`<div class="payment-pending" role="alert">Historique indisponible : ${escapeHtml(error.message)} <button type="button" class="cash-history-retry" id="cashHistoryRetry">Réessayer</button></div>`;box.querySelector('#cashHistoryRetry')?.addEventListener('click',loadCashTransactionHistory);return;}
+  const rows=Array.isArray(data)?data:[];
+  if(!rows.length){box.innerHTML='<div class="empty-state">Aucune transaction pour le moment. Vos dépôts et retraits validés ou en attente apparaîtront ici.</div>';return;}
+  const safeDate=value=>{const date=value?new Date(value):null;return date&&!Number.isNaN(date.getTime())?date.toLocaleString('fr-FR'):'Date indisponible';};
+  const safeKind=tx=>tx.kind==='deposit'?'deposit':tx.kind==='withdraw'?'withdraw':'other';
+  const kindLabel=kind=>kind==='deposit'?'Dépôt':kind==='withdraw'?'Retrait':'Opération';
+  const renderRows=(filter='all')=>{
+    const filtered=filter==='all'?rows:rows.filter(tx=>safeKind(tx)===filter);
+    const items=filtered.map(tx=>{
+      const kind=safeKind(tx),status=String(tx.status||'pending').toLowerCase();
+      const statusClass=['approved','rejected','pending'].includes(status)?status:'pending';
+      const amount=Number(tx.amount);
+      return `<article class="cash-transaction"><div class="cash-transaction-main"><strong>${kindLabel(kind)} · ${escapeHtml(cashMethodLabel(tx.method))}</strong><small>${safeDate(tx.created_at)} · ${escapeHtml(tx.reference||'Référence indisponible')}</small>${tx.admin_note?`<small class="cash-transaction-note">Note : ${escapeHtml(tx.admin_note)}</small>`:''}</div><div class="cash-transaction-side"><b>${Number.isFinite(amount)?cashFormat(amount):'—'}</b><span class="cash-status status-${statusClass}">${escapeHtml(cashStatusLabel(status))}</span></div></article>`;
+    }).join('');
+    const list=box.querySelector('#cashTransactionRows');
+    if(list)list.innerHTML=items||'<div class="empty-state">Aucune opération dans cette catégorie.</div>';
+    box.querySelectorAll('[data-cash-history-filter]').forEach(button=>{const active=button.dataset.cashHistoryFilter===filter;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
+  };
+  const deposits=rows.filter(tx=>safeKind(tx)==='deposit').length,withdrawals=rows.filter(tx=>safeKind(tx)==='withdraw').length;
+  box.innerHTML=`<div class="cash-history-filters" role="group" aria-label="Filtrer les opérations"><button type="button" class="is-active" data-cash-history-filter="all" aria-pressed="true">Tout <b>${rows.length}</b></button><button type="button" data-cash-history-filter="deposit" aria-pressed="false">Dépôts <b>${deposits}</b></button><button type="button" data-cash-history-filter="withdraw" aria-pressed="false">Retraits <b>${withdrawals}</b></button></div><div class="cash-history-results" id="cashTransactionRows" aria-live="polite"></div><p class="cash-history-footnote">Les 50 opérations les plus récentes sont affichées. Le statut est mis à jour après traitement par l’administration.</p>`;
+  box.querySelectorAll('[data-cash-history-filter]').forEach(button=>button.addEventListener('click',()=>renderRows(button.dataset.cashHistoryFilter)));
+  renderRows();
 }
 function returnToProfileHome() {
   const panel=$('#profilePanel');
@@ -2280,49 +2300,7 @@ document.addEventListener('click',async event=>{
  const categoryMeta={tables:['01','TABLES DE CASINO','Roulette, cartes et stratégie','Jeux de table'],instant:['02','JEUX INSTANTANÉS','Des manches rapides et animées','Instant'],slots:['03','MACHINES À SOUS','Rouleaux, symboles et jackpots','Slots'],chance:['04','JEUX DE CHANCE','La roue et ses secteurs','Chance'],live:['05','LIVE CASINO','Tables avec croupier en direct','Live']};
  if(rootGrid&&!Object.values(grids).some(Boolean)){
    rootGrid.classList.add('native-games-catalogue');
-   rootGrid.innerHTML=Object.entries(categoryMeta).map(([key,meta])=>{const list=games.filter(g=>g[5]===key);return `<section class="discover-category discover-category-${key}" data-discover-category="${key}"><header class="discover-category-head"><span>${meta[0]}</span><div><small>UNIVERS MADBET</small><h3>${meta[1]}</h3><p>${meta[2]}</p></div><b>${String(list.length).padStart(2,'0')}</b></header><div class="discover-category-grid">${list.map(card).join('')}</div></section>`;}).join('');
-   const toolbar=document.createElement('section');
-   toolbar.className='discover-catalogue-tools';
-   toolbar.setAttribute('aria-label','Recherche et filtres des jeux');
-   toolbar.innerHTML=`<label class="discover-search"><span aria-hidden="true">⌕</span><input type="search" id="discoverGameSearch" placeholder="Rechercher un jeu…" autocomplete="off" aria-label="Rechercher un jeu"><button type="button" class="discover-search-clear" id="discoverSearchClear" aria-label="Effacer la recherche" hidden>×</button></label><div class="discover-filter-row" role="group" aria-label="Filtrer par catégorie"><button type="button" class="is-active" data-discover-filter="all" aria-pressed="true">Tous les jeux <b>0</b></button><button type="button" data-discover-filter="tables" aria-pressed="false">Tables <b>0</b></button><button type="button" data-discover-filter="instant" aria-pressed="false">Instantanés <b>0</b></button><button type="button" data-discover-filter="slots" aria-pressed="false">Slots <b>0</b></button><button type="button" data-discover-filter="chance" aria-pressed="false">Chance <b>0</b></button><button type="button" data-discover-filter="live" aria-pressed="false">Live <b>0</b></button></div><p class="discover-results-count" id="discoverResultsCount" aria-live="polite"></p><div class="discover-empty-state" id="discoverEmptyState" hidden><span aria-hidden="true">⌕</span><strong>Aucun jeu trouvé</strong><p>Essayez un autre nom ou réinitialisez les filtres.</p><button type="button" id="discoverResetFilters">Réinitialiser la recherche</button></div>`;
-   rootGrid.parentNode.insertBefore(toolbar,rootGrid);
-   const search=toolbar.querySelector('#discoverGameSearch');
-   const count=toolbar.querySelector('#discoverResultsCount');
-   const clearSearch=toolbar.querySelector('#discoverSearchClear');
-   const emptyState=toolbar.querySelector('#discoverEmptyState');
-   const filterButtons=[...toolbar.querySelectorAll('[data-discover-filter]')];
-   const categoryCounts=Object.fromEntries([...rootGrid.querySelectorAll('[data-discover-category]')].map(section=>[section.dataset.discoverCategory,section.querySelectorAll('[data-native-game]').length]));
-   filterButtons.forEach(button=>{const key=button.dataset.discoverFilter;button.querySelector('b').textContent=key==='all'?Object.values(categoryCounts).reduce((sum,n)=>sum+n,0):(categoryCounts[key]||0);});
-   let selectedCategory='all';
-   const applyCatalogueFilter=()=>{
-     const query=(search.value||'').trim().toLocaleLowerCase('fr');
-     let visible=0;
-     rootGrid.querySelectorAll('[data-discover-category]').forEach(section=>{
-       const category=section.dataset.discoverCategory;
-       const categoryMatches=selectedCategory==='all'||selectedCategory===category;
-       let categoryVisible=0;
-       section.querySelectorAll('[data-native-game]').forEach(tile=>{
-         const matches=(!query||tile.textContent.toLocaleLowerCase('fr').includes(query));
-         tile.hidden=!(categoryMatches&&matches);
-         if(matches)categoryVisible++;
-         if(categoryMatches&&matches)visible++;
-       });
-       section.hidden=categoryVisible===0||!categoryMatches;
-     });
-     count.textContent=visible===1?'1 expérience disponible':`${visible} expériences disponibles`;
-     count.dataset.empty=String(visible===0);
-     emptyState.hidden=visible!==0;
-     clearSearch.hidden=!query;
-   };
-   search.addEventListener('input',applyCatalogueFilter);
-   clearSearch.addEventListener('click',()=>{search.value='';search.focus();applyCatalogueFilter();});
-   toolbar.querySelector('#discoverResetFilters').addEventListener('click',()=>{search.value='';selectedCategory='all';filterButtons.forEach(button=>{const active=button.dataset.discoverFilter==='all';button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});applyCatalogueFilter();search.focus();});
-   filterButtons.forEach(button=>button.addEventListener('click',()=>{
-     selectedCategory=button.dataset.discoverFilter;
-     filterButtons.forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});
-     applyCatalogueFilter();
-   }));
-   applyCatalogueFilter();
+   rootGrid.innerHTML=Object.entries(categoryMeta).map(([key,meta])=>{const list=games.filter(g=>g[5]===key);return `<section class="discover-category discover-category-${key}"><header class="discover-category-head"><span>${meta[0]}</span><div><small>UNIVERS MADBET</small><h3>${meta[1]}</h3><p>${meta[2]}</p></div><b>${String(list.length).padStart(2,'0')}</b></header><div class="discover-category-grid">${list.map(card).join('')}</div></section>`;}).join('');
  } else {
    games.forEach(g=>{const host=grids[g[5]];if(host)host.insertAdjacentHTML('beforeend',card(g));});
  }
