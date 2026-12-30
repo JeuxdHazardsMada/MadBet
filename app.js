@@ -2280,7 +2280,40 @@ document.addEventListener('click',async event=>{
  const categoryMeta={tables:['01','TABLES DE CASINO','Roulette, cartes et stratégie','Jeux de table'],instant:['02','JEUX INSTANTANÉS','Des manches rapides et animées','Instant'],slots:['03','MACHINES À SOUS','Rouleaux, symboles et jackpots','Slots'],chance:['04','JEUX DE CHANCE','La roue et ses secteurs','Chance'],live:['05','LIVE CASINO','Tables avec croupier en direct','Live']};
  if(rootGrid&&!Object.values(grids).some(Boolean)){
    rootGrid.classList.add('native-games-catalogue');
-   rootGrid.innerHTML=Object.entries(categoryMeta).map(([key,meta])=>{const list=games.filter(g=>g[5]===key);return `<section class="discover-category discover-category-${key}"><header class="discover-category-head"><span>${meta[0]}</span><div><small>UNIVERS MADBET</small><h3>${meta[1]}</h3><p>${meta[2]}</p></div><b>${String(list.length).padStart(2,'0')}</b></header><div class="discover-category-grid">${list.map(card).join('')}</div></section>`;}).join('');
+   rootGrid.innerHTML=Object.entries(categoryMeta).map(([key,meta])=>{const list=games.filter(g=>g[5]===key);return `<section class="discover-category discover-category-${key}" data-discover-category="${key}"><header class="discover-category-head"><span>${meta[0]}</span><div><small>UNIVERS MADBET</small><h3>${meta[1]}</h3><p>${meta[2]}</p></div><b>${String(list.length).padStart(2,'0')}</b></header><div class="discover-category-grid">${list.map(card).join('')}</div></section>`;}).join('');
+   const toolbar=document.createElement('section');
+   toolbar.className='discover-catalogue-tools';
+   toolbar.setAttribute('aria-label','Recherche et filtres des jeux');
+   toolbar.innerHTML=`<label class="discover-search"><span aria-hidden="true">⌕</span><input type="search" id="discoverGameSearch" placeholder="Rechercher un jeu…" autocomplete="off" aria-label="Rechercher un jeu"><kbd>⌕</kbd></label><div class="discover-filter-row" role="group" aria-label="Filtrer par catégorie"><button type="button" class="is-active" data-discover-filter="all" aria-pressed="true">Tous les jeux <b>11</b></button><button type="button" data-discover-filter="tables" aria-pressed="false">Tables <b>3</b></button><button type="button" data-discover-filter="instant" aria-pressed="false">Instantanés <b>2</b></button><button type="button" data-discover-filter="slots" aria-pressed="false">Slots <b>3</b></button><button type="button" data-discover-filter="chance" aria-pressed="false">Chance <b>1</b></button><button type="button" data-discover-filter="live" aria-pressed="false">Live <b>2</b></button></div><p class="discover-results-count" id="discoverResultsCount" aria-live="polite">11 expériences disponibles</p>`;
+   rootGrid.parentNode.insertBefore(toolbar,rootGrid);
+   const search=toolbar.querySelector('#discoverGameSearch');
+   const count=toolbar.querySelector('#discoverResultsCount');
+   let selectedCategory='all';
+   const applyCatalogueFilter=()=>{
+     const query=(search.value||'').trim().toLocaleLowerCase('fr');
+     let visible=0;
+     rootGrid.querySelectorAll('[data-discover-category]').forEach(section=>{
+       const category=section.dataset.discoverCategory;
+       const categoryMatches=selectedCategory==='all'||selectedCategory===category;
+       let categoryVisible=0;
+       section.querySelectorAll('[data-native-game]').forEach(tile=>{
+         const matches=categoryMatches&&(!query||tile.textContent.toLocaleLowerCase('fr').includes(query));
+         tile.hidden=!matches;
+         if(matches){visible++;categoryVisible++;}
+       });
+       section.hidden=categoryVisible===0;
+     });
+     count.textContent=visible===1?'1 expérience disponible':`${visible} expériences disponibles`;
+     count.dataset.empty=String(visible===0);
+   };
+   search.addEventListener('input',applyCatalogueFilter);
+   toolbar.querySelectorAll('[data-discover-filter]').forEach(button=>button.addEventListener('click',()=>{
+     selectedCategory=button.dataset.discoverFilter;
+     toolbar.querySelectorAll('[data-discover-filter]').forEach(item=>{
+       const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));
+     });
+     applyCatalogueFilter();
+   }));
  } else {
    games.forEach(g=>{const host=grids[g[5]];if(host)host.insertAdjacentHTML('beforeend',card(g));});
  }
