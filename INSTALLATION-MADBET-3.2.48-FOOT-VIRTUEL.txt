@@ -1,0 +1,32 @@
+MADBET 3.2.48 — FOOT VIRTUEL
+
+FICHIERS MODIFIÉS UNIQUEMENT
+- index.html
+- app.js
+- styles.css
+- src/routes/virtual.js
+- package.json
+- app-version.json
+- app/app-version.json
+
+CHANGEMENTS
+- Calendrier glissant : cinq matchs à venir par compétition, avec renouvellement sur des créneaux de deux minutes.
+- Historique des cinq dernières rencontres terminées par compétition.
+- Marchés virtuels supplémentaires : totaux 1,5/2,5/3,5, buts par équipe, pair/impair, en plus du 1X2, double chance et BTTS.
+- Événements virtuels horodatés et suivi du score dans l'interface de détail.
+- Actualisation automatique des matchs et fermeture de la fiche dix secondes après la fin du match.
+- Builder Bet : plusieurs sélections sur un même match sont acceptées uniquement lorsque Builder Bet est activé pour ce match.
+- Validation des sélections et calcul du coupon côté serveur ; règlement des tickets via les RPC de règlement déjà présentes.
+
+INSTALLATION
+1. Fusionner les fichiers du ZIP dans le dépôt MadBet en conservant les chemins.
+2. Déployer le frontend (Cloudflare) et redéployer le backend Node/Render afin que src/routes/virtual.js soit actif.
+3. Vérifier que le backend possède SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY (ou SUPABASE_SECRET_KEY), et que les RPC klsbet_virtual_v5_place_bet_service et klsbet_virtual_v6_settle_ticket_service existent.
+4. Vérifier que le mécanisme de règlement planifié déjà configuré est actif. Le règlement ne doit jamais être simulé côté navigateur.
+5. Tester avec un compte de test et une mise minimale avant toute utilisation réelle.
+
+LIMITES IMPORTANTES
+- Foot Virtuel reste un moteur de matchs virtuels générés par MadBet : ce ne sont pas des matchs réels, ni un flux vidéo réel.
+- Les événements de match sont des événements virtuels calculés par le moteur.
+- Les sélections Builder Bet d'un même match sont combinées par multiplication des cotes individuelles dans cette version. Comme ces marchés peuvent être corrélés, cette méthode doit être remplacée par un moteur de tarification corrélée validé avant d'autoriser des mises réelles sur les Builder Bet multi-sélections d'un même match.
+- Le code source du RPC SQL de placement/règlement n'étant pas inclus dans le ZIP de base, son comportement exact et les permissions de production doivent être vérifiés dans le projet Supabase avant de considérer les paiements comme certifiés.
