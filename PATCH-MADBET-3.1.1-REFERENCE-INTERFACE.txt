@@ -1,0 +1,23 @@
+MADBET 3.1.1 — PATCH INTERFACE DE REFERENCE
+
+Base utilisée : MadBet-main.zip fourni le 30/12/2026.
+
+Fichiers modifiés :
+- styles.css
+- app/styles.css
+- index.html
+- app/index.html
+
+Contenu :
+- Nouvelle couche de style globale inspirée des captures fournies : fond clair, surfaces blanches, actions rouges, accents verts.
+- Harmonisation du header, navigation basse, boutons, formulaires, cartes, pages Menu, Découvrir et Compte.
+- Pied de page vert et adaptation mobile/desktop.
+- Mise à jour de la version affichée et des paramètres de cache vers 3.1.1.
+
+Aucune API, clé Supabase, table, fonction SQL, logique de jeu ou règle de paiement n'a été modifiée.
+Les jeux qui dépendent encore d'un fournisseur/API externe restent dans leur état existant (attente du fournisseur).
+
+Installation :
+Remplacer les 4 fichiers aux mêmes chemins dans le dépôt/projet existant, puis redéployer le site et le worker Cloudflare selon le workflow habituel.
+
+Important : ce patch harmonise l'apparence générale et ne prétend pas reproduire chaque écran pixel par pixel. Vérifier les écrans authentifiés, les dialogues et les jeux après déploiement.
