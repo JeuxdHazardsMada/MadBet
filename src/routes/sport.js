@@ -15,3 +15,49 @@ router.get('/live',async(_req,res)=>{const hit=getCache('live',TTL.live);if(hit)
 router.get('/fixtures/:id',async(req,res)=>{const id=String(req.params.id);if(!/^\d{1,12}$/.test(id))return res.status(400).json({error:'Fixture ID tsy mety.'});const k='detail:'+id,hit=getCache(k,TTL.detail);if(hit)return res.json(hit);try{const p=await call('/fixtures',{id,timezone:'Indian/Antananarivo'});return res.json(putCache(k,{provider:'API-Football',fixture:p.response?.[0]||null}));}catch(e){return fail(res,e);}});
 router.get('/fixtures/:id/statistics',async(req,res)=>{const id=String(req.params.id);if(!/^\d{1,12}$/.test(id))return res.status(400).json({error:'Fixture ID tsy mety.'});const k='stats:'+id,hit=getCache(k,TTL.stats);if(hit)return res.json(hit);try{const p=await call('/fixtures/statistics',{fixture:id});return res.json(putCache(k,{provider:'API-Football',results:p.results||0,statistics:p.response||[],checkedAt:new Date().toISOString()}));}catch(e){return fail(res,e);}});
 export default router;
+
+// BALLDONTLIE NBA — separate provider; API key remains server-side.
+const BDL_BASE = 'https://api.balldontlie.io/v1';
+const BDL_KEY = () => (process.env.BALLDONTLIE_API_KEY || '').trim();
+const bdlRequestTimes = [];
+async function bdlCall(path, params = {}) {
+  const key = BDL_KEY();
+  if (!key) { const e = new Error('BALLDONTLIE_API_KEY tsy voafaritra ao amin’ny Render.'); e.status = 503; throw e; }
+  const now = Date.now();
+  while (bdlRequestTimes.length && now - bdlRequestTimes[0] >= 60000) bdlRequestTimes.shift();
+  if (bdlRequestTimes.length >= 5) { const e = new Error('Fetra ny fetra BALLDONTLIE Free (5 requêtes/min). Andraso kely dia avereno.'); e.status = 429; throw e; }
+  bdlRequestTimes.push(now);
+  const url = new URL(BDL_BASE + path);
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+  let response;
+  try { response = await fetch(url, { headers: { Authorization: key, Accept: 'application/json' }, signal: AbortSignal.timeout(12000) }); }
+  catch { const e = new Error('Tsy afaka mifandray amin’ny BALLDONTLIE.'); e.status = 502; throw e; }
+  const body = await response.json().catch(() => null);
+  if (!body) { const e = new Error('Valiny BALLDONTLIE tsy JSON.'); e.status = 502; throw e; }
+  if (!response.ok) {
+    const message = body.error || body.message || (response.status === 401 ? 'API key BALLDONTLIE tsy mety.' : `BALLDONTLIE HTTP ${response.status}`);
+    const e = new Error(message); e.status = response.status === 429 ? 429 : response.status === 401 ? 401 : 502; throw e;
+  }
+  return body;
+}
+router.get('/basketball/status', async (_req, res) => {
+  if (!BDL_KEY()) return res.status(503).json({ ok:false, provider:'BALLDONTLIE', error:'BALLDONTLIE_API_KEY tsy voafaritra ao amin’ny Render.' });
+  try { const p = await bdlCall('/teams', { per_page:1 }); return res.json({ ok:true, provider:'BALLDONTLIE', sport:'NBA', connected:Array.isArray(p.data), message:'Connexion BALLDONTLIE réussie.' }); }
+  catch (e) { return fail(res,e); }
+});
+router.get('/basketball/games', async (req, res) => {
+  const date = String(req.query.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date+'T00:00:00Z'))) return res.status(400).json({ ok:false, error:'Daty tsy mety. Ampiasao YYYY-MM-DD.' });
+  const perPage = Math.max(1, Math.min(100, Number(req.query.per_page) || 100));
+  const cacheKey = `bdl:games:${date}:${perPage}`; const cached = getCache(cacheKey, 45000); if (cached) return res.json(cached);
+  try {
+    const p = await bdlCall('/games', { 'dates[]': date, per_page: perPage });
+    return res.json(putCache(cacheKey, { ok:true, provider:'BALLDONTLIE', sport:'NBA', date, games:p.data || [], meta:p.meta || null, checkedAt:new Date().toISOString() }));
+  } catch (e) { return fail(res,e); }
+});
+router.get('/basketball/games/:id', async (req, res) => {
+  const id = String(req.params.id); if (!/^\d{1,12}$/.test(id)) return res.status(400).json({ ok:false, error:'Game ID tsy mety.' });
+  const cacheKey = `bdl:game:${id}`; const cached = getCache(cacheKey, 60000); if (cached) return res.json(cached);
+  try { const p = await bdlCall(`/games/${id}`); return res.json(putCache(cacheKey, { ok:true, provider:'BALLDONTLIE', game:p.data || null, checkedAt:new Date().toISOString() })); }
+  catch (e) { return fail(res,e); }
+});
