@@ -431,6 +431,8 @@ function openAuth(mode='login') {
   document.querySelectorAll('.auth-step').forEach((step,index)=>{step.classList.toggle('is-current',index===(mode==='verify'?2:mode==='register'?0:1));step.classList.toggle('is-complete',mode==='verify'&&index<2);});
   $('#authSubtitle').textContent = mode === 'register' ? 'Créez votre espace.' : mode === 'verify' ? 'Saisissez le code envoyé à votre adresse e-mail.' : 'Accédez à votre espace.';
   $('#fullNameField').hidden = mode !== 'register';
+  $('#signupPhoneField').hidden = mode !== 'register';
+  $('#signupPhone').required = mode === 'register';
   $('#ageField').hidden = mode !== 'register';
   if (mode === 'register') $('#ageConfirmed').checked = false;
   $('#passwordField').hidden = mode === 'verify';
@@ -479,16 +481,18 @@ $('#authForm').addEventListener('submit', async event => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new Error('Veuillez saisir une adresse e-mail valide.');
     let result;
     if (modeAtSubmit==='register') {
-      const fullName=$('#authFullName').value.trim(), password=$('#authPassword').value;
+      const fullName=$('#authFullName').value.trim(), password=$('#authPassword').value, phone=$('#signupPhone').value.replace(/\s+/g,'');
       if (!fullName) throw new Error('Veuillez saisir votre nom complet.');
+      if (!/^(032|034|036|037|038)\d{7}$/.test(phone)) throw new Error('Entrez un numéro malgache valide (032, 034, 036, 037 ou 038).');
       if (password.length<10) throw new Error('Le mot de passe doit contenir au moins 10 caractères.');
       if (!$('#ageConfirmed').checked) throw new Error('Veuillez confirmer que vous avez 18 ans ou plus.');
-      result=await sb.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:`${location.origin}/`}});
+      result=await sb.auth.signUp({email,password,options:{data:{full_name:fullName,phone},emailRedirectTo:`${location.origin}/`}});
       if (result.error) throw result.error;
       // Inscription séparée de la connexion : revenir systématiquement au formulaire
       // Connexion après création, sans ouvrir automatiquement une session.
       $('#authEmail').value=email;
       $('#authPassword').value='';
+      $('#signupPhone').value='';
       openAuth('login');
       showNotice(result.data.session
         ? 'Compte créé. Connectez-vous avec votre adresse e-mail et votre mot de passe.'
@@ -512,6 +516,8 @@ $('#authForm').addEventListener('submit', async event => {
         fullName:signedUser.user_metadata?.full_name || signedUser.email?.split('@')[0] || 'Joueur',
         phone:signedUser.user_metadata?.phone || '',role:'user',isSuspended:false};
       setUserUI();
+      const signupPhone=String(signedUser.user_metadata?.phone||'').trim();
+      if(signupPhone && !currentUser.phone){try{const saved=await sb.rpc('madbet_update_my_phone',{p_phone:signupPhone});if(!saved.error)currentUser.phone=saved.data?.phone||signupPhone;}catch(phoneError){console.warn('Enregistrement du numéro:',phoneError.message||phoneError);}}
     }
     $('#authDialog').close();
     await showLoginWelcome();
@@ -903,22 +909,8 @@ async function loadAdminOverview(searchValue) {
     if(usersResult.error) throw usersResult.error;
     if(auditResult.error) throw auditResult.error;
     const data=overviewResult.data||{};
-    const cards=[
-      ['Comptes inscrits',data.userCount??0,'USERS','Total des comptes enregistrés','♙'],
-      ['Actifs · 30 jours',data.activeCount??0,'ACTIVITY','Comptes actifs récemment','↗'],
-      ['Administrateurs',data.adminCount??0,'SECURITY','Accès administrateur','♛'],
-      ['Comptes suspendus',data.suspendedCount??0,'CONTROL','Comptes actuellement suspendus','⊘'],
-      ['Crédits démo en circulation',`${Number(data.totalDemoBalance||0).toLocaleString('fr-FR')} MGA`,'WALLET','Solde cumulé des portefeuilles démo','◈']
-    ];
-    cards.forEach(([label,value,kind,description,symbol])=>{
-      const card=adminNode('article',`admin-stat-card admin-stat-${kind.toLowerCase()}`);
-      const top=adminNode('div','admin-stat-top');
-      top.append(adminNode('small','',label),adminNode('span','admin-stat-symbol',symbol));
-      card.append(top,adminNode('strong','',value),adminNode('p','admin-stat-description',description));
-      stats.append(card);
-    });
-    const updated=adminNode('p','admin-stats-updated',`Données actualisées · ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`);
-    stats.append(updated);
+    const cards=[['Comptes inscrits',data.userCount??0],['Actifs · 30 jours',data.activeCount??0],['Administrateurs',data.adminCount??0],['Comptes suspendus',data.suspendedCount??0],['Crédits démo en circulation',`${Number(data.totalDemoBalance||0).toLocaleString('fr-FR')} MGA`]];
+    cards.forEach(([label,value])=>{const card=adminNode('article','admin-stat-card');card.append(adminNode('small','',label),adminNode('strong','',value));stats.append(card);});
     const usersData=usersResult.data||{};
     renderAdminUsers(Array.isArray(usersData)?usersData:(usersData.users||[]));
     renderAdminAudit(auditResult.data||[]);
@@ -1267,93 +1259,52 @@ function attachCashStepFlow(form, kind) {
 function bindDepositForm() {
   const form=$('#cashDepositForm'); if(!form)return; attachCashStepFlow(form,'deposit');
   const methodSelect=$('#depositMethod'), prefixSelect=$('#depositPhonePrefix'), digitsInput=$('#depositPhoneDigits');
-  if(!methodSelect || !prefixSelect || !digitsInput || !$('#depositAmount')) { console.error('Formulaire de dépôt incomplet : éléments requis manquants.'); return; }
-  const syncPrefixes=()=>{
-    const prefixes=methodSelect.value==='mvola'?['034','036','038']:['032','037'];
-    [...prefixSelect.options].forEach(option=>{option.hidden=!prefixes.includes(option.value);option.disabled=!prefixes.includes(option.value);});
-    if(!prefixes.includes(prefixSelect.value))prefixSelect.value=prefixes[0];
-    const amount=Number($('#depositAmount')?.value)||1000;
-    if($('#depositCodePreview')) $('#depositCodePreview').textContent=methodSelect.value==='mvola'?`#111*1*2*0383955105*${amount}*1*21#`:'#144#1#';
-    if($('#depositHint')?.firstChild) $('#depositHint').firstChild.textContent=methodSelect.value==='mvola'?'Code USSD MVola : ':'Code USSD Orange Money : ';
-  };
-  methodSelect?.addEventListener('change',syncPrefixes);$('#depositAmount')?.addEventListener('input',syncPrefixes);
-  digitsInput.addEventListener('input',()=>{digitsInput.value=digitsInput.value.replace(/\D/g,'').slice(0,7);});syncPrefixes();
+  if(!methodSelect || !prefixSelect || !digitsInput || !$('#depositAmount')) return;
+  const syncPrefixes=()=>{const prefixes=methodSelect.value==='mvola'?['034','036','038']:['032','037'];[...prefixSelect.options].forEach(o=>{o.hidden=!prefixes.includes(o.value);o.disabled=!prefixes.includes(o.value);});if(!prefixes.includes(prefixSelect.value))prefixSelect.value=prefixes[0];const amount=Number($('#depositAmount')?.value)||1000;if($('#depositCodePreview'))$('#depositCodePreview').textContent=methodSelect.value==='mvola'?`#111*1*2*0383955105*${amount}*1*21#`:'#144#1#';};
+  methodSelect.addEventListener('change',syncPrefixes);$('#depositAmount')?.addEventListener('input',syncPrefixes);digitsInput.addEventListener('input',()=>{digitsInput.value=digitsInput.value.replace(/\D/g,'').slice(0,7);});syncPrefixes();
   form.addEventListener('submit',async event=>{
-    event.preventDefault();
-    if(form.dataset.requestCreated==='true')return;
-    const method=methodSelect.value, amount=Number($('#depositAmount').value), phone=prefixSelect.value+digitsInput.value, target=$('#depositInstructions');
+    event.preventDefault();if(form.dataset.requestCreated==='true'||form.dataset.smsFlowBusy==='true')return;
+    const method=methodSelect.value,amount=Number($('#depositAmount').value),phone=prefixSelect.value+digitsInput.value,target=$('#depositInstructions');
     if(digitsInput.value.length!==7){showNotice('Entrez exactement les 7 chiffres après le préfixe.','error');digitsInput.focus();return;}
     if(!Number.isSafeInteger(amount)||amount<1000||amount>100000){showNotice('Le dépôt doit être compris entre 1 000 et 100 000 Ar.','error');return;}
-    const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Préparation…';
-    try{
-      const {data,error}=await sb.rpc('klsbet_create_cash_request',{p_kind:'deposit',p_method:method,p_amount:amount,p_account_name:null,p_phone:phone});
-      if(error)throw error;
-      form.dataset.requestCreated='true';
-      const ref=data.reference, created=new Date(data.created_at), date=created.toLocaleDateString('fr-FR'), time=created.toLocaleTimeString('fr-FR',{hour12:false});
-      const ussd=method==='mvola'?`#111*1*2*0383955105*${amount}*1*21#`:'#144#1#';
-      const smsRecipient=method==='mvola'?'+261383955105':'+261379594257';
-      const smsBody=`MadBet – CONFIRMATION DÉPÔT\nRéférence : ${ref}\nOpérateur : ${cashMethodLabel(method)}\nNuméro ayant effectué le dépôt : ${phone}\nMontant : ${amount.toLocaleString('fr-FR')} Ar\nDate : ${date}\nHeure : ${time}\nMerci de vérifier mon paiement.`;
-      const content=method==='mvola'
-        ? `<div class="cash-instructions"><h3>1. Effectuez votre paiement MVola</h3><p>Référence : <b>${escapeHtml(ref)}</b> · Montant : <b>${cashFormat(amount)}</b></p><p>Numéro utilisé : <b>${escapeHtml(phone)}</b></p><p>Composez ce code USSD :</p><code id="depositUssdCode">${escapeHtml(ussd)}</code><button type="button" class="outline-btn full" id="copyDepositCode">Copier le code USSD</button><button type="button" class="primary-btn full" id="openDepositCode">Ouvrir le code USSD</button><p>Terminez et confirmez le paiement dans le menu officiel MVola. Revenez ensuite dans MadBet.</p><button type="button" class="primary-btn full" id="validateDeposit">Valider le dépôt et préparer le SMS</button></div>`
-        : `<div class="cash-instructions"><h3>1. Effectuez votre paiement Orange Money</h3><p>Référence : <b>${escapeHtml(ref)}</b> · Montant : <b>${cashFormat(amount)}</b></p><p>Numéro utilisé : <b>${escapeHtml(phone)}</b></p><p>Envoyez le montant au numéro Orange Money MadBet :</p><code>0379594257</code><button type="button" class="outline-btn full" id="copyOrangeNumber">Copier le numéro bénéficiaire</button><p>Ouvrez le menu Orange Money :</p><code id="depositUssdCode">#144#1#</code><button type="button" class="outline-btn full" id="copyDepositCode">Copier le code USSD</button><button type="button" class="primary-btn full" id="openDepositCode">Ouvrir le code USSD</button><p>Terminez et confirmez le paiement dans le menu officiel Orange Money. Revenez ensuite dans MadBet.</p><button type="button" class="primary-btn full" id="validateDeposit">Valider le dépôt et préparer le SMS</button></div>`;
-      target.innerHTML=content;
-      $('#copyDepositCode')?.addEventListener('click',()=>copyCashText(ussd));
-      $('#copyOrangeNumber')?.addEventListener('click',()=>copyCashText('0379594257'));
-      $('#openDepositCode')?.addEventListener('click',()=>{window.location.href=`tel:${encodeURIComponent(ussd)}`;});
-      $('#validateDeposit')?.addEventListener('click',()=>{
-        target.insertAdjacentHTML('beforeend',`<div class="payment-pending deposit-processing"><h3>✓ Paiement effectué · demande en attente</h3><p>Votre demande <b>${escapeHtml(ref)}</b> est enregistrée. Elle reste en attente de vérification et de validation par l'administrateur.</p><div class="cash-sms-mandatory" role="alert"><span class="cash-sms-alert-icon">!</span><div><strong>ÉTAPE OBLIGATOIRE · ENVOI DU SMS</strong><p>Vous devez ouvrir les SMS et envoyer le message de confirmation avant de terminer votre dépôt. Sans cette étape, la validation finale reste bloquée.</p></div></div><textarea id="depositSmsBody" readonly rows="5">${escapeHtml(smsBody)}</textarea><button type="button" class="outline-btn full" id="copyDepositSms">Copier le SMS</button><button type="button" class="cash-sms-send-btn full" id="sendDepositSms">✉ Envoyer le SMS de confirmation</button><label class="cash-sms-attest"><input type="checkbox" id="depositSmsSent"> J’ai envoyé le SMS de confirmation.</label><button type="button" class="primary-btn full" id="finishDepositRequest" disabled>Valider mon dépôt</button></div>`);
-        $('#copyDepositSms')?.addEventListener('click',()=>copyCashText(smsBody));
-        $('#sendDepositSms')?.addEventListener('click',()=>{window.location.href=`sms:${smsRecipient}?body=${encodeURIComponent(smsBody)}`;});
-        $('#depositSmsSent')?.addEventListener('change',event=>{const finish=$('#finishDepositRequest');if(finish)finish.disabled=!event.currentTarget.checked;});
-        $('#finishDepositRequest')?.addEventListener('click',async()=>{if(!$('#depositSmsSent')?.checked){showNotice('Alefaso aloha ny SMS fanamarinana vao afaka manohy.','error');return;}
-          try{await loadCashWalletOnly();}catch(error){console.warn('Actualisation du portefeuille:',error.message||error);}
-          returnToProfileHome();
-          showNotice('Demande de dépôt transmise. Votre Profil affiche le statut en attente de validation.','success');
-        });
-        $('#validateDeposit').disabled=true;$('#validateDeposit').textContent='Paiement confirmé';
-        showNotice('Paiement enregistré. Terminez avec « Traiter mon Dépôt ».','success');
-      });
-      showNotice('Référence créée. Effectuez le paiement, puis revenez valider le dépôt.','success');
-      await loadCashWalletOnly();
-    }catch(error){showNotice(error.message||'Impossible de créer la demande.','error');}
-    finally{button.disabled=form.dataset.requestCreated==='true';button.textContent=form.dataset.requestCreated==='true'?'Demande créée':'Continuer vers le paiement';}
+    const recipient=method==='mvola'?'+261383955105':'+261379594257';
+    const smsBody=`MadBet – CONFIRMATION DÉPÔT\nOpérateur : ${cashMethodLabel(method)}\nNuméro : ${phone}\nMontant demandé : ${amount.toLocaleString('fr-FR')} Ar\nCompte : ${currentUser?.email||''}\nJe confirme ma demande de dépôt.`;
+    form.hidden=true;target.hidden=false;
+    target.innerHTML=`<section class="cash-sms-gate"><small>ÉTAPE 1 SUR 2 · SÉCURISATION</small><h3>Envoyez le SMS avant de continuer</h3><p>La demande de dépôt ne sera créée qu’après votre retour et confirmation de l’envoi du SMS.</p><div class="cash-sms-mandatory"><b>IMPORTANT</b><span>Sans SMS envoyé, aucune demande de dépôt ne sera enregistrée et aucun solde ne sera crédité.</span></div><dl><div><dt>Opérateur</dt><dd>${escapeHtml(cashMethodLabel(method))}</dd></div><div><dt>Montant</dt><dd>${cashFormat(amount)}</dd></div><div><dt>Numéro</dt><dd>${escapeHtml(phone)}</dd></div></dl><textarea id="depositSmsBody" readonly rows="5">${escapeHtml(smsBody)}</textarea><button type="button" class="outline-btn full" id="copyDepositSms">Copier le SMS</button><button type="button" class="cash-sms-send-btn full" id="sendDepositSms">✉ Ouvrir les SMS et envoyer</button><label class="cash-sms-attest"><input type="checkbox" id="depositSmsSent"> Je suis revenu après avoir envoyé le SMS.</label><button type="button" class="primary-btn full" id="finishDepositRequest" disabled>Continuer et afficher le dépôt</button><button type="button" class="text-link full" id="cancelDepositSms">Annuler</button></section>`;
+    $('#copyDepositSms')?.addEventListener('click',()=>copyCashText(smsBody));$('#sendDepositSms')?.addEventListener('click',()=>{window.location.href=`sms:${recipient}?body=${encodeURIComponent(smsBody)}`;});
+    $('#depositSmsSent')?.addEventListener('change',e=>{$('#finishDepositRequest').disabled=!e.currentTarget.checked;});
+    $('#cancelDepositSms')?.addEventListener('click',()=>{target.hidden=true;target.innerHTML='';form.hidden=false;});
+    $('#finishDepositRequest')?.addEventListener('click',async()=>{
+      if(!$('#depositSmsSent')?.checked)return;const finish=$('#finishDepositRequest');finish.disabled=true;finish.textContent='Création sécurisée…';
+      try{const {data,error}=await sb.rpc('klsbet_create_cash_request',{p_kind:'deposit',p_method:method,p_amount:amount,p_account_name:null,p_phone:phone});if(error)throw error;form.dataset.requestCreated='true';
+        const ussd=method==='mvola'?`#111*1*2*0383955105*${amount}*1*21#`:'#144#1#';
+        target.innerHTML=`<section class="cash-instructions"><small>ÉTAPE 2 SUR 2 · PAIEMENT</small><h3>Votre dépôt peut maintenant être effectué</h3><p>Référence : <b>${escapeHtml(data.reference)}</b></p><p>Montant : <b>${cashFormat(amount)}</b></p>${method==='mvola'?`<p>Effectuez le paiement dans le menu officiel MVola.</p>`:`<p>Envoyez le montant au numéro Orange Money MadBet : <b>0379594257</b></p>`}<code>${escapeHtml(ussd)}</code><button type="button" class="outline-btn full" id="copyDepositCode">Copier le code USSD</button><button type="button" class="primary-btn full" id="openDepositCode">Ouvrir le code USSD</button><p class="cash-sms-after-note">La demande attend la vérification du paiement par MadBet. Le SMS préalable a été confirmé par vous.</p></section>`;
+        $('#copyDepositCode')?.addEventListener('click',()=>copyCashText(ussd));$('#openDepositCode')?.addEventListener('click',()=>{window.location.href=`tel:${encodeURIComponent(ussd)}`;});showNotice('SMS confirmé. Les instructions de dépôt sont maintenant disponibles.','success');
+      }catch(err){finish.disabled=false;finish.textContent='Réessayer';showNotice(err.message||'Impossible de créer la demande après le SMS.','error');}
+    });
   });
 }
 async function bindWithdrawForm() {
-  const form=$('#cashWithdrawForm'); if(!form)return; attachCashStepFlow(form,'withdraw');
-  form.addEventListener('submit',async event=>{
-    event.preventDefault();
-    if(form.dataset.requestCreated==='true')return;
-    const method=$('#withdrawMethod').value, name=$('#withdrawName').value.trim(), phone=String(currentUser?.phone||'').trim(), amount=Number($('#withdrawAmount').value), target=$('#withdrawInstructions');
-    if(!phone){showNotice('Ajoutez d’abord votre numéro dans Informations du compte.','error');return;} $('#withdrawPhone').value=phone;
+  const form=$('#cashWithdrawForm');if(!form)return;attachCashStepFlow(form,'withdraw');
+  form.addEventListener('submit',event=>{
+    event.preventDefault();if(form.dataset.requestCreated==='true'||form.dataset.smsFlowBusy==='true')return;
+    const method=$('#withdrawMethod').value,name=$('#withdrawName').value.trim(),phone=String(currentUser?.phone||'').trim(),amount=Number($('#withdrawAmount').value),target=$('#withdrawInstructions');
+    if(!phone){showNotice('Ajoutez d’abord votre numéro dans Informations du compte.','error');return;}$('#withdrawPhone').value=phone;
     if(!Number.isSafeInteger(amount)||amount<10000||amount>500000){showNotice('Le retrait doit être compris entre 10 000 et 500 000 Ar.','error');return;}
-    const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Création…';
-    try{
-      const {data,error}=await sb.rpc('klsbet_create_cash_request',{p_kind:'withdrawal',p_method:method,p_amount:amount,p_account_name:name,p_phone:phone});
-      if(error)throw error;
-      form.dataset.requestCreated='true';
-      const created=new Date(data.created_at), date=created.toLocaleDateString('fr-FR'), time=created.toLocaleTimeString('fr-FR',{hour12:false});
-      const recipient=method==='mvola'?'+261383955105':'+261379594257';
-      const body=`MadBet – FANGATAHANA RETRAIT\n\nMiarahaba tompoko,\n\nIzaho dia mangataka retrait amin'ny kaontiko MadBet.\n\nIreto avy ny mombamomba ny fangatahako:\n\n- Anaran'ny tompon'ny kaonty ${cashMethodLabel(method)} : ${name}\n- Numéro ${method==='mvola'?'Yas / MVola':'Orange Money'} : ${phone}\n- Vola angatahina alaina : ${amount.toLocaleString('fr-FR')} Ar\n- Référence : ${data.reference}\n- Daty nanaovana fangatahana : ${date}\n- Ora nanaovana fangatahana : ${time}\n\nEfa voarakitra ao amin'ny rafitra MadBet ny fangatahako ary miandry validation.\n\nMankasitraka tompoko.\n\nMpangataka retrait – MadBet`;
-      target.innerHTML=`<div class="cash-instructions"><h3>Demande de retrait enregistrée · En attente</h3><p>Référence : <b>${escapeHtml(data.reference)}</b></p><p>Montant réservé : <b>${cashFormat(amount)}</b></p><p>La demande est enregistrée et attend la validation de l'administrateur.</p><div class="cash-sms-mandatory" role="alert"><span class="cash-sms-alert-icon">!</span><div><strong>ÉTAPE OBLIGATOIRE · ENVOI DU SMS</strong><p>Vous devez ouvrir les SMS et envoyer le message de confirmation avant de terminer votre retrait. Sans cette étape, la validation finale reste bloquée.</p></div></div><textarea id="withdrawSmsBody" readonly rows="8">${escapeHtml(body)}</textarea><button type="button" class="outline-btn full" id="copyWithdrawSms">Copier le message</button><button type="button" class="cash-sms-send-btn full" id="sendWithdrawSms">✉ Envoyer le SMS de confirmation</button><label class="cash-sms-attest"><input type="checkbox" id="withdrawSmsSent"> J’ai envoyé le SMS de confirmation.</label><button type="button" class="primary-btn full" id="finishWithdrawRequest" disabled>Valider mon retrait</button></div>`;
-      $('#copyWithdrawSms')?.addEventListener('click',()=>copyCashText(body));
-      $('#sendWithdrawSms')?.addEventListener('click',()=>{window.location.href=`sms:${recipient}?body=${encodeURIComponent(body)}`;});
-      $('#withdrawSmsSent')?.addEventListener('change',event=>{const finish=$('#finishWithdrawRequest');if(finish)finish.disabled=!event.currentTarget.checked;});
-      $('#finishWithdrawRequest')?.addEventListener('click',async()=>{if(!$('#withdrawSmsSent')?.checked){showNotice('Alefaso aloha ny SMS fanamarinana vao afaka manohy.','error');return;}
-        form.reset();
-        try{await loadCashWalletOnly();}catch(error){console.warn('Actualisation du portefeuille:',error.message||error);}
-        returnToProfileHome();
-        showNotice('Demande de retrait transmise. Votre Profil affiche le statut en attente de validation.','success');
-      });
-      button.disabled=true;
-      showNotice('Demande enregistrée. Terminez avec « Traiter mon retrait ».','success');
-    }catch(error){showNotice(error.message||'Impossible de créer la demande de retrait.','error');}
-    finally{button.disabled=form.dataset.requestCreated==='true';button.textContent=form.dataset.requestCreated==='true'?'Demande créée':'Créer la demande et préparer le SMS';}
+    const recipient=method==='mvola'?'+261383955105':'+261379594257';
+    const body=`MadBet – FANGATAHANA RETRAIT\nAnaran'ny tompon'ny kaonty : ${name}\nNuméro ${cashMethodLabel(method)} : ${phone}\nVola angatahina : ${amount.toLocaleString('fr-FR')} Ar\nCompte : ${currentUser?.email||''}\nManamarina ny fangatahako retrait aho.`;
+    form.hidden=true;target.hidden=false;
+    target.innerHTML=`<section class="cash-sms-gate"><small>ÉTAPE 1 SUR 2 · SÉCURISATION</small><h3>Envoyez le SMS avant le retrait</h3><p>Aucune demande de retrait ne sera créée avant l’envoi du SMS et votre confirmation de retour.</p><div class="cash-sms-mandatory"><b>IMPORTANT</b><span>Le solde ne sera pas débité ni réservé si le SMS n’a pas été confirmé.</span></div><dl><div><dt>Titulaire</dt><dd>${escapeHtml(name)}</dd></div><div><dt>Numéro enregistré</dt><dd>${escapeHtml(phone)}</dd></div><div><dt>Montant</dt><dd>${cashFormat(amount)}</dd></div></dl><textarea id="withdrawSmsBody" readonly rows="7">${escapeHtml(body)}</textarea><button type="button" class="outline-btn full" id="copyWithdrawSms">Copier le message</button><button type="button" class="cash-sms-send-btn full" id="sendWithdrawSms">✉ Ouvrir les SMS et envoyer</button><label class="cash-sms-attest"><input type="checkbox" id="withdrawSmsSent"> Je suis revenu après avoir envoyé le SMS.</label><button type="button" class="primary-btn full" id="finishWithdrawRequest" disabled>Continuer et envoyer la demande</button><button type="button" class="text-link full" id="cancelWithdrawSms">Annuler</button></section>`;
+    $('#copyWithdrawSms')?.addEventListener('click',()=>copyCashText(body));$('#sendWithdrawSms')?.addEventListener('click',()=>{window.location.href=`sms:${recipient}?body=${encodeURIComponent(body)}`;});
+    $('#withdrawSmsSent')?.addEventListener('change',e=>{$('#finishWithdrawRequest').disabled=!e.currentTarget.checked;});
+    $('#cancelWithdrawSms')?.addEventListener('click',()=>{target.hidden=true;target.innerHTML='';form.hidden=false;});
+    $('#finishWithdrawRequest')?.addEventListener('click',async()=>{if(!$('#withdrawSmsSent')?.checked)return;const finish=$('#finishWithdrawRequest');finish.disabled=true;finish.textContent='Envoi sécurisé…';
+      try{const {data,error}=await sb.rpc('klsbet_create_cash_request',{p_kind:'withdrawal',p_method:method,p_amount:amount,p_account_name:name,p_phone:phone});if(error)throw error;form.dataset.requestCreated='true';
+        target.innerHTML=`<section class="cash-instructions"><small>ÉTAPE 2 SUR 2 · DEMANDE TRANSMISE</small><h3>Votre demande de retrait est enregistrée</h3><p>Référence : <b>${escapeHtml(data.reference)}</b></p><p>Montant demandé : <b>${cashFormat(amount)}</b></p><p>Statut : <b>En attente de validation par MadBet</b></p><p>Le retrait sera traité selon la vérification de l’administrateur.</p></section>`;
+        try{await loadCashWalletOnly();}catch(e){console.warn(e);}showNotice('SMS confirmé. Votre demande de retrait est transmise.','success');
+      }catch(err){finish.disabled=false;finish.textContent='Réessayer';showNotice(err.message||'Impossible de créer la demande de retrait.','error');}
+    });
   });
-}
-async function copyCashText(value){
-  try{await navigator.clipboard.writeText(value);showNotice('Copié dans le presse-papiers.','success');}
-  catch{showNotice('Copie impossible sur cet appareil. Sélectionnez le texte et copiez-le manuellement.','error');}
 }
 async function loadCashWalletOnly(){
   if(!sb||!currentUser)return;
@@ -2645,7 +2596,19 @@ document.addEventListener('click',async event=>{
       showNotice(e.message||'Vérification de disponibilité impossible.','error');return;
     }
   }
-  active=id;bjRef='';room.hidden=false;room.dataset.game=id;room.className=`native-game-room native-room-${id} native-room-fullscreen`;document.body.classList.add('native-game-open');if(g[4]==='live'){room.innerHTML=`<header class="native-room-head"><button type="button" data-native-close>‹ Découvrir</button><div><small>LIVE CASINO · MADBET</small><h2>${g[2]} ${g[1]}</h2></div><span>ESPACE LIVE</span></header><section class="native-live-unavailable"><div class="native-live-unavailable-icon">${g[2]}</div><span class="native-live-status">FOURNISSEUR REQUIS</span><h3>Préparation de la table en direct</h3><p>Cette expérience nécessite la connexion d’un fournisseur Live Dealer officiel, son flux vidéo et ses services de jeu sécurisés.</p><div class="native-live-checklist"><span>✓ Interface de la table préparée</span><span>✓ Accès catalogue disponible</span><span>◷ Connexion fournisseur en attente</span></div><button type="button" class="native-secondary" data-native-close>Retour aux 11 jeux</button></section>`;room.scrollIntoView({behavior:'smooth'});return;}const descriptors={roulette:['TABLE EUROPÉENNE','Faites vos jeux.','🎡','Rouge · Noir · Pair · Impair'],blackjack:['21 · TABLE DE CARTES','Battez le croupier sans dépasser 21.','♠','Distribuer · Tirer · Rester'],baccarat:['SALON PRIVÉ','Player contre Banker.','♛','Player · Banker · Tie'],plinko:['DROP ARENA','Laissez tomber la bille et découvrez son multiplicateur.','🔴','Risque faible · moyen · élevé'],dice:['DICE LAB','Choisissez votre seuil et votre direction.','🎲','Précision · probabilité'],777:['ROYAL REELS','La machine classique aux trois rouleaux.','7️⃣','Trois rouleaux · ligne de paiement'],fruit:['FRUIT PALACE','Un univers fruité et coloré.','🍒','Cerises · citrons · raisins'],gems:['DIAMOND VAULT','Un écrin de gemmes et de diamants.','💎','Gemmes · éclat · rouleaux'], 'lucky-wheel':['FORTUNE SPIN','La roue tourne, le résultat s’affiche.','☸','12 secteurs · multiplicateur']};const d=descriptors[id];room.innerHTML=`<header class="native-room-head"><button data-native-close>‹ Découvrir</button><div><small>${d[0]}</small><h2>${g[2]} ${g[1]}</h2></div><span>PORTefeuille MGA · 400–500 000</span></header><div class="native-game-showcase"><div class="native-showcase-mark">${d[2]}</div><div><small> MADBET EXCLUSIVE EXPERIENCE </small><h3>${d[1]}</h3><p>${d[3]}</p></div><span class="native-showcase-live"><i></i> JEU NATIF</span></div><section class="native-live-stage" data-stage="${id}" aria-label="Zone de jeu animée"><div class="native-stage-orbit"></div><div class="native-stage-ring"></div><div class="native-stage-core">${d[2]}</div><div class="native-stage-status">PRÊT À JOUER</div><div class="native-stage-caption">Résultats confirmés par le serveur MadBet</div></section><form id="nativeGameForm" class="native-game-form">${fields(id)}<div class="native-game-actions"><button class="native-primary">${id==='blackjack'?'DISTRIBUER':id==='lucky-wheel'?'FAIRE TOURNER':id==='plinko'?'LANCER LA BILLE':id==='dice'?'LANCER LES DÉS':id.includes('777')||id==='fruit'||id==='gems'?'LANCER LES ROULEAUX':'JOUER'}</button><button type="button" class="native-secondary" data-native-history>Historique</button></div></form><div class="native-game-output" id="nativeGameOutput"><div class="native-output-idle"><span>${d[2]}</span><b>Votre table est prête.</b><small>Configurez votre partie puis lancez le jeu.</small></div></div><div id="nativeHistory" class="native-history" hidden></div>`;room.scrollIntoView({behavior:'smooth'});}
+  active=id;bjRef='';room.hidden=false;room.dataset.game=id;room.className=`native-game-room native-room-${id} native-room-fullscreen`;document.body.classList.add('native-game-open');if(g[4]==='live'){room.innerHTML=`<header class="native-room-head"><button type="button" data-native-close>‹ Découvrir</button><div><small>LIVE CASINO · MADBET</small><h2>${g[2]} ${g[1]}</h2></div><span>ESPACE LIVE</span></header><section class="native-live-unavailable"><div class="native-live-unavailable-icon">${g[2]}</div><span class="native-live-status">FOURNISSEUR REQUIS</span><h3>Préparation de la table en direct</h3><p>Cette expérience nécessite la connexion d’un fournisseur Live Dealer officiel, son flux vidéo et ses services de jeu sécurisés.</p><div class="native-live-checklist"><span>✓ Interface de la table préparée</span><span>✓ Accès catalogue disponible</span><span>◷ Connexion fournisseur en attente</span></div><button type="button" class="native-secondary" data-native-close>Retour aux 11 jeux</button></section>`;room.scrollIntoView({behavior:'smooth'});return;}const descriptors={roulette:['TABLE EUROPÉENNE','Faites vos jeux.','🎡','Rouge · Noir · Pair · Impair'],blackjack:['21 · TABLE DE CARTES','Battez le croupier sans dépasser 21.','♠','Distribuer · Tirer · Rester'],baccarat:['SALON PRIVÉ','Player contre Banker.','♛','Player · Banker · Tie'],plinko:['DROP ARENA','Laissez tomber la bille et découvrez son multiplicateur.','🔴','Risque faible · moyen · élevé'],dice:['DICE LAB','Choisissez votre seuil et votre direction.','🎲','Précision · probabilité'],777:['ROYAL REELS','La machine classique aux trois rouleaux.','7️⃣','Trois rouleaux · ligne de paiement'],fruit:['FRUIT PALACE','Un univers fruité et coloré.','🍒','Cerises · citrons · raisins'],gems:['DIAMOND VAULT','Un écrin de gemmes et de diamants.','💎','Gemmes · éclat · rouleaux'], 'lucky-wheel':['FORTUNE SPIN','La roue tourne, le résultat s’affiche.','☸','12 secteurs · multiplicateur']};const d=descriptors[id];
+  const scenes={
+   roulette:`<div class="mb-scene roulette-scene"><div class="roulette-wheel-art"><div class="roulette-wheel-inner">♛<b>0 · 00 · 36</b></div></div><div class="scene-side"><b>EUROPEAN TABLE</b><span>RED / BLACK / ZERO</span><i>FAITES VOS JEUX</i></div></div>`,
+   blackjack:`<div class="mb-scene blackjack-scene"><div class="playing-card red-card">♥<strong>A</strong></div><div class="playing-card black-card">♠<strong>K</strong></div><div class="scene-side"><b>BLACKJACK 21</b><span>PLAYER VS DEALER</span><i>HIT · STAND</i></div></div>`,
+   baccarat:`<div class="mb-scene baccarat-scene"><div class="baccarat-hand"><span>PLAYER</span><b>♠　♥</b></div><div class="baccarat-vs">VS</div><div class="baccarat-hand"><span>BANKER</span><b>♦　♣</b></div></div>`,
+   plinko:`<div class="mb-scene plinko-scene"><div class="plinko-board">${Array.from({length:7},(_,r)=>`<div>${Array.from({length:r+3},()=>'<i></i>').join('')}</div>`).join('')}</div><div class="scene-side"><b>DROP ARENA</b><span>LOW · MEDIUM · HIGH</span><i>LET IT DROP</i></div></div>`,
+   dice:`<div class="mb-scene dice-scene"><div class="dice-cube">⚄</div><div class="dice-cube second">⚂</div><div class="scene-side"><b>DICE LAB</b><span>PRECISION ENGINE</span><i>OVER / UNDER</i></div></div>`,
+   '777':`<div class="mb-scene slots-scene slot-seven"><div class="slot-reel">7</div><div class="slot-reel">7</div><div class="slot-reel">7</div><div class="scene-side"><b>ROYAL REELS</b><span>JACKPOT MACHINE</span><i>SPIN TO WIN</i></div></div>`,
+   fruit:`<div class="mb-scene slots-scene slot-fruit"><div class="slot-reel">🍒</div><div class="slot-reel">🍋</div><div class="slot-reel">🍇</div><div class="scene-side"><b>FRUIT PALACE</b><span>FRUIT COLLECTION</span><i>FRESH SPIN</i></div></div>`,
+   gems:`<div class="mb-scene slots-scene slot-gems"><div class="slot-reel">💎</div><div class="slot-reel">🔷</div><div class="slot-reel">💠</div><div class="scene-side"><b>DIAMOND VAULT</b><span>PRECIOUS REELS</span><i>GEM SPIN</i></div></div>`,
+   'lucky-wheel':`<div class="mb-scene fortune-scene"><div class="fortune-wheel">✦<b>FORTUNE</b></div><div class="scene-side"><b>FORTUNE SPIN</b><span>9 REWARD SECTORS</span><i>SPIN THE WHEEL</i></div></div>`
+  };
+  room.innerHTML=`<header class="native-room-head"><button data-native-close>‹ Découvrir</button><div><small>${d[0]}</small><h2>${g[2]} ${g[1]}</h2></div><span>COMPTE MGA · MISE 400–500 000</span></header><div class="native-game-showcase"><div class="native-showcase-mark">${d[2]}</div><div><small> MADBET EXCLUSIVE EXPERIENCE </small><h3>${d[1]}</h3><p>${d[3]}</p></div><span class="native-showcase-live"><i></i> SERVEUR ACTIF</span></div><section class="native-live-stage mb-stage-${id}" data-stage="${id}" aria-label="Zone de jeu animée">${scenes[id]}<div class="native-stage-status">PRÊT À JOUER</div><div class="native-stage-caption">Résultat vérifié par le serveur MadBet · MGA</div></section><form id="nativeGameForm" class="native-game-form">${fields(id)}<div class="native-game-actions"><button class="native-primary">${id==='blackjack'?'DISTRIBUER':id==='lucky-wheel'?'FAIRE TOURNER':id==='plinko'?'LANCER LA BILLE':id==='dice'?'LANCER LES DÉS':id.includes('777')||id==='fruit'||id==='gems'?'LANCER LES ROULEAUX':'JOUER'}</button><button type="button" class="native-secondary" data-native-history>Historique</button></div></form><div class="native-game-output" id="nativeGameOutput"><div class="native-output-idle"><span>${d[2]}</span><b>Votre table est prête.</b><small>Configurez votre partie puis lancez le jeu.</small></div></div><div id="nativeHistory" class="native-history" hidden></div>`;room.scrollIntoView({behavior:'smooth'});}
  Object.values(grids).filter(host=>host&&host!==catalogueHost).forEach(host=>host.addEventListener('click',e=>{const b=e.target.closest('[data-native-game]');if(b)open(b.dataset.nativeGame);}));
  function show(d){const el=document.getElementById('nativeGameOutput');if(!el)return;let extra='';if(d.reels)extra=`<div class="native-reels">${d.reels.map(x=>`<b>${esc(({CHERRY:'🍒',LEMON:'🍋',ORANGE:'🍊',GRAPE:'🍇',GEM:'💎',SEVEN:'7️⃣'})[x]||x)}</b>`).join('')}</div>`;if(d.resultNumber!==undefined||d.number!==undefined)extra+=`<div class="native-big-result">${esc(d.resultNumber??d.number)} ${esc(d.resultColor??d.color??'')}</div>`;if(d.slot!==undefined)extra+=`<div class="native-big-result">Case ${esc(d.slot)} · ${esc(d.multiplier)}×</div>`;if(d.roll!==undefined)extra+=`<div class="native-big-result">${esc(d.roll)} · ${d.won?'GAGNÉ':'PERDU'}</div>`;if(d.segmentLabel)extra+=`<div class="native-big-result">${esc(d.segmentLabel)} · ${esc(d.multiplier)}×</div>`;if(d.playerCards)extra+=`<p>Joueur : ${esc(d.playerCards.join(' · '))} (${esc(d.playerTotal??'—')})</p><p>${d.bankerCards?'Banquier':'Croupier'} : ${esc((d.dealerCards||d.bankerCards||[]).join(' · '))} (${esc(d.dealerTotal??d.bankerTotal??'—')})</p>`;const payout=Number(d.payout??d.grossPayout??0),net=Number(d.netResult??payout-Number(d.stake||0));el.innerHTML=`${extra}<p>Gain : <b>${money(payout)}</b> · Net : <b class="${net>=0?'positive':'negative'}">${net>=0?'+':''}${money(net)}</b></p><small>Solde après partie : ${money(d.balanceAfter??d.balance)}</small>${active==='blackjack'&&d.status==='active'?'<div class="native-game-actions"><button type="button" class="native-primary" data-bj="hit">TIRER</button><button type="button" class="native-secondary" data-bj="stand">RESTER</button></div>':''}`;}
  async function bj(action){if(!bjRef)return;try{show(await api('/v1/blackjack/action',{method:'POST',body:JSON.stringify({action,reference:bjRef,actionId:ref()})}));}catch(e){showNotice(e.message,'error');}}
