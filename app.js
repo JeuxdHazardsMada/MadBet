@@ -146,7 +146,12 @@ async function showView(view) {
   const footer = document.querySelector('.app-footer');
   if (footer) footer.hidden = false;
   if ($('#bottomNav')) $('#bottomNav').hidden = view === 'auth';
-  document.querySelectorAll('[data-bottom]').forEach(button => button.classList.toggle('active', button.dataset.bottom === view || (view === 'category' && button.dataset.bottom === 'games') || ((view === 'game' && button.textContent.includes('AviaD MG')) || (view === 'jetx' && button.textContent.includes('JetAv MG')))));
+  document.querySelectorAll('[data-bottom]').forEach(button => {
+    const target = button.dataset.bottom;
+    const active = (view === 'menu' && target === 'menu') || (view === 'games' && target === 'games') || (view === 'profile' && target === 'profile') || (view === 'category' && target === 'menu') || (view === 'virtual-football' && target === 'menu') || (['game','jetx','v29-game','keno','minos'].includes(view) && target === 'games');
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-current', active ? 'page' : 'false');
+  });
   if (view === 'game') startLive();
   if (view === 'jetx') startJetX();
   window.scrollTo({top:0, behavior:'smooth'});
@@ -359,7 +364,7 @@ function renderMesParisPage() {
   const totalPages=Math.max(1,Math.ceil(filtered.length/MES_PARIS_PAGE_SIZE));
   mesParisPage=Math.min(Math.max(1,mesParisPage),totalPages);
   const pageRows=filtered.slice((mesParisPage-1)*MES_PARIS_PAGE_SIZE,mesParisPage*MES_PARIS_PAGE_SIZE);
-  const rowsHtml=pageRows.map((row,rowIndex)=>{
+  const rowsHtml=pageRows.map(row=>{
     const status=String(row.status||'').toLowerCase(),state=label(status);
     const won=['cashed_out','won','win','paid','success'].includes(status)||(status==='settled'&&Number(row.payout)>0);
     const lost=['lost','lose','lost_settled','failed'].includes(status)||(status==='settled'&&Number(row.payout)<=0);
@@ -370,7 +375,7 @@ function renderMesParisPage() {
     if(row.game==='Foot Virtuel')detail=`${row.home_team||'Équipe'} – ${row.away_team||'Équipe'}${Number.isFinite(Number(row.home_score))&&Number.isFinite(Number(row.away_score))?` · ${row.home_score}-${row.away_score}`:''} · ${row.selection||row.market||'Pari'} · Mise ${money(row.stake)}`;
     const gameName=row.game==='Aviator GM'?'AviaD MG':row.game==='JetX'?'JetAv MG':row.game;
     const icon=classify(row)==='casino'?'♠':classify(row)==='simulated'?'◉':'⚽';
-    return `<button type="button" class="profile-bet-row profile-bet-open" data-mp-detail="${(mesParisPage-1)*MES_PARIS_PAGE_SIZE+rowIndex}"><span class="profile-bet-title"><strong>${icon} ${escapeHtml(gameName)}</strong><small>${escapeHtml(detail)} · ${escapeHtml(date)}</small></span><span class="profile-bet-status ${escapeHtml(status)}">${state}</span><b>${amount}</b><span class="profile-bet-open-hint">Voir le détail　›</span></button>`;
+    return `<article class="profile-bet-row"><div class="profile-bet-title"><strong>${icon} ${escapeHtml(gameName)}</strong><small>${escapeHtml(detail)} · ${escapeHtml(date)}</small></div><span class="profile-bet-status ${escapeHtml(status)}">${state}</span><b>${amount}</b></article>`;
   }).join('');
   const categories=[['all','Tout'],['sport','Sport'],['casino','Casino'],['simulated','Simulés']];
   const outcomes=[['all','Tout'],['won','Gagné'],['lost','Perdu']];
@@ -385,25 +390,34 @@ function renderMesParisPage() {
       ${filtered.length>MES_PARIS_PAGE_SIZE?`<nav class="profile-history-pagination" aria-label="Pagination des paris"><button type="button" data-mes-paris-page="-1" ${mesParisPage===1?'disabled':''}>‹ Précédent</button><span>Page ${mesParisPage} / ${totalPages}</span><button type="button" data-mes-paris-page="1" ${mesParisPage===totalPages?'disabled':''}>Afficher plus ›</button></nav>`:''}
     </section>`;
   panel.querySelector('[data-profile-back]')?.addEventListener('click', returnToProfileHome);
-  panel.querySelectorAll('[data-mp-detail]').forEach(button=>button.addEventListener('click',()=>openMesParisBetDetail(filtered[Number(button.dataset.mpDetail)])));
   panel.querySelectorAll('[data-mp-category]').forEach(b=>b.addEventListener('click',()=>{mesParisCategory=b.dataset.mpCategory;mesParisPage=1;renderMesParisPage();}));
   panel.querySelectorAll('[data-mp-outcome]').forEach(b=>b.addEventListener('click',()=>{mesParisOutcome=b.dataset.mpOutcome;mesParisPage=1;renderMesParisPage();}));
   panel.querySelector('#mesParisDays')?.addEventListener('change',e=>{mesParisDays=e.target.value;mesParisPage=1;renderMesParisPage();});
 }
-function openMesParisBetDetail(row) {
-  const panel=$('#profilePanel'); if(!panel||!row)return;
-  const esc=escapeHtml, money=v=>`${Number(v||0).toLocaleString('fr-FR')} MGA`;
-  const status=String(row.status||'pending').toLowerCase();
-  const won=['cashed_out','won','win','paid','success'].includes(status)||(status==='settled'&&Number(row.payout)>0);
-  const lost=['lost','lose','lost_settled','failed'].includes(status)||(status==='settled'&&Number(row.payout)<=0);
-  const state=won?'Gagné':lost?'Perdu':['active','started','playing','in_progress','open'].includes(status)?'En cours':'En attente';
-  const picks=Array.isArray(row.selections)?row.selections:Array.isArray(row.selection_details)?row.selection_details:[];
-  const results=Array.isArray(row.settlement_data?.results)?row.settlement_data.results:Array.isArray(row.results)?row.results:[];
-  const pickRows=picks.length?picks.map((pick,i)=>{const result=results.find(x=>String(x.matchId||x.match_id||'')===String(pick.matchId||pick.match_id||''))||results[i]||{};const ok=result.won===true;const bad=result.won===false;return `<article class="mp-detail-pick"><div><b>${esc(pick.home||pick.home_team||'Match')} – ${esc(pick.away||pick.away_team||'')}</b><small>${esc(pick.marketName||pick.market_name||pick.market||'Sélection')} · ${esc(pick.selectionLabel||pick.selection_label||pick.selection||'')}</small></div><strong class="${ok?'is-won':bad?'is-lost':''}">${ok?'✓ Gagné':bad?'✕ Perdu':'En attente'}</strong><small class="mp-detail-score">${result.homeScore!=null?`${esc(result.homeScore)} – ${esc(result.awayScore)}`:'Score non disponible'}</small></article>`;}).join(''):'<p class="mp-detail-muted">Le fournisseur ne renvoie pas le détail des sélections pour ce ticket.</p>';
-  const game=String(row.game||'Jeu MadBet');
-  const extra=game==='Aviator GM'||game==='JetX'?`<div class="mp-detail-metrics"><span>Tour <b>#${esc(row.round_no??row.round??'—')}</b></span><span>Cashout <b>${row.cashout_multiplier?`${Number(row.cashout_multiplier).toFixed(2)}x`:'—'}</b></span></div>`:'';
-  panel.innerHTML=`<button type="button" class="profile-panel-back" id="mpDetailBack">‹ Retour à Mes Paris</button><section class="mp-bet-detail"><header><small>MADBET · DÉTAIL DU TICKET</small><h2>${esc(game)}</h2><span class="profile-bet-status ${esc(status)}">${state}</span></header><div class="mp-detail-metrics"><span>Mise <b>${money(row.stake)}</b></span><span>Gain <b>${money(row.payout)}</b></span>${row.combined_odds?`<span>Cote totale <b>${Number(row.combined_odds).toFixed(2)}x</b></span>`:''}</div>${extra}<h3>Détail des sélections</h3><div class="mp-detail-picks">${pickRows}</div>${row.settlement_data?.reason?`<p class="mp-detail-reason"><b>Explication :</b> ${esc(row.settlement_data.reason)}</p>`:''}<p class="mp-detail-muted">Les scores et motifs affichés dépendent des données enregistrées par le moteur du jeu. Aucun résultat manquant n'est inventé.</p></section>`;
-  $('#mpDetailBack')?.addEventListener('click',renderMesParisPage);
+function showMadBetWinCelebration(row) {
+  const old=document.getElementById('madbet-win-celebration'); old?.remove();
+  const money=v=>`${Number(v||0).toLocaleString('fr-FR')} MGA`;
+  const id=row.id||row.bet_id||row.ticket_id||'—';
+  const odds=Number(row.combined_odds||row.odds||row.total_odds||0);
+  const match=[row.home_team,row.away_team].filter(Boolean).join(' – ')||row.match_name||row.event_name||row.game||'Match';
+  const game=row.game==='Aviator GM'?'AviaD MG':row.game==='JetX'?'JetAv MG':row.game||'MadBet';
+  const overlay=document.createElement('section'); overlay.id='madbet-win-celebration'; overlay.className='madbet-win-celebration'; overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-modal','true'); overlay.setAttribute('aria-label','Félicitations, pari gagnant');
+  overlay.innerHTML=`<div class="madbet-win-card"><button type="button" class="madbet-win-close" aria-label="Fermer">×</button><div class="madbet-win-brand"><span class="madbet-win-brand-mark">M</span><strong>MadBet</strong></div><div class="madbet-win-trophy" aria-hidden="true">🏆</div><p class="madbet-win-kicker">PARI GAGNANT CONFIRMÉ</p><h2>Félicitations&nbsp;!</h2><p class="madbet-win-subtitle">Votre pari est gagnant. Le gain confirmé est affiché ci-dessous.</p><div class="madbet-win-amount">${money(row.payout)}</div><span class="madbet-win-amount-label">GAIN VERSÉ</span><div class="madbet-win-details"><div><small>Jeu</small><b>${escapeHtml(game)}</b></div><div><small>Match</small><b>${escapeHtml(match)}</b></div><div><small>Cote</small><b>${odds>0?odds.toFixed(2):'—'}</b></div><div><small>Mise</small><b>${money(row.stake)}</b></div><div class="madbet-win-ticket-id"><small>ID DU TICKET</small><b>${escapeHtml(id)}</b></div></div><p class="madbet-win-footnote">Merci de jouer sur MadBet · Jouez responsablement.</p><button type="button" class="madbet-win-confirm">Continuer</button></div>`;
+  document.body.appendChild(overlay);
+  const close=()=>overlay.remove(); overlay.querySelectorAll('.madbet-win-close,.madbet-win-confirm').forEach(b=>b.addEventListener('click',close));
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+  document.addEventListener('keydown',function esc(e){if(e.key==='Escape'&&document.getElementById('madbet-win-celebration')){close();document.removeEventListener('keydown',esc);}});
+}
+function notifyNewWinningBets(rows) {
+  const key=`madbet_win_snapshot_${currentUser?.id||'guest'}`;
+  const wins=rows.filter(r=>['won','win','paid','success','cashed_out'].includes(String(r.status||'').toLowerCase())||(String(r.status||'').toLowerCase()==='settled'&&Number(r.payout)>0));
+  const signature=r=>String(r.id||r.bet_id||r.ticket_id||`${r.game}:${r.created_at}:${r.stake}`);
+  let previous={}; try{previous=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}
+  const initialized=localStorage.getItem(`${key}_ready`)==='1';
+  const fresh=initialized?wins.filter(r=>!previous[signature(r)]):[];
+  const next={}; wins.forEach(r=>next[signature(r)]={status:r.status,payout:Number(r.payout||0)});
+  try{localStorage.setItem(key,JSON.stringify(next));localStorage.setItem(`${key}_ready`,'1');}catch{}
+  if(fresh.length&&!document.getElementById('madbet-win-celebration'))showMadBetWinCelebration(fresh.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0]);
 }
 
 async function loadDemoBets() {
@@ -437,6 +451,7 @@ async function loadDemoBets() {
       const identity=row.id||row.bet_id||row.ticket_id||`${row.round_id||row.match_id||row.round_no||row.match_no||'unknown'}:${row.created_at||''}:${row.stake||0}:${row.selection||row.market||''}`;
       const key=`${row.game}:${identity}`;if(seen.has(key))return false;seen.add(key);return true;
     }).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+    notifyNewWinningBets(combined);
     mesParisPage=1;mesParisCategory='all';mesParisOutcome='all';mesParisDays='30';renderMesParisPage();
   }catch(error){panel.innerHTML=`<button type="button" class="profile-panel-back" data-profile-back>‹ Compte</button><h2>Historiques</h2><div class="empty-state">Historique indisponible : ${escapeHtml(error.message)}</div>`;panel.querySelector('[data-profile-back]')?.addEventListener('click',returnToProfileHome);}
 }
@@ -751,22 +766,22 @@ document.querySelectorAll('[data-menu-category]').forEach(button => button.addEv
 document.querySelectorAll('[data-back-menu]').forEach(button=>button.addEventListener('click',()=>showView('menu')));
 document.querySelectorAll('[data-menu-competition]').forEach(button=>button.addEventListener('click',()=>{const name=button.dataset.menuCompetition||'Compétition';const content=$('#categoryDetailContent');if(!content)return;content.innerHTML=`<div class="category-detail-hero"><span>🏆</span><p class="eyebrow">COMPÉTITION · MADBET</p><h1>${name}</h1><p>Informations et rencontres de la compétition.</p></div><div class="category-provider-note"><b>Données non encore disponibles</b><p>Le calendrier, les cotes et les résultats de cette compétition apparaîtront après activation du fournisseur sportif officiel.</p></div>`;showView('category');}));
 const casinoInfoCopy={
- countries:['Tous les pays','La liste des pays et des compétitions sera alimentée par le fournisseur sportif.'],
- funbets:['Funbets','Retrouvez ici les sélections et contenus Funbets lorsqu’ils seront disponibles.'],
- faq:['FAQ','Les réponses aux questions fréquentes seront publiées dans cette rubrique.'],
- responsible:['Jeu responsable','Jouez de manière responsable. Fixez des limites et ne misez jamais de l’argent nécessaire à vos dépenses essentielles.'],
- sportsrules:['Règles paris sportifs','Les règles détaillées seront publiées avant l’activation des paris sportifs.'],
- horserules:['Règles hippiques','Les règles détaillées seront publiées avant l’activation des jeux hippiques.'],
- lotteryrules:['Règles loterie','Les règles détaillées seront publiées avant l’activation des tirages.'],
- virtualrules:['Règles virtuel','Les règles détaillées seront publiées avant l’activation des événements virtuels.'],
- promotions:['Promotions','Aucune promotion monétaire n’est activée actuellement. Consultez les annonces officielles.'],
- download:['Application Android','L’application Android sera proposée ici dès que le paquet officiel sera prêt.']
+ countries:['Compétitions et pays','Les pays et compétitions sont présentés selon la couverture du fournisseur sportif. Les calendriers et résultats peuvent varier selon la disponibilité des données.'],
+ funbets:['Funbets','Les sélections Funbets seront publiées uniquement lorsqu’un contenu officiel sera disponible. Aucune sélection ni cote n’est inventée.'],
+ faq:['Questions fréquentes','Connexion : utilisez votre adresse e-mail et votre mot de passe. Jeux : ouvrez un jeu depuis son univers. Solde : consultez Compte pour voir les opérations enregistrées. Dépôt et retrait : chaque demande est soumise à vérification. En cas d’erreur, vérifiez votre connexion puis contactez l’assistance.'],
+ responsible:['Jeu responsable','MadBet est réservé aux personnes majeures. Fixez à l’avance un budget et une durée de jeu. Ne jouez jamais avec l’argent destiné aux besoins essentiels, ne cherchez pas à récupérer vos pertes et faites une pause régulièrement. Arrêtez de jouer si vous perdez le contrôle.'],
+ sportsrules:['Règles des paris sportifs','Les rencontres et statistiques proviennent des fournisseurs sportifs connectés. Vérifiez l’événement, les équipes, le marché et la sélection avant toute validation. Une rencontre reportée, annulée ou interrompue peut être réglée selon les règles du marché et les données officielles reçues. Les cotes peuvent évoluer avant validation.'],
+ horserules:['Règles hippiques','Les courses, partants et résultats ne sont affichés que lorsque les données officielles sont disponibles. Vérifiez la réunion, la course et le numéro du participant. Les résultats définitifs du fournisseur font foi pour le règlement.'],
+ lotteryrules:['Règles de la loterie','Les tirages doivent être effectués par le système officiel du jeu. Vérifiez votre sélection et votre mise avant de commencer. Le résultat enregistré dans l’historique permet de retrouver les détails de la partie.'],
+ virtualrules:['Règles du Foot Virtuel','Les matchs virtuels sont générés par le moteur MadBet. Consultez le statut (à venir, en direct ou terminé), les équipes, le score, le chronomètre et les événements disponibles. Sélectionnez un marché puis ajoutez-le au coupon. Vérifiez les sélections, la cote totale et la mise avant validation. Un pari confirmé apparaît dans Mes Paris. Les données serveur et le règlement enregistré font foi.'],
+ promotions:['Promotions','Les offres éventuelles seront annoncées dans cette rubrique avec leurs conditions et dates de validité. Aucune promotion monétaire n’est considérée active sans annonce officielle.'],
+ download:['Application Android','Installez uniquement une version officielle de MadBet. Lorsqu’une mise à jour est proposée, vérifiez sa version et choisissez Accepter pour installer la nouvelle version ou Refuser pour conserver la version actuelle.']
 };
 document.querySelectorAll('[data-casino-info]').forEach(button=>button.addEventListener('click',()=>{
  const item=casinoInfoCopy[button.dataset.casinoInfo];const panel=$('#casinoInfoPanel');if(!item||!panel)return;
- panel.innerHTML=`<button type="button" class="category-back" id="closeCasinoInfo">← Retour</button><h3>${item[0]}</h3><p>${item[1]}</p>`;panel.hidden=false;
- $('#closeCasinoInfo')?.addEventListener('click',()=>{panel.hidden=true;});
- panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ panel.innerHTML=`<div class="mb-help-detail-head"><span>✦ MADBET · GUIDE</span><button type="button" id="closeCasinoInfo" aria-label="Fermer">×</button></div><div class="mb-help-detail-icon">ⓘ</div><h2>${item[0]}</h2><p>${item[1]}</p><small>Centre d’aide MadBet · Informations officielles</small>`;panel.hidden=false;panel.classList.add('is-open');
+ $('#closeCasinoInfo')?.addEventListener('click',()=>{panel.hidden=true;panel.classList.remove('is-open');});
+ panel.scrollIntoView({behavior:'smooth',block:'center'});
 }));
 
 // Rubrique Découvrir : chaque action ouvre un contenu ou une destination réelle.
@@ -778,7 +793,7 @@ document.querySelectorAll('[data-discover-panel]').forEach(button => button.addE
   const content={
     news:['Nouveautés MadBet','Les annonces et nouveautés officielles seront publiées dans cet espace. Revenez consulter cette rubrique pour découvrir les prochaines mises à jour.'],
     responsible:['Jeu responsable','Fixez un budget et une durée de jeu, ne cherchez jamais à récupérer vos pertes et interrompez votre session si le jeu devient difficile à contrôler. MadBet est réservé aux personnes majeures.'],
-    about:['À propos de MadBet','MadBet est une plateforme de divertissement en ligne. Version 3.2.62. Utilisez les rubriques Jeux et Compte pour accéder aux jeux, aux dépôts, aux retraits et au suivi de vos opérations.']
+    about:['À propos de MadBet','MadBet est une plateforme de divertissement en ligne. Version 3.2.61. Utilisez les rubriques Jeux et Compte pour accéder aux jeux, aux dépôts, aux retraits et au suivi de vos opérations.']
   }[button.dataset.discoverPanel];
   if(!content)return;
   panel.innerHTML=`<button type="button" class="discover-panel-close" aria-label="Fermer">×</button><h2>${content[0]}</h2><p>${content[1]}</p>`;
@@ -1114,7 +1129,7 @@ document.querySelectorAll('[data-category="tournaments"]').forEach(button => but
 
 // Dépôts et retraits : les écritures de solde sont effectuées exclusivement par les fonctions SQL sécurisées.
 async function refreshMadBetVersion() {
-  const fallback=String(document.querySelector('meta[name="klsbet-version"]')?.content||window.MADBET_VERSION||'3.2.62');
+  const fallback=String(document.querySelector('meta[name="klsbet-version"]')?.content||window.MADBET_VERSION||'3.2.61');
   const paint=value=>document.querySelectorAll('[data-app-version],.madbet-version-label').forEach(el=>{el.textContent=`Version ${value}`;});
   paint(fallback);
   try {
