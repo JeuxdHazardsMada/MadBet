@@ -597,7 +597,14 @@ $('#casinoWalletShortcut')?.addEventListener('click',()=>{showView('profile');lo
 document.querySelector('[data-menu-home]')?.addEventListener('click',()=>showView('menu'));
 $('#menuSearch')?.addEventListener('input',event=>{
  const q=event.target.value.trim().toLocaleLowerCase('fr');
- document.querySelectorAll('.menu-directory .casino-directory-row,.menu-directory .competition-list>div,.menu-directory .casino-help-list button').forEach(row=>{row.hidden=!!q&&!row.textContent.toLocaleLowerCase('fr').includes(q);});
+ document.querySelectorAll('.menu-page .menu-searchable,.menu-page .menu-category-card,.menu-page .menu-active-game').forEach(row=>{
+   row.hidden=!!q&&!row.textContent.toLocaleLowerCase('fr').includes(q);
+ });
+ document.querySelectorAll('.menu-page .casino-directory-title').forEach(title=>{
+   const next=title.nextElementSibling;
+   if(!q){title.hidden=false;return;}
+   title.hidden=!!next&&!next.querySelector('.menu-searchable:not([hidden])');
+ });
 });
 // Menu principal : chaque univers ouvre son propre écran.
 const menuCategoryContent = {
@@ -607,14 +614,15 @@ const menuCategoryContent = {
   loterie: {icon:'◎',title:'Loterie',subtitle:'Rubrique des tirages',cards:[['Tirages','Informations sur les tirages'],['Résultats','Consulter les résultats'],['Règles','Règles de participation']]},
   betcode: {icon:'▤',title:'Betcode / Ticket',subtitle:'Gestion des codes et tickets',cards:[['Saisir un code','Accès au formulaire de code'],['Mes tickets','Suivi des tickets'],['Aide','Comprendre les tickets']]}
 };
-document.querySelectorAll('.menu-sport-tabs button').forEach(button=>button.addEventListener('click',()=>{
-  document.querySelectorAll('.menu-sport-tabs button').forEach(item=>item.classList.toggle('active',item===button));
-  const label=button.textContent.trim().replace(/^[^\p{L}]+/u,'').trim();
-  if(label && label!=='À la une'){
-    const content=$('#categoryDetailContent');
-    content.innerHTML=`<div class="category-detail-hero"><span>⚽</span><p class="eyebrow">SPORTS</p><h1>${label}</h1><p>Rencontres, compétitions et événements de ${label.toLowerCase()}.</p></div><div class="category-provider-note">Les événements et résultats seront affichés après activation du fournisseur sportif officiel.</div>`;
-    showView('category');
-  }
+document.querySelectorAll('[data-menu-sport]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-menu-sport]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});
+  const key=button.dataset.menuSport;
+  if(key==='featured'){document.querySelector('.menu-directory')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  const labels={live:'Sports en direct',football:'Football',tennis:'Tennis',basketball:'Basketball',volleyball:'Volleyball'};
+  const label=labels[key];if(!label)return;
+  const content=$('#categoryDetailContent');
+  content.innerHTML=`<div class="category-detail-hero"><span>⚽</span><p class="eyebrow">UNIVERS SPORTS · MADBET</p><h1>${label}</h1><p>Calendrier, compétitions et rencontres de ${label.toLowerCase()}.</p></div><div class="category-provider-note"><b>Fournisseur sportif en attente</b><p>Les rencontres, cotes et résultats seront publiés ici après connexion et validation du fournisseur officiel. Aucun événement fictif n’est affiché.</p></div>`;
+  showView('category');
 }));
 document.querySelectorAll('[data-menu-category]').forEach(button => button.addEventListener('click', () => {
   const oldBack=document.querySelector('.category-detail-page > [data-back-menu]'); if(oldBack) oldBack.hidden=false;
@@ -626,6 +634,7 @@ document.querySelectorAll('[data-menu-category]').forEach(button => button.addEv
   showView('category');
 }));
 document.querySelectorAll('[data-back-menu]').forEach(button=>button.addEventListener('click',()=>showView('menu')));
+document.querySelectorAll('[data-menu-competition]').forEach(button=>button.addEventListener('click',()=>{const name=button.dataset.menuCompetition||'Compétition';const content=$('#categoryDetailContent');if(!content)return;content.innerHTML=`<div class="category-detail-hero"><span>🏆</span><p class="eyebrow">COMPÉTITION · MADBET</p><h1>${name}</h1><p>Informations et rencontres de la compétition.</p></div><div class="category-provider-note"><b>Données non encore disponibles</b><p>Le calendrier, les cotes et les résultats de cette compétition apparaîtront après activation du fournisseur sportif officiel.</p></div>`;showView('category');}));
 const casinoInfoCopy={
  countries:['Tous les pays','La liste des pays et des compétitions sera alimentée par le fournisseur sportif.'],
  funbets:['Funbets','Retrouvez ici les sélections et contenus Funbets lorsqu’ils seront disponibles.'],
