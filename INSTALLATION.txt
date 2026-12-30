@@ -1,17 +1,13 @@
-MADBET 3.2.34 — CORRECTIF CLOUDFLARE DEPLOIEMENT
+MADBET 3.2.70 — CORRECTIFS
 
-Cause du build failure:
-Cloudflare Workers a refuse la premiere regle _redirects `/* /index.html 200` car elle peut se reappliquer a /index.html (boucle infinie, erreur 100324).
+Fichiers à remplacer à la RACINE du projet MadBet-main :
+- index.html
+- app.js
+- styles.css
 
-Correctif:
-1. Remplacer le fichier _redirects present dans le depot par celui fourni ici.
-2. Ne pas conserver l'ancienne ligne `/* /index.html 200`.
-3. Commit et push.
-4. Relancer le deploiement Cloudflare.
+Le fichier SQL fourni est un diagnostic en lecture seule :
+MadBet-main/supabase/DIAGNOSTIC-FOOT-VIRTUEL.sql
+Il ne modifie aucune donnée. Exécutez-le dans Supabase SQL Editor et partagez les résultats pour vérifier le moteur Foot Virtuel.
 
-Le fichier contient des routes explicites pour les pages MadBet demandees (FAQ, Jeu Responsable, Regles Paris Sportifs, Jeux, Decouvrir, Sports, Compte) et leurs sous-routes utiles. Il ne redirige pas globalement /index.html vers lui-meme.
-
-Ce correctif ne modifie pas app.js, index.html ou styles.css. Il corrige uniquement la configuration de redirection qui a bloque le deploiement.
-
-Verification effectuee: le fichier ne contient aucune regle wildcard globale `/* /index.html 200`.
-Le deploiement live doit etre relance pour confirmer l'acceptation par Cloudflare.
+IMPORTANT : déployer/reconstruire l'application après remplacement des fichiers, puis effectuer un rechargement forcé ou vider le cache de l'application/PWA.
+Les fichiers source du moteur SQL Supabase ne sont pas inclus dans ce correctif ; le fonctionnement du moteur doit être confirmé par les résultats du diagnostic.
