@@ -60,24 +60,28 @@ function requireVirtualApiKey(req, res, next) {
 function marketsFor(matchId) {
   const odds = (key, base, span = 140) => (base + (hash(`${matchId}:${key}`) % span) / 100).toFixed(2);
   return [
-    { id:'1x2', name:'Résultat du match · 1X2', selections:[
-      { id:'home', label:'1', detail:'Domicile', odds:odds('1',1.45) },
-      { id:'draw', label:'X', detail:'Nul', odds:odds('X',2.85) },
-      { id:'away', label:'2', detail:'Extérieur', odds:odds('2',1.65) },
-    ]},
+    { id:'1x2', name:'Résultat final · 1X2', selections:[
+      {id:'home',label:'1',detail:'Domicile',odds:odds('1',1.45)},
+      {id:'draw',label:'X',detail:'Match nul',odds:odds('X',2.85)},
+      {id:'away',label:'2',detail:'Extérieur',odds:odds('2',1.65)}]},
     { id:'double-chance', name:'Double chance', selections:[
-      { id:'1x',label:'1X',detail:'Domicile ou nul',odds:odds('1X',1.18,55) },
-      { id:'12',label:'12',detail:'Domicile ou extérieur',odds:odds('12',1.22,60) },
-      { id:'x2',label:'X2',detail:'Nul ou extérieur',odds:odds('X2',1.25,65) },
-    ]},
-    { id:'goals', name:'Total de buts · 2,5', selections:[
-      { id:'over',label:'Plus de 2,5',detail:'Over',odds:odds('O25',1.62) },
-      { id:'under',label:'Moins de 2,5',detail:'Under',odds:odds('U25',1.72) },
-    ]},
+      {id:'1x',label:'1X',detail:'Domicile ou nul',odds:odds('1X',1.18,55)},
+      {id:'12',label:'12',detail:'Domicile ou extérieur',odds:odds('12',1.22,60)},
+      {id:'x2',label:'X2',detail:'Nul ou extérieur',odds:odds('X2',1.25,65)}]},
+    { id:'goals25', name:'Total de buts · 2,5', selections:[
+      {id:'over',label:'Plus de 2,5',odds:odds('O25',1.62)}, {id:'under',label:'Moins de 2,5',odds:odds('U25',1.72)}]},
+    { id:'goals15', name:'Total de buts · 1,5', selections:[
+      {id:'over',label:'Plus de 1,5',odds:odds('O15',1.28,55)}, {id:'under',label:'Moins de 1,5',odds:odds('U15',2.65,100)}]},
+    { id:'goals35', name:'Total de buts · 3,5', selections:[
+      {id:'over',label:'Plus de 3,5',odds:odds('O35',2.25)}, {id:'under',label:'Moins de 3,5',odds:odds('U35',1.32,65)}]},
     { id:'btts', name:'Les deux équipes marquent', selections:[
-      { id:'yes',label:'Oui',detail:'BTTS Oui',odds:odds('BTTSY',1.70) },
-      { id:'no',label:'Non',detail:'BTTS Non',odds:odds('BTTSN',1.90) },
-    ]},
+      {id:'yes',label:'Oui',odds:odds('BTTSY',1.70)}, {id:'no',label:'Non',odds:odds('BTTSN',1.90)}]},
+    { id:'home-goals', name:'Buts équipe domicile · 1,5', selections:[
+      {id:'over',label:'Domicile +1,5',odds:odds('H15',2.05)}, {id:'under',label:'Domicile -1,5',odds:odds('H15U',1.48)}]},
+    { id:'away-goals', name:'Buts équipe extérieure · 1,5', selections:[
+      {id:'over',label:'Extérieur +1,5',odds:odds('A15',2.15)}, {id:'under',label:'Extérieur -1,5',odds:odds('A15U',1.42)}]},
+    { id:'odd-even', name:'Nombre total de buts', selections:[
+      {id:'odd',label:'Impair',odds:odds('ODD',1.88)}, {id:'even',label:'Pair',odds:odds('EVEN',1.88)}]},
   ];
 }
 
@@ -93,29 +97,52 @@ function fixtureFor(slot, index, now) {
   const elapsed = Math.max(0, now - kickoff);
   const status = now < kickoff ? 'upcoming' : elapsed < 115_000 ? 'live' : 'finished';
   const minute = Math.min(90, Math.floor(elapsed * 90 / 115_000));
-  const homeGoals = status === 'upcoming' ? null : pick(hash(`H:${seed}:${Math.floor(minute / 12)}`), 4);
-  const awayGoals = status === 'upcoming' ? null : pick(hash(`A:${seed}:${Math.floor(minute / 15)}`), 4);
   const id = `klsvf-${slot}-${index}`;
+  const goalMinutes = (side) => {
+    const count = pick(hash(`${side}:${seed}`), 4);
+    return Array.from({length:count},(_,n)=>8+pick(hash(`${side}:${seed}:${n}`),81)).sort((a,b)=>a-b);
+  };
+  const homeGoalMinutes = goalMinutes('H'), awayGoalMinutes = goalMinutes('A');
+  const eventMinute = status === 'finished' ? 90 : minute;
+  const events = status === 'upcoming' ? [] : [
+    ...homeGoalMinutes.filter(m=>m<=eventMinute).map((m,n)=>({id:`${id}-hg-${n}`,type:'goal',minute:m,team:'home',player:`Joueur ${n+1}`})),
+    ...awayGoalMinutes.filter(m=>m<=eventMinute).map((m,n)=>({id:`${id}-ag-${n}`,type:'goal',minute:m,team:'away',player:`Joueur ${n+1}`})),
+    ...[1,2].filter(n=>pick(hash(`YC:${seed}:${n}`),3)===0).map((n)=>({id:`${id}-yc-${n}`,type:'yellow_card',minute:Math.min(88,12+n*31+pick(hash(`YCM:${seed}:${n}`),18)),team:n===1?'home':'away',player:`Joueur ${n+4}`})),
+  ].filter(e=>e.minute<=eventMinute).sort((a,b)=>a.minute-b.minute);
+  const score = status === 'upcoming' ? null : {
+    home:events.filter(e=>e.type==='goal'&&e.team==='home').length,
+    away:events.filter(e=>e.type==='goal'&&e.team==='away').length,
+  };
   return {
     id, round:slot, competition,
     home:{ name:TEAMS[homeIndex][0], short:TEAMS[homeIndex][1] },
     away:{ name:TEAMS[awayIndex][0], short:TEAMS[awayIndex][1] },
     kickoff:new Date(kickoff).toISOString(), status,
     minute:status === 'live' ? minute : status === 'finished' ? 90 : 0,
-    score:status === 'upcoming' ? null : { home:homeGoals, away:awayGoals },
+    score, events,
     eventType:'KLSBET_VIRTUAL', engineVersion:ENGINE_VERSION,
     label:'FOOTBALL VIRTUEL MadBet', markets:marketsFor(id),
   };
 }
 function currentMatches(now = Date.now()) {
+  // Chaque compétition garde cinq rencontres à venir, renouvelées toutes les deux minutes.
   const slot = Math.floor(now / PERIOD_MS);
-  return Array.from({ length:18 }, (_, index) => fixtureFor(slot, index, now));
+  const rows = [];
+  for (let offset = 0; offset <= 5; offset++) {
+    for (let competitionIndex = 0; competitionIndex < COMPETITIONS.length; competitionIndex++) {
+      rows.push(fixtureFor(slot + offset, competitionIndex, now));
+    }
+  }
+  return rows;
 }
 function historyMatches(now = Date.now(), limit = 30) {
   const slot = Math.floor(now / PERIOD_MS);
   const rows = [];
-  for (let s = slot - 12; s <= slot; s++) {
-    for (let i = 0; i < 18; i++) rows.push(fixtureFor(s, i, now));
+  // Les cinq dernières rencontres terminées de chaque compétition.
+  for (let offset = 1; offset <= 5; offset++) {
+    for (let competitionIndex = 0; competitionIndex < COMPETITIONS.length; competitionIndex++) {
+      rows.push(fixtureFor(slot - offset, competitionIndex, now));
+    }
   }
   return rows.filter(match => match.status === 'finished')
     .sort((a,b) => b.kickoff.localeCompare(a.kickoff)).slice(0, limit);
@@ -191,10 +218,20 @@ function selectionWins(selection, home, away) {
     case 'double-chance:1x': return homeWin || draw;
     case 'double-chance:12': return homeWin || awayWin;
     case 'double-chance:x2': return draw || awayWin;
-    case 'goals:over': return total >= 3;
-    case 'goals:under': return total <= 2;
+    case 'goals25:over': return total >= 3;
+    case 'goals25:under': return total <= 2;
+    case 'goals15:over': return total >= 2;
+    case 'goals15:under': return total <= 1;
+    case 'goals35:over': return total >= 4;
+    case 'goals35:under': return total <= 3;
     case 'btts:yes': return home > 0 && away > 0;
     case 'btts:no': return home === 0 || away === 0;
+    case 'home-goals:over': return home >= 2;
+    case 'home-goals:under': return home <= 1;
+    case 'away-goals:over': return away >= 2;
+    case 'away-goals:under': return away <= 1;
+    case 'odd-even:odd': return total % 2 === 1;
+    case 'odd-even:even': return total % 2 === 0;
     default: return null;
   }
 }
@@ -208,6 +245,7 @@ router.post('/bet', async (req,res) => {
     const stake = Number(req.body?.stake);
     const requestId = String(req.body?.requestId || '');
     const requested = req.body?.selections;
+    const builderMatchIds = new Set(Array.isArray(req.body?.builderMatchIds) ? req.body.builderMatchIds.map(String) : []);
     if (!Number.isSafeInteger(stake) || stake < 1000 || stake > 500000) return res.status(400).json({error:'Mise comprise entre 1 000 et 500 000 MGA.'});
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return res.status(400).json({error:'Identifiant de requête invalide.'});
     // Reprise après coupure réseau : renvoyer le ticket déjà validé avant de revérifier le kickoff.
@@ -222,17 +260,22 @@ router.post('/bet', async (req,res) => {
       if (walletError) throw walletError;
       return res.json({ok:true,replay:true,ticket_id:existing.id,stake:existing.stake,combined_odds:existing.combined_odds,potential_payout:existing.potential_payout,balance:Number(wallet?.balance||0)});
     }
-    if (!Array.isArray(requested) || requested.length < 1 || requested.length > 18) return res.status(400).json({error:'Coupon invalide.'});
+    if (!Array.isArray(requested) || requested.length < 1 || requested.length > 30) return res.status(400).json({error:'Coupon invalide : 1 à 30 sélections maximum.'});
     const now = Date.now();
     const byId = new Map(currentMatches(now).map(m => [m.id,m]));
     const selections = [];
     const seen = new Set();
+    const matchLegCounts = new Map();
     let combinedOdds = 1;
     for (const item of requested) {
       const match = byId.get(String(item?.matchId || ''));
       if (!match || match.status !== 'upcoming') return res.status(400).json({error:'Match introuvable ou pari fermé. Actualisez les matchs.'});
-      if (seen.has(match.id)) return res.status(400).json({error:'Une seule sélection par match est autorisée.'});
-      seen.add(match.id);
+      const legKey = `${match.id}:${item?.marketId}:${item?.selectionId}`;
+      if (seen.has(legKey)) return res.status(400).json({error:'Cette sélection est déjà présente dans le coupon.'});
+      seen.add(legKey);
+      const count = (matchLegCounts.get(match.id) || 0) + 1;
+      matchLegCounts.set(match.id,count);
+      if (count > 1 && !builderMatchIds.has(match.id)) return res.status(400).json({error:'Activez Builder Bet pour combiner plusieurs choix sur le même match.'});
       const market = match.markets.find(x => x.id === item?.marketId);
       const selection = market?.selections.find(x => x.id === item?.selectionId);
       if (!selection) return res.status(400).json({error:'Sélection invalide ou cote expirée.'});
