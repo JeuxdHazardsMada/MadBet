@@ -108,6 +108,7 @@ async function api(path, options={}) {
   return result.data;
 }
 async function showView(view) {
+  if (view !== 'profile') document.body.classList.remove('profile-subpage-open','cash-subpage-open');
   if (view === 'admin' && !canOpenAdmin()) {
     view = 'profile';
   }
@@ -1220,8 +1221,10 @@ async function loadCashTransactionHistory() {
 }
 
 function returnToProfileHome() {
+  // Always release the submenu overlay when returning home; otherwise its fixed blur layer can block the whole app.
+  document.body.classList.remove('profile-subpage-open','cash-subpage-open');
   const panel=$('#profilePanel');
-  if(panel) panel.hidden=true;
+  if(panel) { panel.hidden=true; panel.classList.remove('profile-subpage-active','cash-operation-active','cash-history-active'); panel.dataset.cashOperation=''; }
   document.querySelectorAll('[data-view=\"profile\"] .profile-card').forEach(card=>{if(card!==panel)card.hidden=false;});
   document.querySelectorAll('[data-profile-tab]').forEach(button=>button.classList.remove('active'));
 }
