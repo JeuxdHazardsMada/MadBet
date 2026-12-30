@@ -1,0 +1,9 @@
+MADBET 3.1.6 — DÉPÔT & RETRAIT
+
+- Refonte visuelle des panneaux Dépôt et Retrait : hiérarchie, étapes, limites et solde.
+- Amélioration des champs, focus clavier, lisibilité et tailles tactiles.
+- Montants rapides et code USSD mieux présentés.
+- Adaptation mobile renforcée, notamment petits écrans.
+- Aucun changement de logique de paiement, de base de données, de RPC ou d’API.
+
+Validation : structure CSS contrôlée ; sélecteurs ciblés vérifiés contre les formulaires cashDepositForm et cashWithdrawForm présents dans la version source 3.1.5.
