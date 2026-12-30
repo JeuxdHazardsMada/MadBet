@@ -1,14 +1,17 @@
-MADBET — CORRECTIFS CIBLÉS À INTÉGRER
+MADBET 3.2.34 — CORRECTIF CLOUDFLARE DEPLOIEMENT
 
-Fichiers à remplacer à leur emplacement exact dans le projet :
-- app/index.html
-- app/app.js
-- app/styles.css
-- app/network-status.js
-- manifest.json
+Cause du build failure:
+Cloudflare Workers a refuse la premiere regle _redirects `/* /index.html 200` car elle peut se reappliquer a /index.html (boucle infinie, erreur 100324).
 
-Les autres fichiers, données, migrations SQL, configuration serveur et ressources ne sont pas inclus ni supprimés.
+Correctif:
+1. Remplacer le fichier _redirects present dans le depot par celui fourni ici.
+2. Ne pas conserver l'ancienne ligne `/* /index.html 200`.
+3. Commit et push.
+4. Relancer le deploiement Cloudflare.
 
-VERSION : le projet source fourni contient déjà 2.7.4 dans l'interface et le manifest, alors que package.json indique 2.7.1. Ce correctif conserve 2.7.4 côté interface/manifest afin d'éviter un downgrade incohérent. Vérifier et harmoniser package.json séparément avant une publication complète.
+Le fichier contient des routes explicites pour les pages MadBet demandees (FAQ, Jeu Responsable, Regles Paris Sportifs, Jeux, Decouvrir, Sports, Compte) et leurs sous-routes utiles. Il ne redirige pas globalement /index.html vers lui-meme.
 
-LIMITES RÉELLES : les jeux non-Live dépendent des routes API actives et de la configuration serveur/Supabase. Live Roulette et Live Baccarat nécessitent un fournisseur Live Dealer officiel et ses identifiants/flux. Le correctif affiche explicitement cette indisponibilité plutôt que de simuler des résultats.
+Ce correctif ne modifie pas app.js, index.html ou styles.css. Il corrige uniquement la configuration de redirection qui a bloque le deploiement.
+
+Verification effectuee: le fichier ne contient aucune regle wildcard globale `/* /index.html 200`.
+Le deploiement live doit etre relance pour confirmer l'acceptation par Cloudflare.
