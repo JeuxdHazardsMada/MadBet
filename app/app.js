@@ -1058,7 +1058,7 @@ async function refreshMadBetVersion() {
   }
 }
 const cashFormat = value => `${Number(value || 0).toLocaleString('fr-FR')} Ar`;
-const cashMethodLabel = method => method === 'mvola' ? 'MVola' : 'Orange Money';
+const cashMethodLabel = method => ({mvola:'MVola',orange:'Orange Money',airtel:'Airtel Money',bettingshop:'BettingShop'})[String(method||'').toLowerCase()] || 'Moyen non précisé';
 const cashStatusLabel = status => ({
   approved:'Validée',paid:'Payée',completed:'Terminée',success:'Validée',confirmed:'Validée',
   rejected:'Refusée',declined:'Refusée',cancelled:'Annulée',canceled:'Annulée',
@@ -1147,41 +1147,53 @@ async function loadProfileGameStats() {
 let cashHistoryRows = [];
 let cashHistoryKind = 'all';
 let cashHistoryDays = '30';
+let cashHistoryPage = 1;
+const CASH_HISTORY_PAGE_SIZE = 10;
 function renderCashTransactionHistory() {
   const box=$('#cashTransactionHistory'); if(!box)return;
   const cutoff=cashHistoryDays==='all'?0:Date.now()-Number(cashHistoryDays)*86400000;
   const rows=cashHistoryRows.filter(tx=>{
     const kind=cashHistoryKind==='all'||tx.kind===cashHistoryKind;
     const date=new Date(tx.created_at||0).getTime();
-    return kind&&(!cutoff||date>=cutoff);
+    return kind&&(!cutoff||(Number.isFinite(date)&&date>=cutoff));
   });
+  const totalPages=Math.max(1,Math.ceil(rows.length/CASH_HISTORY_PAGE_SIZE));
+  cashHistoryPage=Math.min(Math.max(1,cashHistoryPage),totalPages);
+  const visibleRows=rows.slice((cashHistoryPage-1)*CASH_HISTORY_PAGE_SIZE,cashHistoryPage*CASH_HISTORY_PAGE_SIZE);
   const tabs=[['all','Tout'],['deposit','Dépôts'],['withdrawal','Retraits']];
   const statusLabel=status=>({
-    pending:'En attente de validation',approved:'Validée',paid:'Payée',completed:'Terminée',
-    rejected:'Refusée',declined:'Refusée',cancelled:'Annulée',canceled:'Annulée',
-    processing:'Traitement en cours',under_review:'En cours de vérification',
+    pending:'En attente de validation',approved:'Validée',paid:'Payée',completed:'Terminée',success:'Validée',confirmed:'Validée',
+    rejected:'Refusée',declined:'Refusée',cancelled:'Annulée',canceled:'Annulée',processing:'Traitement en cours',under_review:'En cours de vérification',
     awaiting_review:'En attente de validation',queued:'En attente'
   })[String(status||'').toLowerCase()]||'Statut à vérifier';
   const tabHtml=tabs.map(([value,label])=>`<button type="button" class="cash-history-filter${cashHistoryKind===value?' is-active':''}" data-cash-history-kind="${value}" aria-pressed="${cashHistoryKind===value}">${label}</button>`).join('');
-  const rowsHtml=rows.map(tx=>{
+  const rowsHtml=visibleRows.map(tx=>{
     const deposit=tx.kind==='deposit';
     const amount=`${deposit?'+':'−'}${cashFormat(tx.amount)}`;
+    const timestamp=new Date(tx.created_at||'');
+    const date=Number.isFinite(timestamp.getTime())?timestamp.toLocaleString('fr-FR'):'Date indisponible';
+    const reference=String(tx.reference||'—');
+    const status=String(tx.status||'unknown').toLowerCase().replace(/[^a-z0-9_-]/g,'');
     return `<article class="cash-transaction">
       <div class="cash-transaction-main"><strong>${deposit?'Dépôt':'Retrait'} · ${cashMethodLabel(tx.method)}</strong>
-      <small>${new Date(tx.created_at).toLocaleString('fr-FR')}</small>
-      <small>Réf. ${escapeHtml(tx.reference)}</small></div>
-      <div class="cash-transaction-side"><b>${amount}</b><span class="cash-status status-${escapeHtml(tx.status)}">${statusLabel(tx.status)}</span>
-      <button type="button" class="cash-copy-reference" data-copy-reference="${escapeHtml(tx.reference)}">Copier la référence</button></div>
+      <small>${date}</small><small>Réf. ${escapeHtml(reference)}</small>
+      ${tx.admin_note?`<small class="cash-transaction-note">Note : ${escapeHtml(tx.admin_note)}</small>`:''}</div>
+      <div class="cash-transaction-side"><b>${amount}</b><span class="cash-status status-${status}">${statusLabel(tx.status)}</span>
+      ${reference!=='—'?`<button type="button" class="cash-copy-reference" data-copy-reference="${escapeHtml(reference)}">Copier la référence</button>`:''}</div>
     </article>`;
   }).join('');
   box.innerHTML=`<div class="cash-history-toolbar"><div class="cash-history-filters" role="group" aria-label="Filtrer les transactions">${tabHtml}</div>
     <label class="cash-history-period">Période <select id="cashHistoryDays"><option value="7" ${cashHistoryDays==='7'?'selected':''}>7 derniers jours</option><option value="30" ${cashHistoryDays==='30'?'selected':''}>30 derniers jours</option><option value="90" ${cashHistoryDays==='90'?'selected':''}>90 derniers jours</option><option value="all" ${cashHistoryDays==='all'?'selected':''}>Toutes les dates</option></select></label>
-    <small class="cash-history-count">${rows.length} opération${rows.length===1?'':'s'} affichée${rows.length===1?'':'s'}</small></div>
-    <div class="cash-transaction-list-inner">${rowsHtml||'<div class="empty-state">Aucune transaction pour cette période.</div>'}</div>`;
+    <small class="cash-history-count">${rows.length} opération${rows.length===1?'':'s'} · page ${cashHistoryPage}/${totalPages}</small></div>
+    <div class="cash-transaction-list-inner">${rowsHtml||'<div class="empty-state">Aucune transaction pour cette période.</div>'}</div>
+    ${rows.length>CASH_HISTORY_PAGE_SIZE?`<nav class="cash-history-pagination" aria-label="Pagination des transactions"><button type="button" data-cash-history-page="-1" ${cashHistoryPage===1?'disabled':''}>‹ Précédent</button><span>Page ${cashHistoryPage} / ${totalPages}</span><button type="button" data-cash-history-page="1" ${cashHistoryPage===totalPages?'disabled':''}>Afficher plus ›</button></nav>`:''}`;
   box.querySelectorAll('[data-cash-history-kind]').forEach(button=>button.addEventListener('click',()=>{
-    cashHistoryKind=button.dataset.cashHistoryKind;renderCashTransactionHistory();
+    cashHistoryKind=button.dataset.cashHistoryKind;cashHistoryPage=1;renderCashTransactionHistory();
   }));
-  $('#cashHistoryDays')?.addEventListener('change',event=>{cashHistoryDays=event.target.value;renderCashTransactionHistory();});
+  $('#cashHistoryDays')?.addEventListener('change',event=>{cashHistoryDays=event.target.value;cashHistoryPage=1;renderCashTransactionHistory();});
+  box.querySelectorAll('[data-cash-history-page]').forEach(button=>button.addEventListener('click',()=>{
+    if(button.disabled)return;cashHistoryPage+=Number(button.dataset.cashHistoryPage||0);renderCashTransactionHistory();
+  }));
   box.querySelectorAll('[data-copy-reference]').forEach(button=>button.addEventListener('click',()=>copyCashText(button.dataset.copyReference)));
 }
 async function loadCashTransactionHistory() {
@@ -1192,7 +1204,7 @@ async function loadCashTransactionHistory() {
     .eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
   if(error){box.textContent=`Historique indisponible : ${error.message}`;return;}
   cashHistoryRows=Array.isArray(data)?data:[];
-  cashHistoryKind='all';cashHistoryDays='30';
+  cashHistoryKind='all';cashHistoryDays='30';cashHistoryPage=1;
   renderCashTransactionHistory();
 }
 

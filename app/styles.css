@@ -3374,3 +3374,29 @@ body.native-game-open{overflow:hidden!important}
 .profile-page .profile-panel .profile-subpage-icon{background:#24362a!important;color:#e7c981!important}
 .profile-page .profile-panel .profile-panel-back{background:#1c2b21!important;color:#efd18c!important;border-color:#5c5034!important}
 @media(prefers-reduced-motion:no-preference){.profile-page .profile-card,.profile-page .profile-balance-hero{transition:background .2s ease,border-color .2s ease}}
+
+
+/* MadBet 3.2.4 — transaction history pagination and dark premium refinements */
+.profile-panel.cash-history-active .cash-history-toolbar{display:grid;gap:12px;width:min(100%,780px);margin:0 auto 16px}
+.profile-panel.cash-history-active .cash-history-filters{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:thin}
+.profile-panel.cash-history-active .cash-history-filter{flex:0 0 auto;min-height:38px;padding:8px 15px;border:1px solid rgba(215,182,107,.25);border-radius:999px;background:#17221c;color:#dce5dd;font-size:12px;font-weight:800}
+.profile-panel.cash-history-active .cash-history-filter.is-active{background:linear-gradient(135deg,#d5b66d,#a7833d);border-color:#e6cb8c;color:#151a15;box-shadow:0 5px 16px #0004}
+.profile-panel.cash-history-active .cash-history-period{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c4d0c7;font-size:12px;font-weight:700}
+.profile-panel.cash-history-active .cash-history-period select{min-height:40px;max-width:190px;padding:8px 12px;border:1px solid #5a6048;border-radius:10px;background:#0b120e;color:#f4f7f1;color-scheme:dark}
+.profile-panel.cash-history-active .cash-history-count{color:#aab8ad;font-size:11px}
+.profile-panel.cash-history-active .cash-transaction-list-inner{display:grid;gap:9px}
+.profile-panel.cash-history-active .cash-transaction{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;margin:0;padding:14px;border:1px solid rgba(215,182,107,.22);border-radius:14px;background:linear-gradient(145deg,#19231e,#101713);color:#f4f6f2;box-shadow:0 8px 22px #0003}
+.profile-panel.cash-history-active .cash-transaction-main{display:grid;gap:5px;min-width:0}
+.profile-panel.cash-history-active .cash-transaction-main strong{color:#f7f4e9;font-size:13px}
+.profile-panel.cash-history-active .cash-transaction-main small{color:#aebbb1;font-size:11px;overflow-wrap:anywhere}
+.profile-panel.cash-history-active .cash-transaction-main .cash-transaction-note{color:#e0c47f}
+.profile-panel.cash-history-active .cash-transaction-side{display:grid;justify-items:end;align-content:start;gap:7px}
+.profile-panel.cash-history-active .cash-transaction-side>b{color:#f5f2e8;font-size:14px;font-weight:900;white-space:nowrap}
+.profile-panel.cash-history-active .cash-status{padding:5px 8px;border-radius:8px;background:#25352a;color:#9ee0aa;font-size:10px;font-weight:800;text-align:right}
+.profile-panel.cash-history-active .cash-status[class*="rejected"],.profile-panel.cash-history-active .cash-status[class*="cancel"]{background:#402323;color:#ffaaaa}
+.profile-panel.cash-history-active .cash-status[class*="pending"],.profile-panel.cash-history-active .cash-status[class*="processing"]{background:#3b321d;color:#f1d38c}
+.profile-panel.cash-history-active .cash-copy-reference{padding:5px 8px;border:1px solid #4b594d;border-radius:8px;background:#17221b;color:#d6e2d7;font-size:10px;font-weight:700}
+.profile-panel.cash-history-active .cash-history-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 4px;padding-top:13px;border-top:1px solid rgba(215,182,107,.18);color:#b9c6bb;font-size:11px}
+.profile-panel.cash-history-active .cash-history-pagination button{min-height:38px;padding:8px 12px;border:1px solid rgba(215,182,107,.35);border-radius:10px;background:#1a2920;color:#f0d18c;font-size:11px;font-weight:800}
+.profile-panel.cash-history-active .cash-history-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:420px){.profile-panel.cash-history-active .cash-transaction{grid-template-columns:1fr}.profile-panel.cash-history-active .cash-transaction-side{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}.profile-panel.cash-history-active .cash-history-period select{max-width:165px}}
