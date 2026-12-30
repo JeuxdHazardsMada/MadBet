@@ -3154,3 +3154,50 @@ body.native-game-open{overflow:hidden!important}
  .profile-page{padding-left:15px!important;padding-right:15px!important}
  .profile-page .profile-money-actions{grid-template-columns:1fr!important;gap:9px!important}
 }
+/* MadBet 3.1.1 — reference-inspired global interface refresh */
+:root{--bg:#f4f5f4;--panel:#fff;--panel2:#f7f8f7;--red:#f52235;--red2:#d91529;--green:#58bf45;--gold:#f0b51b;--white:#171b18;--muted:#737b75;--line:#e4e8e4;color-scheme:light}
+html,body{background:#f4f5f4!important;color:#171b18!important}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+.shell.app-shell{width:100%;max-width:760px;margin:0 auto;padding:0 0 18px!important;background:#f4f5f4!important;min-height:100dvh;box-shadow:0 0 35px #1820190a}
+main{background:#f4f5f4!important}
+.app-topbar{height:58px!important;min-height:58px!important;position:sticky!important;top:0!important;z-index:130!important;margin:0!important;padding:0 14px!important;background:#fff!important;color:#171b18!important;border:0!important;border-bottom:1px solid #e7e9e7!important;box-shadow:0 2px 9px #1420140c!important}
+.app-topbar .brand img{width:116px!important;height:42px!important;object-fit:contain!important}
+.header-wallet{background:#f3f5f2!important;color:#171b18!important;border:1px solid #e5e9e4!important;border-radius:24px!important}
+.header-wallet b{color:#171b18!important}.header-wallet small{color:#6c756d!important}.wallet-plus{background:#f5bd20!important;color:#352600!important}
+.global-back,.avatar-btn,.gift-btn{color:#171b18!important}
+.section,.casino-home,.games-page,.menu-page,.profile-page,.discover-page,.category-detail-page{color:#171b18!important}
+.section{background:#f4f5f4!important}
+.discover-hero,.promo-slide,.game-cover{border-radius:13px!important}
+.discover-hero{background:linear-gradient(120deg,#fff,#edf5eb)!important;border:1px solid #e2e9df!important;color:#171b18!important;box-shadow:0 3px 12px #10201008!important}
+.discover-hero h2,.discover-hero p{color:#171b18!important}.discover-hero small{color:#4a9d3b!important}
+.primary-btn,.auth-main-btn,.auth-submit,.maintenance-return-btn{background:linear-gradient(100deg,#fa2639,#e7192e)!important;color:#fff!important;border:0!important;box-shadow:0 5px 14px #ef243322!important}
+.secondary-auth-btn{background:#fff!important;color:#222!important;border:1px solid #dfe4df!important}
+.auth-welcome{background:#fff!important;color:#171b18!important;min-height:calc(100dvh - 60px)!important}
+.auth-welcome .eyebrow{color:#4c9e3b!important}.auth-welcome h1{color:#171b18!important}.auth-welcome .muted{color:#6f7770!important}
+.auth-brand-footer{color:#747c75!important}.auth-brand-footer strong{color:#4c9e3b!important}
+.auth-promo-marquee{background:#f5f8f4!important;border:1px solid #e5ece2!important;color:#4b8d3d!important}
+#authDialog,.contact-dialog{background:#fff!important;color:#171b18!important;border:1px solid #e5e8e5!important;border-radius:16px!important;box-shadow:0 18px 60px #0003!important}
+.auth-box{background:#fff!important;color:#171b18!important}.auth-box label{color:#343b35!important}.auth-box input,.auth-box select,.auth-box textarea{background:#f8faf8!important;color:#171b18!important;border:1px solid #dce3dc!important;border-radius:9px!important}
+.menu-page{background:#fff!important;color:#171b18!important}
+.menu-page>a,.menu-page>button,.menu-page .menu-utility-list button,.menu-page .menu-utility-list a{background:#fff!important;color:#222!important;border:0!important;border-bottom:1px solid #e7eae7!important;border-radius:0!important;box-shadow:none!important}
+.menu-page .menu-support{background:#fff!important;color:#171b18!important;border:1px solid #e6eae6!important;border-radius:12px!important}
+.menu-page .menu-support a{color:#398d32!important}
+.profile-page{background:#f4f5f4!important;color:#171b18!important}
+.profile-page .profile-panel,.profile-page .profile-card{background:#fff!important;color:#171b18!important;border:1px solid #e7eae7!important;border-radius:12px!important;box-shadow:0 3px 12px #10201009!important}
+.profile-page .profile-panel h2,.profile-page .profile-panel h3,.profile-page .profile-panel strong,.profile-page .profile-panel b,.profile-page .profile-panel label,.profile-page .profile-panel p,.profile-page .profile-panel span{color:inherit}
+.profile-page .profile-panel input,.profile-page .profile-panel select,.profile-page .profile-panel textarea{background:#fff!important;color:#171b18!important;border:1px solid #dce3dc!important}
+.profile-balance{background:linear-gradient(120deg,#268b36,#55bd42)!important;border:0!important;border-radius:12px!important}
+.profile-balance small,.profile-balance strong,.profile-balance span{color:#fff!important}
+.bottom-nav{position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;transform:translateX(-50%)!important;width:min(760px,100%)!important;z-index:150!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;background:#fff!important;border-top:1px solid #e4e8e4!important;box-shadow:0 -3px 14px #14201410!important}
+.bottom-nav button{color:#7a817b!important;padding:5px 2px!important}.bottom-nav button.active{color:#e91e32!important}.bottom-nav button.active svg{filter:none!important}.bottom-nav button small{font-weight:700!important;font-size:10px!important}
+.app-footer{background:#59bd46!important;color:#fff!important;border:0!important;border-radius:0!important;margin:18px 0 0!important;padding:22px 14px calc(22px + env(safe-area-inset-bottom))!important;text-align:center!important}
+.app-footer a,.app-footer .copyright,.app-footer .copyright span{color:#fff!important}
+.app-footer .footer-links a{color:#fff!important}
+.notice{background:#fff9e8!important;color:#705313!important;border-color:#f0d88b!important;box-shadow:0 4px 14px #0000000d!important}
+.notice[data-kind="success"]{background:#edf9eb!important;color:#287c2b!important;border-color:#b7dfae!important}
+.game-maintenance-view,.game-maintenance-shell{color:#171b18!important}
+input,select,textarea{accent-color:#e91e32}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e91e32!important;outline-offset:2px!important}
+@media(min-width:761px){.shell.app-shell{border-left:1px solid #e9ece9;border-right:1px solid #e9ece9}.app-topbar{padding-left:22px!important;padding-right:22px!important}}
+@media(max-width:520px){.shell.app-shell{padding-left:0!important;padding-right:0!important}.section,.casino-home{padding-left:13px!important;padding-right:13px!important}.menu-page{padding-left:0!important;padding-right:0!important}.profile-page{padding-left:13px!important;padding-right:13px!important}.app-footer{margin-left:0!important;margin-right:0!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
