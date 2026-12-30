@@ -36,6 +36,17 @@
     if ($('#klsbetAdminCompleteStyles')) return;
     const style = node('style'); style.id = 'klsbetAdminCompleteStyles';
     style.textContent = `
+      .admin-release-status{display:grid;gap:5px;padding:13px;margin:12px 0;border:1px solid #28543d;border-radius:13px;background:#0b1b12;color:#dff8e8;font-size:12px}
+      .admin-release-form{display:grid;gap:12px;margin:14px 0}
+      .admin-release-form label{display:grid;gap:6px;color:#b8d0c0;font-size:12px;font-weight:800}
+      .admin-release-form input,.admin-release-form textarea{width:100%;box-sizing:border-box;border:1px solid #315b49;border-radius:10px;background:#08130d;color:#f2fff5;padding:12px;font:inherit}
+      .admin-release-form button{justify-self:start}
+      .admin-release-history{display:grid;gap:8px;margin-top:12px}
+      .admin-release-item{padding:11px;border:1px solid #234632;border-radius:11px;background:#0b170f;color:#d8eadf;font-size:12px}
+      .admin-release-item small{display:block;color:#91ad9b;margin-top:5px}
+      .madbet-update-notice{position:fixed;z-index:9999;left:12px;right:12px;bottom:84px;max-width:560px;margin:auto;padding:14px;border:1px solid #3a9d67;border-radius:15px;background:#0c1d13;color:#effff4;box-shadow:0 14px 40px #0009;font:13px/1.5 system-ui}
+      .madbet-update-notice strong{display:block;font-size:14px;margin-bottom:4px}
+      .madbet-update-notice button{margin:9px 7px 0 0;padding:8px 12px;border:1px solid #3b9863;border-radius:9px;background:#17683d;color:white;font-weight:800}
       .admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:15px 0 18px;position:sticky;top:4px;z-index:5;background:#0d1711;padding:7px;border:1px solid #294638;border-radius:14px}
       .admin-tabs button{min-width:0;border:1px solid #315b49;background:#14221b;color:#c5d9ce;border-radius:10px;padding:11px 3px;font-size:11px;font-weight:800}
       .admin-tabs button.is-active{background:#08764e;color:#fff;border-color:#22b77b}
@@ -151,6 +162,33 @@
     observer.observe(box, { childList: true }); box.dataset.klsbetPager = '1'; apply();
   }
 
+  const MADBET_LOCAL_VERSION = '3.1.9';
+  async function loadReleaseAdmin() {
+    const status = $('#adminReleaseCurrent'), history = $('#adminReleaseHistory');
+    if (!status || !history || !isAdmin()) return;
+    status.textContent = 'Chargement de la version publiée…'; history.textContent = '';
+    try { const data = await rpc('madbet_get_latest_release'); const latest = Array.isArray(data) ? data[0] : data;
+      status.textContent = latest?.version ? `Version publiée : ${latest.version} · ${latest.published_at ? new Date(latest.published_at).toLocaleString('fr-FR') : 'date inconnue'}` : 'Aucune version distante publiée pour le moment.';
+      if (latest?.version) { const item=node('article','admin-release-item'); item.append(node('strong','',`MadBet ${latest.version}`),node('p','',latest.notes || 'Aucune note de version.'),node('small','',latest.published_at ? new Date(latest.published_at).toLocaleString('fr-FR') : '')); history.append(item); }
+    } catch (error) { status.textContent = `Version indisponible : ${error.message}`; }
+  }
+  function showRemoteRelease(release) {
+    if (!release?.version || release.version === MADBET_LOCAL_VERSION) return;
+    const cmp=(a,b)=>{const aa=String(a).split('.').map(Number),bb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((aa[i]||0)!==(bb[i]||0))return (aa[i]||0)-(bb[i]||0);}return 0;};
+    if (cmp(release.version,MADBET_LOCAL_VERSION)<=0 || $('#madbetRemoteUpdateNotice')) return;
+    const notice=node('aside','madbet-update-notice'); notice.id='madbetRemoteUpdateNotice';
+    notice.append(node('strong','','Nouvelle version MadBet disponible'),node('div','',`Version ${release.version} · ${release.notes || 'Une mise à jour est disponible.'}`));
+    const refresh=node('button','','Actualiser maintenant'); refresh.type='button'; refresh.addEventListener('click',()=>window.location.reload());
+    const later=node('button','','Plus tard'); later.type='button'; later.addEventListener('click',()=>notice.remove()); notice.append(refresh,later); document.body.append(notice);
+  }
+  async function checkRemoteRelease() { if (typeof sb==='undefined'||!sb?.rpc) return; try { const data=await rpc('madbet_get_latest_release'); showRemoteRelease(Array.isArray(data)?data[0]:data); } catch (_) {} }
+  function startReleaseRealtime() {
+    if (window.__MADBET_RELEASE_REALTIME_STARTED__||typeof sb==='undefined'||!sb?.channel) return;
+    window.__MADBET_RELEASE_REALTIME_STARTED__=true; checkRemoteRelease();
+    sb.channel('madbet-app-release-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'madbet_app_releases'},payload=>showRemoteRelease(payload.new)).subscribe();
+    window.setInterval(checkRemoteRelease,60000);
+  }
+
   function setup() {
     const root = $('[data-view="admin"]');
     if (!root || root.dataset.klsbetAdminReady === '1') return;
@@ -158,7 +196,7 @@
     const heading = $('.admin-heading', root); if (!heading) return;
 
     const tabs = node('nav', 'admin-tabs'); tabs.setAttribute('aria-label', 'Navigation administrateur');
-    [['dashboard','Dashboard'],['users','Utilisateurs'],['finance','Finance'],['games','Statistiques'],['controls','Contrôle jeux'],['security','Sécurité']].forEach(([key,label], i) => {
+    [['dashboard','Dashboard'],['users','Utilisateurs'],['finance','Finance'],['games','Statistiques'],['controls','Contrôle jeux'],['security','Sécurité'],['release','Versions']].forEach(([key,label], i) => {
       const b = node('button', i === 0 ? 'is-active' : '', label); b.type = 'button'; b.dataset.adminTab = key;
       b.addEventListener('click', () => selectTab(key)); tabs.append(b);
     });
@@ -199,7 +237,33 @@
     security.append(node('p','admin-extra-note','Le journal d’administration existant est conservé ci-dessous. Les alertes signalent les nouvelles demandes de dépôt et de retrait en attente.'));
     const exportAudit = node('button','admin-action','Exporter le journal visible (CSV)'); exportAudit.type = 'button'; exportAudit.addEventListener('click', () => exportVisible('#adminAudit','klsbet-journal-admin.csv')); security.append(exportAudit);
 
-    const back = $('#adminBack', root); [finance,games,controls,security].forEach(s => root.insertBefore(s, back || null));
+    const release = panel('Mise à jour de l’application', 'adminReleasePanel', 'VERSION · PUBLICATION EN DIRECT');
+    release.append(node('p','admin-extra-note','Publiez la version actuellement déployée sur Cloudflare et informez les utilisateurs connectés. Cette fonction publie les informations de version et ne téléverse pas elle-même les fichiers du site.'));
+    const releaseStatus = node('div','admin-release-status'); releaseStatus.id = 'adminReleaseCurrent'; release.append(releaseStatus);
+    const releaseForm = node('form','admin-release-form'); releaseForm.id = 'adminReleaseForm';
+    const releaseVersionLabel = node('label','','Nouvelle version');
+    const releaseVersion = node('input'); releaseVersion.id = 'adminReleaseVersion'; releaseVersion.type = 'text'; releaseVersion.placeholder = '3.1.9'; releaseVersion.required = true; releaseVersion.maxLength = 24; releaseVersion.pattern = '[0-9]+\.[0-9]+\.[0-9]+';
+    releaseVersionLabel.append(releaseVersion);
+    const releaseNotesLabel = node('label','','Détails de la mise à jour');
+    const releaseNotes = node('textarea'); releaseNotes.id = 'adminReleaseNotes'; releaseNotes.rows = 4; releaseNotes.maxLength = 1200; releaseNotes.placeholder = 'Améliorations, corrections et nouveautés…';
+    releaseNotesLabel.append(releaseNotes);
+    const releasePublish = node('button','admin-action','Publier la version'); releasePublish.type = 'submit';
+    releaseForm.append(releaseVersionLabel,releaseNotesLabel,releasePublish); release.append(releaseForm);
+    const releaseHistory = node('div','admin-release-history'); releaseHistory.id = 'adminReleaseHistory'; release.append(releaseHistory);
+    releaseForm.addEventListener('submit', async e => {
+      e.preventDefault(); if (!isAdmin()) return;
+      const version = releaseVersion.value.trim();
+      if (!/^\d+\.\d+\.\d+$/.test(version)) { showNotice('Format de version invalide. Exemple : 3.1.9','error'); return; }
+      if (!await window.madbetDialog({title:'Publier une mise à jour',message:`Publier MadBet ${version} et avertir les utilisateurs connectés ? Assurez-vous que cette version est déjà déployée sur Cloudflare.`,confirmLabel:'Publier',cancelLabel:'Annuler'})) return;
+      releasePublish.disabled = true; releasePublish.textContent = 'Publication…';
+      try { const data = await rpc('madbet_admin_publish_release',{p_version:version,p_notes:releaseNotes.value.trim()});
+        if (!data?.success) throw new Error(data?.message || 'Publication non confirmée.');
+        releaseVersion.value = ''; releaseNotes.value = ''; await loadReleaseAdmin(); showNotice(`Version ${version} publiée. Les utilisateurs seront informés en direct.`,'success');
+      } catch (error) { showNotice(`Publication impossible : ${error.message}`,'error'); }
+      finally { releasePublish.disabled = false; releasePublish.textContent = 'Publier la version'; }
+    });
+
+    const back = $('#adminBack', root); [finance,games,controls,security,release].forEach(s => root.insertBefore(s, back || null));
     const userModule = $('#adminUsersModule',root);
     if (userModule) {
       const exportUsers = node('button','admin-action','Exporter les utilisateurs CSV'); exportUsers.type = 'button'; exportUsers.addEventListener('click', exportUsersCsv);
@@ -231,9 +295,10 @@
       finance: ['#adminCashModule','#adminFinancePanel'],
       games: ['#adminGamesPanel','#adminGamesModule'],
       controls: ['#adminGameControlsPanel'],
-      security: ['#adminSecurityPanel','#adminAuditModule']
+      security: ['#adminSecurityPanel','#adminAuditModule'],
+      release: ['#adminReleasePanel']
     };
-    ['#adminFeedback','#adminStats','#adminPlatformNote','#adminUsersModule','#adminCashModule','#adminAuditModule','#adminFinancePanel','#adminGamesPanel','#adminGamesModule','#adminGameControlsPanel','#adminSecurityPanel'].forEach(sel => {
+    ['#adminFeedback','#adminStats','#adminPlatformNote','#adminUsersModule','#adminCashModule','#adminAuditModule','#adminFinancePanel','#adminGamesPanel','#adminGamesModule','#adminGameControlsPanel','#adminSecurityPanel','#adminReleasePanel'].forEach(sel => {
       const item = $(sel,root); if (item) item.hidden = !(groups[key] || []).includes(sel);
     });
     const note = $('.admin-platform-note',root); if (note) note.hidden = key !== 'dashboard';
@@ -242,6 +307,7 @@
     if (key === 'games') loadGames();
     if (key === 'controls') loadGameControls();
     if (key === 'security') checkAlerts();
+    if (key === 'release') loadReleaseAdmin();
   }
 
   function decorateUserCards(users) {
@@ -477,7 +543,7 @@
   function boot() {
     if (ready) return;
     const root = $('[data-view="admin"]'); if (!root) return;
-    addStyles(); setup(); ready = true;
+    addStyles(); setup(); startReleaseRealtime(); ready = true;
     // Réapplique la pagination serveur après chaque actualisation de l'aperçu d'origine.
     if (typeof window.loadAdminOverview === 'function' && !window.__KLSBET_ADMIN_OVERVIEW_WRAPPED__) {
       const original = window.loadAdminOverview;
