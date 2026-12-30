@@ -193,7 +193,9 @@
     const version=String(release?.version||'').trim();
     if(!/^\\d+\\.\\d+\\.\\d+$/.test(version)) return;
     if(compareVersions(version,getInstalledVersion())<=0) return;
-    if(localStorage.getItem('madbet-release-accepted-version')===version) return;
+    let dismissed='';
+    try{dismissed=localStorage.getItem('madbet-release-dismissed-version')||'';}catch(_){}
+    if(dismissed===version) return;
     if(dismissedReleaseVersion===version || $('#madbetRemoteUpdateNotice')) return;
 
     const notice=node('aside','madbet-update-notice'); notice.id='madbetRemoteUpdateNotice';
@@ -210,7 +212,6 @@
     const accept=node('button','madbet-update-accept','Utiliser la nouvelle version');
     accept.type='button';
     accept.addEventListener('click',()=>{
-      try{localStorage.setItem('madbet-release-accepted-version',version);}catch(_){}
       notice.remove();
       window.location.reload();
     });
@@ -218,6 +219,7 @@
     later.type='button';
     later.addEventListener('click',()=>{
       dismissedReleaseVersion=version;
+      try{localStorage.setItem('madbet-release-dismissed-version',version);}catch(_){}
       notice.remove();
     });
     actions.append(accept,later);

@@ -2028,7 +2028,7 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
    Lecture via la fonction Supabase V1. Aucun pari ni mouvement MGA dans cette version. */
 (function(){
   const $v=id=>document.getElementById(id);
-  let matches=[], competitions=[], selected=new Map(), filter='all', refreshTimer=null, clockTimer=null, eventSyncTimer=null, couponStage='selection', walletBalance=null, realtimeChannel=null, refreshDebounce=null, pages={upcoming:1,live:1}, eventPages={};
+  let matches=[], competitions=[], selected=new Map(), filter='all', refreshTimer=null, clockTimer=null, eventSyncTimer=null, couponStage='selection', walletBalance=null, realtimeChannel=null, refreshDebounce=null, pages={upcoming:1,live:1,finished:1}, eventPages={};
   const PAGE_SIZE=3, EVENT_PAGE_SIZE=5;
   // Conserve la même clé si le réseau coupe après le commit SQL : un nouvel essai
   // du même coupon ne peut donc pas débiter le portefeuille une seconde fois.
@@ -2036,13 +2036,18 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const statusLabel=m=>m.status==='live'?`EN DIRECT · ${Number(m.minute)||0}'`:m.status==='finished'?'TERMINÉ':'À VENIR';
   function normalize(row){
-    const md=row.market_data||{};
-    const markets=Array.isArray(md)?md:(Array.isArray(md.markets)?md.markets:[]);
-    return {id:row.match_id,competition:{id:row.competition_id||'other',name:row.competition||'Compétition'},
+    const md=row.market_data||{};const markets=Array.isArray(md)?md:(Array.isArray(md.markets)?md.markets:[]);
+    const rawStatus=String(row.match_status||'scheduled').toLowerCase();
+    const status=['finished','completed','ended'].includes(rawStatus)?'finished':['live','in_progress','playing'].includes(rawStatus)?'live':rawStatus==='upcoming'?'upcoming':'upcoming';
+    const events=Array.isArray(row.events)?row.events:(Array.isArray(md.events)?md.events:[]);
+    const homeGoals=events.filter(e=>(e.type||e.event_type)==='goal'&&(e.team||e.team_side)==='home').length;
+    const awayGoals=events.filter(e=>(e.type||e.event_type)==='goal'&&(e.team||e.team_side)==='away').length;
+    const hasScore=row.home_score!=null||row.away_score!=null;
+    return {id:row.match_id||row.id,competition:{id:row.competition_id||'other',name:row.competition||'Compétition'},
       home:{name:row.home_team||'Équipe domicile',short:row.home_team_id||''},away:{name:row.away_team||'Équipe extérieure',short:row.away_team_id||''},
-      status:row.match_status==='scheduled'?'upcoming':row.match_status,minute:Number(row.match_minute)||0,
-      score:row.home_score==null?null:{home:Number(row.home_score)||0,away:Number(row.away_score)||0},scheduledAt:row.scheduled_at,
-      startedAt:row.started_at||null,finishedAt:row.finished_at||null,markets,events:Array.isArray(row.events)?row.events:[]};
+      status,minute:Math.max(0,Math.min(90,Number(row.match_minute)||0)),
+      score:status==='upcoming'?null:{home:row.home_score==null?homeGoals:Number(row.home_score)||0,away:row.away_score==null?awayGoals:Number(row.away_score)||0},
+      scheduledAt:row.scheduled_at||null,startedAt:row.started_at||row.scheduled_at||null,finishedAt:row.finished_at||null,markets,events};
   }
   async function loadRows(status='all'){
     if(!sb) throw new Error('Connexion Supabase indisponible.');
@@ -2072,30 +2077,35 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
     const nav=events.length>EVENT_PAGE_SIZE?`<nav class="vf-pagination vf-event-pagination"><button type="button" data-vf-event-page="${esc(m.id)}" data-page-dir="-1" ${page===1?'disabled':''}>‹ Précédent</button><span>Page ${page} / ${total}</span><button type="button" data-vf-event-page="${esc(m.id)}" data-page-dir="1" ${page===total?'disabled':''}>Suivant ›</button></nav>`:'';
     return `<div class="vf-events">${rows}</div>${nav}`;
   }
+  let eventSyncBusy=false,matchRefreshBusy=false;
   async function syncLiveEvents(){
-    if(!sb)return;
-    for(const match of matches.filter(m=>m.status==='live')){try{await sb.rpc('klsbet_virtual_v10_sync_live_events',{p_match_id:match.id});}catch(error){console.warn('Synchronisation événements Foot Virtuel:',error.message||error);}}
+    if(!sb||eventSyncBusy)return;const live=matches.filter(m=>m.status==='live');if(!live.length)return;
+    eventSyncBusy=true;try{for(const match of live.slice(0,12)){try{const {error}=await sb.rpc('klsbet_virtual_v10_sync_live_events',{p_match_id:match.id});if(error)console.warn('Synchronisation événements Foot Virtuel:',error.message||error);}catch(error){console.warn('Synchronisation événements Foot Virtuel:',error.message||error);}}}finally{eventSyncBusy=false;}
   }
   function formatKickoff(value){if(!value)return 'Horaire à confirmer';const d=new Date(value);return Number.isNaN(d.getTime())?'Horaire à confirmer':d.toLocaleString('fr-FR',{timeZone:'Indian/Antananarivo',hour12:false,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
-  function renderCard(m,isLive){
-    const status=isLive?`<b class="vf-match-live">${statusLabel(m)}</b>`:`<b class="vf-match-upcoming">${statusLabel(m)}</b>`;
-    const score=isLive?`${m.score?.home??0} – ${m.score?.away??0}`:'VS';
-    const marketHtml=!isLive?(m.markets||[]).map(market=>`<section class="vf-market"><b>${esc(market.name)}</b><div>${(market.selections||[]).map(sel=>{
+  function renderCard(m,mode){
+    const isLive=mode==='live',isFinished=mode==='finished',isActive=isLive||isFinished;
+    const status=isLive?`<b class="vf-match-live">${statusLabel(m)}</b>`:isFinished?`<b class="vf-match-finished">${statusLabel(m)}</b>`:`<b class="vf-match-upcoming">${statusLabel(m)}</b>`;
+    const score=isActive?`${m.score?.home??0} – ${m.score?.away??0}`:'VS';
+    const marketHtml=!isActive?(m.markets||[]).map(market=>`<section class="vf-market"><b>${esc(market.name)}</b><div>${(market.selections||[]).map(sel=>{
       const key=`${m.id}:${market.id}:${sel.id}`,active=selected.has(m.id)&&selected.get(m.id).key===key;
       return `<button type="button" class="vf-odd ${active?'selected':''}" data-vf-pick="${esc(m.id)}" data-market="${esc(market.id)}" data-selection="${esc(sel.id)}"><span>${esc(sel.label)}</span><b>${esc(sel.odds)}</b></button>`;
     }).join('')}</div></section>`).join(''):'<div class="vf-live-events"><h4>Événements du match</h4>'+eventMarkup(m)+'</div>';
+    const clock=isLive?`<div class="vf-live-match-clock"><span>⏱ <b data-live-minute="${esc(m.id)}" data-started-at="${esc(m.startedAt||'')}">${Number(m.minute)||0}'</b> · <span data-live-clock="${esc(m.id)}" data-started-at="${esc(m.startedAt||'')}">00:00</span></span><span class="vf-local-clock">Heure Madagascar : <b data-local-clock>--:--:--</b></span></div>`:'';
+    const kickoff=!isActive?`<div class="vf-kickoff">Coup d’envoi : <b>${formatKickoff(m.scheduledAt)}</b><span class="vf-countdown" data-kickoff="${esc(m.scheduledAt||'')}"></span></div>`:'';
     return `<article class="vf-match-card"><div class="vf-match-meta"><span>${esc(m.competition.name)}</span>${status}</div>
-      <div class="vf-teams"><div><b>${esc(m.home.name)}</b><small>${esc(m.home.short)}</small></div><strong class="${isLive?'vf-live-score':''}">${score}</strong><div><b>${esc(m.away.name)}</b><small>${esc(m.away.short)}</small></div></div>
-      ${isLive?`<div class="vf-live-match-clock"><span>⏱ <b data-live-minute="${esc(m.id)}" data-started-at="${esc(m.startedAt||'')}">${Number(m.minute)||0}'</b> · <span data-live-clock="${esc(m.id)}" data-started-at="${esc(m.startedAt||'')}">00:00</span></span><span class="vf-local-clock">Heure Madagascar : <b data-local-clock>--:--:--</b></span></div>${matchStats(m)}<div class="vf-live-events"><h4>Événements du match</h4>${eventMarkup(m)}</div>`:`<div class="vf-kickoff">Coup d’envoi : <b>${formatKickoff(m.scheduledAt)}</b><span class="vf-countdown" data-kickoff="${esc(m.scheduledAt||'')}"></span></div><div class="vf-market-grid">${marketHtml}</div>`}
+      <div class="vf-teams"><div><b>${esc(m.home.name)}</b><small>${esc(m.home.short)}</small></div><strong class="${isActive?'vf-live-score':''}">${score}</strong><div><b>${esc(m.away.name)}</b><small>${esc(m.away.short)}</small></div></div>
+      ${clock}${isActive?matchStats(m):''}${kickoff}${isActive?`<div class="vf-live-events"><h4>${isFinished?'Résumé du match':'Événements du match'}</h4>${eventMarkup(m)}</div>`:`<div class="vf-market-grid">${marketHtml}</div>`}
     </article>`;
   }
   function renderMatches(){
-    const upcoming=$v('vfUpcoming'),live=$v('vfLive');if(!upcoming||!live)return;
+    const upcoming=$v('vfUpcoming'),live=$v('vfLive'),finished=$v('vfFinished');if(!upcoming||!live||!finished)return;
     const filtered=matches.filter(m=>filter==='all'||m.competition.id===filter);
     const u=filtered.filter(m=>m.status==='upcoming').sort((a,b)=>String(a.scheduledAt||'').localeCompare(String(b.scheduledAt||'')));
     const l=filtered.filter(m=>m.status==='live').sort((a,b)=>String(a.startedAt||a.scheduledAt||'').localeCompare(String(b.startedAt||b.scheduledAt||'')));
-    const renderPage=(rows,key,isLive)=>{const total=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));pages[key]=Math.min(Math.max(1,pages[key]),total);const start=(pages[key]-1)*PAGE_SIZE;const slice=rows.slice(start,start+PAGE_SIZE);const html=slice.length?slice.map(m=>renderCard(m,isLive)).join(''):`<div class="vf-loading">${isLive?'Tsy misy match mandeha amin’izao.':'Tsy misy match ho avy amin’izao.'}</div>`;const nav=rows.length>PAGE_SIZE?`<nav class="vf-pagination" aria-label="Pagination ${key}"><button type="button" data-vf-page="${key}" data-page-dir="-1" ${pages[key]===1?'disabled':''}>‹ Précédent</button><span>Page <b>${pages[key]}</b> / ${total} · ${rows.length} matchs</span><button type="button" data-vf-page="${key}" data-page-dir="1" ${pages[key]===total?'disabled':''}>Suivant ›</button></nav>`:'';return html+nav;};
-    upcoming.innerHTML=renderPage(u,'upcoming',false);live.innerHTML=renderPage(l,'live',true);tickClocks();
+    const f=filtered.filter(m=>m.status==='finished').sort((a,b)=>String(b.finishedAt||b.scheduledAt||'').localeCompare(String(a.finishedAt||a.scheduledAt||'')));
+    const renderPage=(rows,key,mode)=>{const total=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));pages[key]=Math.min(Math.max(1,pages[key]||1),total);const start=(pages[key]-1)*PAGE_SIZE;const slice=rows.slice(start,start+PAGE_SIZE);const empty=mode==='live'?'Tsy misy match mandeha amin’izao.':mode==='finished'?'Tsy mbola misy valiny voamarina.':'Tsy misy match ho avy amin’izao.';const html=slice.length?slice.map(m=>renderCard(m,mode)).join(''):`<div class="vf-loading">${empty}</div>`;const nav=rows.length>PAGE_SIZE?`<nav class="vf-pagination" aria-label="Pagination ${key}"><button type="button" data-vf-page="${key}" data-page-dir="-1" ${pages[key]===1?'disabled':''}>‹ Précédent</button><span>Page <b>${pages[key]}</b> / ${total} · ${rows.length} matchs</span><button type="button" data-vf-page="${key}" data-page-dir="1" ${pages[key]===total?'disabled':''}>Suivant ›</button></nav>`:'';return html+nav;};
+    upcoming.innerHTML=renderPage(u,'upcoming','upcoming');live.innerHTML=renderPage(l,'live','live');finished.innerHTML=renderPage(f,'finished','finished');tickClocks();
   }
   function tickClocks(){
     const now=Date.now();document.querySelectorAll('[data-kickoff]').forEach(node=>{const t=Date.parse(node.dataset.kickoff||'');if(!Number.isFinite(t))return;const left=t-now;if(left>0){const sec=Math.floor(left/1000),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;node.textContent=` · Débute dans ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;}else node.textContent=' · Début imminent';});
@@ -2182,8 +2192,10 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
     }catch(e){walletBalance=null;$v('vfWalletBalance').textContent='— MGA';$v('vfWalletStatus').textContent='Solde indisponible';updateStakePreview();}
   }
   async function refreshMatches(){
-    try{matches=await loadRows('all');competitions=[];renderFilters();renderMatches();$v('vfSyncStatus').textContent='Données chargées · actualisation manuelle';}
-    catch(e){$v('vfUpcoming').innerHTML=`<div class="vf-loading">Chargement impossible : ${esc(e.message||e)}</div>`;$v('vfLive').innerHTML='';$v('vfSyncStatus').textContent='Connexion indisponible';}
+    if(matchRefreshBusy)return;matchRefreshBusy=true;
+    try{matches=await loadRows('all');competitions=[];renderFilters();renderMatches();$v('vfSyncStatus').textContent=`Synchronisé · ${new Date().toLocaleTimeString('fr-FR',{timeZone:'Indian/Antananarivo',hour12:false})}`;}
+    catch(e){$v('vfUpcoming').innerHTML=`<div class="vf-loading">Impossible de charger les rencontres.<br><small>${esc(e.message||e)}</small><br><button type="button" id="vfRetryLoad">Réessayer</button></div>`;$v('vfLive').innerHTML='';$v('vfSyncStatus').textContent='Connexion indisponible';}
+    finally{matchRefreshBusy=false;}
   }
   function scheduleRealtimeRefresh(){
     if(refreshDebounce)clearTimeout(refreshDebounce);
@@ -2201,13 +2213,13 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
     if(refreshDebounce){clearTimeout(refreshDebounce);refreshDebounce=null;}
     if(realtimeChannel&&sb){sb.removeChannel(realtimeChannel);realtimeChannel=null;}
   }
-  async function open(){try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:'foot-virtuel'});if(error)throw error;if(data?.active===false){showGameMaintenance('Foot Virtuel',data.message||'Jeu en cours de mise à jour.');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}showView('virtual-football');selected.clear();pages={upcoming:1,live:1};eventPages={};couponStage='selection';$v('vfStakeStage').hidden=true;$v('vfCouponItems').hidden=false;$v('vfValidateCoupon').hidden=false;renderCoupon();disconnectRealtime();refreshMatches();refreshWallet();if(refreshTimer)clearInterval(refreshTimer);if(eventSyncTimer)clearInterval(eventSyncTimer);if(clockTimer)clearInterval(clockTimer);eventSyncTimer=setInterval(syncLiveEvents,1500);clockTimer=setInterval(tickClocks,1000);}
+  async function open(){try{const {data,error}=await sb.rpc('madbet_game_is_enabled',{p_game:'foot-virtuel'});if(error)throw error;if(data?.active===false){showGameMaintenance('Foot Virtuel',data.message||'Jeu en cours de mise à jour.');return;}}catch(e){showNotice(e.message||'État du jeu indisponible.','error');return;}showView('virtual-football');selected.clear();pages={upcoming:1,live:1,finished:1};eventPages={};couponStage='selection';$v('vfStakeStage').hidden=true;$v('vfCouponItems').hidden=false;$v('vfValidateCoupon').hidden=false;renderCoupon();disconnectRealtime();await refreshMatches();refreshWallet();connectRealtime();if(refreshTimer)clearInterval(refreshTimer);if(eventSyncTimer)clearInterval(eventSyncTimer);if(clockTimer)clearInterval(clockTimer);refreshTimer=setInterval(refreshMatches,12000);eventSyncTimer=setInterval(syncLiveEvents,10000);clockTimer=setInterval(tickClocks,1000);}
   document.addEventListener('click',e=>{
     if(e.target.closest('[data-open-virtual]')){e.preventDefault();open();return;}
     if(e.target.closest('[data-back-menu]')){if(refreshTimer)clearInterval(refreshTimer);if(clockTimer)clearInterval(clockTimer);if(eventSyncTimer)clearInterval(eventSyncTimer);disconnectRealtime();showView('menu');return;}
     const pg=e.target.closest('[data-vf-page]');if(pg&&!pg.disabled){const key=pg.dataset.vfPage;pages[key]=Math.max(1,pages[key]+Number(pg.dataset.pageDir||0));renderMatches();return;}
     const ep=e.target.closest('[data-vf-event-page]');if(ep&&!ep.disabled){const key=ep.dataset.vfEventPage;eventPages[key]=Math.max(1,Number(eventPages[key]||1)+Number(ep.dataset.pageDir||0));renderMatches();return;}
-    const f=e.target.closest('[data-vf-filter]');if(f){filter=f.dataset.vfFilter;pages={upcoming:1,live:1};renderFilters();renderMatches();return;}
+    const f=e.target.closest('[data-vf-filter]');if(f){filter=f.dataset.vfFilter;pages={upcoming:1,live:1,finished:1};renderFilters();renderMatches();return;}
     const odd=e.target.closest('[data-vf-pick]');if(odd){const m=matches.find(x=>x.id===odd.dataset.vfPick),market=m?.markets.find(x=>x.id===odd.dataset.market),sel=market?.selections.find(x=>x.id===odd.dataset.selection);
       if(couponStage!=='selection'){showNotice('Revenez aux choix pour modifier le coupon.','info');return;}
       if(m&&m.status==='upcoming'&&market&&sel){selected.set(m.id,{key:`${m.id}:${market.id}:${sel.id}`,matchId:m.id,marketId:market.id,selectionId:sel.id,home:m.home.name,away:m.away.name,market:market.name,label:sel.label,odds:Number(sel.odds)});pendingBetRequestId='';pendingBetSignature='';}
@@ -2217,6 +2229,7 @@ document.querySelectorAll('[data-stake-target]').forEach(button => button.addEve
     if(e.target.closest('#vfBackToCoupon')){couponStage='selection';$v('vfStakeStage').hidden=true;$v('vfCouponItems').hidden=false;$v('vfValidateCoupon').hidden=false;return;}
     if(e.target.closest('#vfPlaceBetPreview')){placeBet().catch(err=>showNotice(err.message||String(err),'error'));return;}
     if(e.target.closest('#vfRefresh')){refreshMatches();refreshWallet();}
+    if(e.target.closest('#vfRetryLoad')){refreshMatches();}
   });
   document.addEventListener('input',e=>{if(e.target.id==='vfStakeAmount'){pendingBetRequestId='';pendingBetSignature='';updateStakePreview();}});
   window.addEventListener('beforeunload',()=>{if(refreshTimer)clearInterval(refreshTimer);if(clockTimer)clearInterval(clockTimer);if(eventSyncTimer)clearInterval(eventSyncTimer);disconnectRealtime();});
