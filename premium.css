@@ -1,0 +1,30 @@
+/* Chat premium */
+body[data-view=chat] section.talk{background:linear-gradient(170deg,#171a33,#0b0d1c);border:1px solid #d9b45a55;border-radius:22px;padding:14px}
+body[data-view=chat] #chat{display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+body[data-view=chat] #chat div{align-self:flex-start;max-width:82%;background:#222745;border:1px solid #ffffff14;border-radius:4px 18px 18px;padding:10px 14px;overflow-wrap:anywhere}
+body[data-view=chat] #chat div.mine{align-self:flex-end;background:linear-gradient(135deg,#f3d27a,#c8953a);color:#171203;border-radius:18px 4px 18px 18px}
+#say{position:sticky;bottom:env(safe-area-inset-bottom,0);background:#10132a;border:1px solid #d9b45a55;border-radius:999px;padding:6px}
+#say input{flex:1;min-width:0;background:none;border:0;color:#fff;padding:0 12px}
+#say button{border:0;border-radius:999px;padding:10px 18px;background:#e8bd5c;color:#171203;font-weight:700}
+/* Décollage : un décor par jeu */
+body[data-skin] #intro{background:var(--bg)!important}
+body[data-skin] #intro canvas{animation:var(--fx) 5s ease-in both}
+@keyframes up{from{transform:translateY(30vh)}to{transform:translateY(-8vh)}}
+@keyframes down{from{transform:translateY(-35vh)}to{transform:none}}
+@keyframes zig{0%,50%,100%{transform:translateX(-18vw)}25%,75%{transform:translateX(18vw)}}
+@keyframes pulse{50%{transform:scale(1.25);filter:drop-shadow(0 0 28px #6d8bff)}}
+@keyframes spin{to{transform:rotate(720deg)}}
+@keyframes comet{from{transform:translate(-45vw,30vh) scale(.5)}to{transform:none}}
+@keyframes float{50%{transform:translateY(-6vh) rotate(8deg)}}
+@keyframes hover{0%,100%{transform:none}25%,75%{transform:translate(3px,-12px)}50%{transform:translate(-3px,-20px)}}
+[data-skin=aviad]{--bg:linear-gradient(#2a0712,#ff4d6d88),#14040a;--fx:up}
+[data-skin=jetav]{--bg:repeating-linear-gradient(115deg,#ffb02022 0 2px,transparent 2px 40px),#1c1002;--fx:comet}
+[data-skin=skyme]{--bg:linear-gradient(#0a4a78,#38d6ff66),#031522;--fx:down}
+[data-skin=oriz]{--bg:repeating-linear-gradient(0deg,#54f0a826 0 1px,transparent 1px 34px),#03170f;--fx:zig}
+[data-skin=protex]{--bg:repeating-radial-gradient(circle,#6d8bff33 0 2px,transparent 2px 46px),#070b24;--fx:pulse}
+[data-skin=splix]{--bg:repeating-conic-gradient(#c96bff22 0 12deg,transparent 12deg 30deg),#13051f;--fx:spin}
+[data-skin=rocketa]{--bg:radial-gradient(ellipse at 50% 110%,#ff7a3d,transparent 65%),#160703;--fx:up}
+[data-skin=balona]{--bg:radial-gradient(circle at 20% 25%,#ff72c655 0 60px,transparent 61px),radial-gradient(circle at 80% 65%,#ffd1ec33 0 90px,transparent 91px),#2a0a20;--fx:float}
+[data-skin=helika]{--bg:repeating-linear-gradient(90deg,#c6e84a1c 0 18px,transparent 18px 50px),#101505;--fx:hover}
+[data-skin=kintana]{--bg:radial-gradient(#ffe14d 1px,transparent 2px) 0 0/47px 53px,#05061a;--fx:pulse}
+@media(prefers-reduced-motion:reduce){#intro canvas{animation:none!important}}
