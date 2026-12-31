@@ -172,7 +172,7 @@
   }
 
   const getInstalledVersion = () => String(
-    document.querySelector('meta[name="klsbet-version"]')?.content || window.MADBET_VERSION || '3.2.77'
+    document.querySelector('meta[name="klsbet-version"]')?.content || window.MADBET_VERSION || '3.2.44'
   ).trim();
   let dismissedReleaseVersion = '';
   async function loadReleaseAdmin() {
@@ -191,7 +191,7 @@
   }
   function showRemoteRelease(release) {
     const version=String(release?.version||'').trim();
-    if(!/^\d+\.\d+\.\d+$/.test(version)) return;
+    if(!/^\\d+\\.\\d+\\.\\d+$/.test(version)) return;
     if(compareVersions(version,getInstalledVersion())<=0) return;
     if(localStorage.getItem('madbet-release-accepted-version')===version) return;
     if(dismissedReleaseVersion===version || $('#madbetRemoteUpdateNotice')) return;
@@ -282,31 +282,12 @@
     security.append(node('p','admin-extra-note','Le journal d’administration existant est conservé ci-dessous. Les alertes signalent les nouvelles demandes de dépôt et de retrait en attente.'));
     const exportAudit = node('button','admin-action','Exporter le journal visible (CSV)'); exportAudit.type = 'button'; exportAudit.addEventListener('click', () => exportVisible('#adminAudit','klsbet-journal-admin.csv')); security.append(exportAudit);
 
-    const release = panel('Mise à jour de l’application', 'adminReleasePanel', 'VERSION · PUBLICATION EN DIRECT');
-    release.append(node('p','admin-extra-note','Publiez la version actuellement déployée sur Cloudflare et informez les utilisateurs connectés. Cette fonction publie les informations de version et ne téléverse pas elle-même les fichiers du site.'));
+    const release = panel('Vérification de la version', 'adminReleasePanel', 'VERSION · CONTRÔLE AUTOMATIQUE');
+    release.append(node('p','admin-extra-note','La version est détectée automatiquement après le déploiement. L’administrateur vérifie uniquement la version active et les notes publiées ; aucune saisie ni modification manuelle du numéro de version n’est nécessaire.'));
     const releaseStatus = node('div','admin-release-status'); releaseStatus.id = 'adminReleaseCurrent'; release.append(releaseStatus);
-    const releaseForm = node('form','admin-release-form'); releaseForm.id = 'adminReleaseForm';
-    const releaseVersionLabel = node('label','','Nouvelle version');
-    const releaseVersion = node('input'); releaseVersion.id = 'adminReleaseVersion'; releaseVersion.type = 'text'; releaseVersion.placeholder = '3.1.9'; releaseVersion.required = true; releaseVersion.maxLength = 24; releaseVersion.pattern = '[0-9]+\\.[0-9]+\\.[0-9]+';
-    releaseVersionLabel.append(releaseVersion);
-    const releaseNotesLabel = node('label','','Détails de la mise à jour');
-    const releaseNotes = node('textarea'); releaseNotes.id = 'adminReleaseNotes'; releaseNotes.rows = 4; releaseNotes.maxLength = 1200; releaseNotes.placeholder = 'Améliorations, corrections et nouveautés…';
-    releaseNotesLabel.append(releaseNotes);
-    const releasePublish = node('button','admin-action','Publier la version'); releasePublish.type = 'submit';
-    releaseForm.append(releaseVersionLabel,releaseNotesLabel,releasePublish); release.append(releaseForm);
+    const verifyButton = node('button','admin-action','Vérifier la version actuelle'); verifyButton.type = 'button'; verifyButton.addEventListener('click', loadReleaseAdmin); release.append(verifyButton);
     const releaseHistory = node('div','admin-release-history'); releaseHistory.id = 'adminReleaseHistory'; release.append(releaseHistory);
-    releaseForm.addEventListener('submit', async e => {
-      e.preventDefault(); if (!isAdmin()) return;
-      const version = releaseVersion.value.trim();
-      if (!/^\d+\.\d+\.\d+$/.test(version)) { showNotice('Format de version invalide. Exemple : 3.1.9','error'); return; }
-      if (!await window.madbetDialog({title:'Publier une mise à jour',message:`Publier MadBet ${version} et avertir les utilisateurs connectés ? Assurez-vous que cette version est déjà déployée sur Cloudflare.`,confirmLabel:'Publier',cancelLabel:'Annuler'})) return;
-      releasePublish.disabled = true; releasePublish.textContent = 'Publication…';
-      try { const data = await rpc('madbet_admin_publish_release',{p_version:version,p_notes:releaseNotes.value.trim()});
-        if (!data?.success) throw new Error(data?.message || 'Publication non confirmée.');
-        releaseVersion.value = ''; releaseNotes.value = ''; await loadReleaseAdmin(); showNotice(`Version ${version} publiée. Les utilisateurs seront informés en direct.`,'success');
-      } catch (error) { showNotice(`Publication impossible : ${error.message}`,'error'); }
-      finally { releasePublish.disabled = false; releasePublish.textContent = 'Publier la version'; }
-    });
+
 
     const back = $('#adminBack', root); [finance,games,controls,security,release].forEach(s => root.insertBefore(s, back || null));
     const userModule = $('#adminUsersModule',root);
