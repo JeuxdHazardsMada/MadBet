@@ -1,13 +1,19 @@
-MADBET 3.2.70 — CORRECTIFS
+MADBET — MISE À JOUR INTERFACE DÉCOUVRIR 3.2.71
 
-Fichiers à remplacer à la RACINE du projet MadBet-main :
+Fichiers modifiés :
 - index.html
 - app.js
 - styles.css
 
-Le fichier SQL fourni est un diagnostic en lecture seule :
-MadBet-main/supabase/DIAGNOSTIC-FOOT-VIRTUEL.sql
-Il ne modifie aucune donnée. Exécutez-le dans Supabase SQL Editor et partagez les résultats pour vérifier le moteur Foot Virtuel.
+Remplacer uniquement ces trois fichiers à la RACINE du projet MadBet-main.
+Ne pas les placer dans le sous-dossier app/.
 
-IMPORTANT : déployer/reconstruire l'application après remplacement des fichiers, puis effectuer un rechargement forcé ou vider le cache de l'application/PWA.
-Les fichiers source du moteur SQL Supabase ne sont pas inclus dans ce correctif ; le fonctionnement du moteur doit être confirmé par les résultats du diagnostic.
+Cette mise à jour refond l'écran Découvrir selon la maquette fournie :
+- en-tête premium et recherche;
+- cartes Sports et Casino;
+- raccourcis Live, Football et Basketball;
+- accès rapide Foot Virtuel;
+- conservation des 6 jeux actifs;
+- conservation du catalogue de 11 jeux natifs.
+
+Le moteur Foot Virtuel, les RPC Supabase et les services externes ne sont pas modifiés par ce correctif d'interface.
