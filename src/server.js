@@ -8,6 +8,8 @@ import authRoutes from './routes/auth.js';
 import aviatorRoutes from './routes/aviator.js';
 import jetxRoutes from './routes/jetx.js';
 import virtualRoutes from './routes/virtual.js';
+import crashRoutes from './routes/crash.js';
+import crashUi from './routes/crash-ui.js';
 import walletRoutes from './routes/native-wallet.js';
 // Native casino game APIs (authenticated routes)
 import rouletteRoutes from './routes/roulette.js';
@@ -33,6 +35,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/aviator', aviatorRoutes);
 app.use('/api/jetx', jetxRoutes);
 app.use('/api/virtual', virtualRoutes);
+app.use('/api/crash', crashRoutes);
+app.use('/crash', crashUi);
 app.use('/api/v1/wallet', walletRoutes);
 // All 9 non-live games are exposed below /api/v1.
 app.use('/api/v1/roulette', rouletteRoutes);
