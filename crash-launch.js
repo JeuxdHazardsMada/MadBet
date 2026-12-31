@@ -8,7 +8,9 @@
   let frame = null;
 
   addEventListener('message', async e => {
-    if (!frame || e.source !== frame.contentWindow || e.origin !== origin || e.data?.type !== 'crash-ready') return;
+    if (!frame || e.source !== frame.contentWindow || e.origin !== origin) return;
+    if (e.data?.type === 'crash-exit') return window.showView('menu');
+    if (e.data?.type !== 'crash-ready') return;
     const { data } = await sb.auth.getSession();
     if (data.session) frame.contentWindow.postMessage({ type: 'crash-token', token: data.session.access_token }, origin);
   });
@@ -19,16 +21,12 @@
   const mount = () => {
     if (page.hidden) return unmount();
     if (frame) return;
-    const quit = document.createElement('button');
-    quit.type = 'button'; quit.textContent = '✕ Quitter';
-    quit.style.cssText = 'align-self:flex-end;margin:6px;padding:8px 14px;border:0;border-radius:10px;background:#1d2340;color:#fff;font-weight:700';
-    quit.onclick = () => window.showView('menu');
     frame = document.createElement('iframe');
     frame.title = 'MadBet MG';
     frame.src = server + '/crash/';
     frame.allow = 'fullscreen; clipboard-write; autoplay';
     frame.style.cssText = 'flex:1;width:100%;border:0';
-    host.replaceChildren(quit, frame);
+    host.replaceChildren(frame);
   };
   new MutationObserver(mount).observe(page, { attributes: true, attributeFilter: ['hidden'] });
   mount();
