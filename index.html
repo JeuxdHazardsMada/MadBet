@@ -79,27 +79,35 @@
     </section>
 
     <section data-view="games" hidden class="section discover-page">
-      <header class="discover-header"><div><small>MADBET · CENTRE DE JEUX</small><h1>Découvrir</h1></div><button type="button" class="discover-header-search" data-scroll-catalogue aria-label="Rechercher un jeu">⌕</button></header>
-      <section class="discover-hero" aria-label="Présentation du catalogue"><div><small>UNIVERS MADBET</small><h2>11 jeux, <em>un seul espace</em></h2><p>Découvrez nos jeux de casino, jeux instantanés et expériences exclusives.</p></div><b aria-hidden="true">🏆</b></section>
-      <section class="discover-active-games-section" aria-label="Six jeux recommandés">
-        <div class="discover-active-games-heading"><div><small>✦ SÉLECTION MADBET</small><h2>6 Jeux Recommandés</h2></div><span>JEUX ACTIFS</span></div>
+      <header class="discover-showcase">
+        <div class="discover-showcase-top"><small>MADBET · CENTRE DE JEUX</small><span class="discover-crown">♛</span></div>
+        <h1>Découvrez votre univers</h1><p>Sports, casino et divertissement au même endroit.</p>
+        <label class="discover-showcase-search"><span aria-hidden="true">⌕</span><input id="discoverHeroSearch" type="search" placeholder="Rechercher un jeu, un sport ou une compétition…" autocomplete="off" aria-label="Rechercher un jeu, un sport ou une compétition"><span class="discover-search-end" aria-hidden="true">⌕</span></label>
+      </header>
+      <section class="discover-universe-grid" aria-label="Univers MadBet">
+        <button type="button" class="discover-universe-card discover-universe-sports" data-menu-category="sports"><span class="discover-universe-icon" aria-hidden="true">⚽</span><b>SPORTS</b><small>Compétitions & rencontres</small><i>Explorer →</i></button>
+        <button type="button" class="discover-universe-card discover-universe-casino" data-menu-category="casino"><span class="discover-universe-icon" aria-hidden="true">♠</span><b>CASINO</b><small>Jeux MadBet</small><i>Explorer →</i><em>JEUX</em></button>
+      </section>
+      <nav class="discover-sport-tabs" aria-label="Raccourcis sportifs">
+        <button type="button" data-menu-sport="live" aria-pressed="false"><span>◉</span>Live</button><button type="button" data-menu-sport="football" aria-pressed="false"><span>⚽</span>Football</button><button type="button" data-menu-sport="basketball" aria-pressed="false"><span>🏀</span>Basketball</button>
+      </nav>
+      <section class="discover-featured-section" aria-label="Jeux à découvrir">
+        <div class="discover-featured-heading"><div><small>EXPÉRIENCE MADBET</small><h2>Jeux à découvrir</h2></div><span>ACCÈS RAPIDE</span></div>
+        <button type="button" class="discover-virtual-card" data-open-virtual><span class="discover-virtual-icon" aria-hidden="true">⚽</span><span class="discover-virtual-copy"><small>FOOTBALL · UNIVERS VIRTUEL</small><b>Foot Virtuel</b><em>Matchs partagés · Cotes · Coupon</em></span><strong>OUVRIR <i>→</i></strong></button>
+      </section>
+      <section class="discover-active-games-section">
+        <div class="discover-active-games-heading"><div><small>À VOUS DE JOUER</small><h2>Jeux actifs</h2></div><span>6 JEUX DISPONIBLES</span></div>
         <div class="menu-active-games">
           <button type="button" class="menu-active-game menu-active-jetx" data-menu-open-jetx><span class="menu-game-logo">🚀</span><span class="menu-game-copy"><b>JetAv MG</b><small>Jeu à coefficient · Tours partagés</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
           <button type="button" class="menu-active-game menu-active-aviator" data-open-aviator><span class="menu-game-logo">✈</span><span class="menu-game-copy"><b>AviaD MG</b><small>Jeu à coefficient · En direct</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
           <button type="button" class="menu-active-game menu-active-skyme" data-menu-open-v30="skyme"><span class="menu-game-logo">☁</span><span class="menu-game-copy"><b>SkyMe MG</b><small>Jeu à coefficient · Moteur MadBet</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
-          <button type="button" class="menu-active-game menu-active-oriz" data-menu-open-v30="oriz"><span class="menu-game-logo">🎯</span><span class="menu-game-copy"><b>OriZ MG</b><small>Jeu à coefficient · Moteur MadBet</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
-          <button type="button" class="menu-active-game menu-active-protex" data-menu-open-v30="protex"><span class="menu-game-logo">🛡️</span><span class="menu-game-copy"><b>ProteX</b><small>Jeu à coefficient · Moteur MadBet</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
-          <button type="button" class="menu-active-game menu-active-splix" data-menu-open-v30="splix"><span class="menu-game-logo">❌</span><span class="menu-game-copy"><b>SpliX MG</b><small>Jeu à coefficient · Moteur MadBet</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
+          <button type="button" class="menu-active-game menu-active-oriz" data-menu-open-v30="oriz"><span class="menu-game-logo">◎</span><span class="menu-game-copy"><b>OriZ MG</b><small>Jeu à coefficient · Moteur MadBet</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
+          <button type="button" class="menu-active-game menu-active-protex" data-menu-open-v30="protex"><span class="menu-game-logo">🚀</span><span class="menu-game-copy"><b>ProteX</b><small>Jeu à coefficient · Moteur MadBet</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
+          <button type="button" class="menu-active-game menu-active-splix" data-menu-open-v30="splix"><span class="menu-game-logo">✂</span><span class="menu-game-copy"><b>SpliX MG</b><small>Jeu à coefficient · Moteur MadBet</small></span><em><i></i> ACTIF</em><strong>→</strong></button>
         </div>
       </section>
-      <div class="native-games-heading"><small>♛ MADBET · CATALOGUE COMPLET</small><h2>Catalogue complet – 11 jeux</h2><p>Choisissez votre expérience et entrez dans le jeu.</p></div>
-      <div class="native-games-grid" id="nativeGamesGrid"></div>
-      <section class="native-game-room" id="nativeGameRoom" hidden aria-live="polite"></section>
-      <div class="discover-info-grid native-discover-info">
-        <article><span>🎧</span><h3>Assistance</h3><p>Choisissez votre opérateur pour contacter notre équipe.</p><button type="button" data-open-contact>Contacter MadBet →</button></article>
-        <article><span>🛡️</span><h3>Jeu responsable</h3><p>Jouez avec modération et gardez le contrôle de votre activité.</p><button type="button" data-discover-panel="responsible">En savoir plus →</button></article>
-        <article><span>👤</span><h3>Mon compte</h3><p>Accédez à vos dépôts, retraits et à leur historique.</p><button type="button" data-bottom="profile">Ouvrir mon compte →</button></article>
-      </div><section class="discover-dynamic-panel" id="discoverDynamicPanel" hidden aria-live="polite"></section>
+      <div class="native-games-heading"><small>CATALOGUE COMPLET · 11 JEUX</small><h2>Les 11 jeux MadBet</h2><p>Explorez les tables, jeux instantanés, machines et expériences live.</p></div>
+      <div class="native-games-grid" id="nativeGamesGrid"></div><section class="native-game-room" id="nativeGameRoom" hidden aria-live="polite"></section>
     </section>
     <section data-view="keno" hidden class="section keno-page">
       <header class="keno-header"><button type="button" id="kenoBack">‹</button><div><small>MADBET</small><h1 class="game-logo-title"><img src="assets/kenod-mg-logo.svg" alt="KenoD MG"></h1></div><strong id="kenoBalance">— MGA</strong></header>
@@ -294,15 +302,7 @@
         
       </nav>
       <section class="menu-featured-games" aria-label="Jeux disponibles">
-        <div class="menu-featured-heading"><div><small>EXPÉRIENCE MADBET</small><h2>Jeux à découvrir</h2></div><span>VOIR LES JEUX</span></div>
-        <div class="menu-six-recommended" aria-label="Six jeux recommandés">
-          <button type="button" class="menu-recommended-tile recommended-foot" data-open-virtual><span class="recommended-art">⚽</span><b>FOOTBALL<br>VIRTUEL</b></button>
-          <button type="button" class="menu-recommended-tile recommended-jetx" data-menu-open-jetx><span class="recommended-art">🚀</span><b>JetX</b></button>
-          <button type="button" class="menu-recommended-tile recommended-aviator" data-open-aviator><span class="recommended-art">✈</span><b>Aviator</b></button>
-          <button type="button" class="menu-recommended-tile recommended-wheel" data-launch-native="lucky-wheel"><span class="recommended-art">🎡</span><b>LUCKY<br>WHEEL</b></button>
-          <button type="button" class="menu-recommended-tile recommended-mines" data-open-minos><span class="recommended-art">💣</span><b>MINES</b></button>
-          <button type="button" class="menu-recommended-tile recommended-crash" data-open-crash-coming><span class="recommended-art">🚀</span><b>CRASH</b></button>
-        </div>
+        <div class="menu-featured-heading"><div><small>EXPÉRIENCE MADBET</small><h2>Jeux à découvrir</h2></div><span>ACCÈS RAPIDE</span></div>
         <button type="button" class="menu-featured-game menu-searchable" data-open-virtual>
           <span class="menu-featured-icon">⚽</span>
           <span class="menu-featured-copy"><small>FOOTBALL · UNIVERS VIRTUEL</small><b>Foot Virtuel</b><em>Matchs partagés · Cotes · Coupon</em></span>
@@ -322,6 +322,14 @@
           <button type="button" class="menu-searchable" data-casino-info="virtualrules"><span>ⓘ</span> RÈGLES VIRTUEL <strong>→</strong></button>
         </div>
         <div id="casinoInfoPanel" class="casino-info-panel" hidden></div>
+      </section>
+      <section class="menu-services" aria-label="Casino et services MadBet">
+        <div class="menu-services-heading"><small>ESPACE MADBET</small><h2>Casino & jeux instantanés</h2><p>Retrouvez vos services essentiels depuis la page Jeux.</p></div>
+        <div class="menu-services-grid">
+          <button type="button" data-open-contact><span>🎧</span><b>Assistance</b><small>Contacter notre équipe</small><i>Ouvrir →</i></button>
+          <button type="button" data-casino-info="responsible"><span>🛡️</span><b>Jeu responsable</b><small>Conseils et limites de jeu</small><i>Consulter →</i></button>
+          <button type="button" data-bottom="profile"><span>👤</span><b>Mon compte</b><small>Dépôts, retraits et historique</small><i>Accéder →</i></button>
+        </div>
       </section>
     </section>
     
@@ -374,118 +382,3 @@
   <script>window.MADBET_VERSION='3.2.77';window.MadBet_API_URL='https://madbet-gm.onrender.com/api';window.MadBet_SUPABASE_URL='https://abvxuyygzlsxmmlhmjdk.supabase.co';window.MadBet_SUPABASE_KEY='sb_publishable_YZ4LE8pQ4Y9mbx5ghiEoWg_AANigRA2';window.KLSBET_API_URL=window.MadBet_API_URL;window.KLSBET_SUPABASE_URL=window.MadBet_SUPABASE_URL;window.KLSBET_SUPABASE_KEY=window.MadBet_SUPABASE_KEY;</script>
   <script src="network-status.js?v=3.2.77"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=3.2.77"></script><script src="admin-enhancements.js?v=3.2.77"></script>
 </body></html>
-
-
-/* MadBet 3.2.77 — refonte néon premium des écrans Jeux et Découvrir */
-:root{--mb-neon:#39ff19;--mb-neon-soft:#9cff38;--mb-gold:#ffd51d;--mb-deep:#020a05;--mb-panel:#06150b}
-/* MAIN JEUX */
-.menu-page.menu-restored{width:min(100%,980px)!important;margin:0 auto!important;padding:clamp(12px,2.8vw,26px)!important;gap:16px!important;background:radial-gradient(ellipse at 50% -10%,#0d4b18 0,transparent 38%),linear-gradient(180deg,#020904,#041009 60%,#020804)!important;color:#f7fff7!important}
-.menu-page .menu-intro{position:relative!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:20px!important;padding:clamp(20px,4.5vw,36px)!important;border:2px solid #35ff24!important;border-radius:28px!important;background:radial-gradient(ellipse at 90% 10%,#17b92d40,transparent 42%),linear-gradient(125deg,#061b0b,#092410 55%,#020b05)!important;box-shadow:0 0 12px #25ff1d88,0 0 34px #1dff1533,inset 0 0 26px #16ff1610!important}
-.menu-page .menu-intro:before{content:"♛ MADBET · CENTRE DE JEUX";display:block;color:#8dff6c;font-size:clamp(11px,1.8vw,15px);font-weight:950;letter-spacing:2.1px}
-.menu-page .menu-intro-copy{max-width:760px!important;padding:0!important}
-.menu-page .menu-intro-copy .menu-kicker{display:none!important}
-.menu-page .menu-intro-copy h1{margin:4px 0 10px!important;color:#fff!important;font-size:clamp(31px,6vw,49px)!important;line-height:1.04!important;font-weight:1000!important;letter-spacing:-1.6px!important;text-shadow:0 3px 20px #0009!important}
-.menu-page .menu-intro-copy>p:last-child{margin:0!important;color:#c6e7c9!important;font-size:clamp(14px,2.4vw,20px)!important;line-height:1.5!important}
-.menu-page .menu-search{min-height:60px!important;padding:0 17px!important;border:2px solid #29d93b!important;border-radius:999px!important;background:#020c06!important;box-shadow:0 0 14px #18ff2c44,inset 0 2px 12px #000b!important}
-.menu-page .menu-search input{color:#f8fff8!important;font-size:clamp(13px,2vw,17px)!important}
-.menu-page .menu-search input::placeholder{color:#9ab6a0!important}
-.menu-page .menu-search-icon,.menu-page .menu-search>span:last-child{color:#ffda19!important;font-size:27px!important}
-.menu-page .menu-category-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
-.menu-page .menu-category-card{position:relative!important;min-height:190px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;gap:7px!important;overflow:hidden!important;padding:20px!important;border:2px solid #15aaff!important;border-radius:25px!important;background:radial-gradient(circle at 15% 25%,#159aff70,transparent 40%),linear-gradient(140deg,#052b61,#07162e 68%,#030b18)!important;color:#fff!important;text-align:left!important;box-shadow:0 0 16px #008bff55,inset 0 0 24px #00aaff14!important}
-.menu-page .menu-category-card.menu-sports:before{content:"⚽";position:absolute;right:14px;top:13px;font-size:clamp(55px,10vw,90px);filter:drop-shadow(0 6px 10px #0009)}
-.menu-page .menu-category-card:not(.menu-sports){border-color:#ffd21b!important;background:radial-gradient(circle at 20% 25%,#b783174d,transparent 42%),linear-gradient(140deg,#352307,#171004 70%,#090702)!important;box-shadow:0 0 16px #ffbf0055,inset 0 0 24px #ffda1410!important}
-.menu-page .menu-category-card:not(.menu-sports):before{content:"♠";position:absolute;right:18px;top:14px;color:#ffcf32;font-size:80px;text-shadow:0 4px 15px #000}
-.menu-page .menu-category-card>span{position:relative;z-index:1;display:grid!important;place-items:center!important;width:58px!important;height:58px!important;border:1px solid #ffffff66!important;border-radius:17px!important;background:#061b35!important;font-size:32px!important}
-.menu-page .menu-category-card>b{position:relative;z-index:1;font-size:clamp(17px,2.6vw,24px)!important;letter-spacing:1px!important}
-.menu-page .menu-category-card>small{position:relative;z-index:1;color:#d0e1ee!important;font-size:clamp(11px,1.8vw,15px)!important}
-.menu-page .menu-category-card>em{top:12px!important;right:12px!important;border-radius:999px!important;background:#ffd21b!important;color:#151000!important;font-weight:950!important}
-.menu-page .menu-sport-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:0!important;padding:8px 0 16px!important;border-bottom:1px solid #2bff3438!important}
-.menu-page .menu-sport-tabs button{min-height:102px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:8px!important;border:2px solid #20d933!important;border-radius:21px!important;background:linear-gradient(145deg,#05220c,#031007)!important;color:#effff0!important;font-size:clamp(12px,2vw,17px)!important;font-weight:850!important;box-shadow:0 0 13px #0aff2630!important}
-.menu-page .menu-sport-tabs button>span{font-size:29px!important}
-.menu-page .menu-sport-tabs button[aria-pressed="true"],.menu-page .menu-sport-tabs button.active{border-color:#ffdc22!important;background:linear-gradient(145deg,#ffe75a,#f3b900)!important;color:#111!important;box-shadow:0 0 20px #ffdb2b8a!important}
-.menu-page .menu-featured-games{padding:18px!important;border:2px solid #20e92d!important;border-radius:24px!important;background:linear-gradient(145deg,#04170a,#07150b 70%,#020a05)!important;box-shadow:0 0 15px #18ff2c3b,inset 0 0 24px #13ff1710!important}
-.menu-page .menu-featured-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-bottom:14px!important}
-.menu-page .menu-featured-heading small{color:#9bff3a!important;font-weight:950!important;letter-spacing:1.7px!important}
-.menu-page .menu-featured-heading h2{margin:5px 0 0!important;color:#fff!important;font-size:clamp(22px,4vw,31px)!important;font-weight:950!important}
-.menu-page .menu-featured-heading>span{padding:8px 13px!important;border:1px solid #3aff36!important;border-radius:999px!important;color:#e8ffdb!important;font-size:10px!important;font-weight:950!important;white-space:nowrap!important;box-shadow:0 0 12px #23ff2b55!important}
-.menu-six-recommended{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important;margin-bottom:16px!important}
-.menu-recommended-tile{position:relative!important;min-width:0!important;min-height:164px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:12px 6px!important;overflow:hidden!important;border:2px solid #20ef32!important;border-radius:19px!important;background:radial-gradient(circle at 50% 35%,#0c5b1a,#031007 70%)!important;color:#fff!important;box-shadow:0 0 12px #20ff2844,inset 0 0 18px #16ff1a16!important}
-.menu-recommended-tile:before{content:"";position:absolute;inset:5px;border:1px solid #b0ff4033;border-radius:13px;pointer-events:none}
-.menu-recommended-tile .recommended-art{display:grid!important;place-items:center!important;width:100%!important;min-height:90px!important;font-size:clamp(34px,5vw,54px)!important;filter:drop-shadow(0 5px 8px #000b)!important}
-.menu-recommended-tile>b{font-size:clamp(10px,1.5vw,14px)!important;line-height:1.2!important;text-align:center!important;font-weight:950!important;text-shadow:0 2px 5px #000!important}
-.menu-recommended-tile.recommended-jetx{border-color:#00cfff!important;background:radial-gradient(circle at 50% 30%,#063f8b,#030b1d 70%)!important}
-.menu-recommended-tile.recommended-aviator{border-color:#ff4b54!important;background:radial-gradient(circle at 50% 30%,#511021,#0c060d 70%)!important}
-.menu-recommended-tile.recommended-wheel{border-color:#d94cff!important;background:radial-gradient(circle at 50% 30%,#5b087e,#11061d 70%)!important}
-.menu-recommended-tile.recommended-mines{border-color:#24d6a1!important;background:radial-gradient(circle at 50% 30%,#174b40,#07120f 70%)!important}
-.menu-recommended-tile.recommended-keno{border-color:#e9c34c!important;background:radial-gradient(circle at 50% 30%,#554012,#120e05 70%)!important}
-.menu-page .menu-featured-game{display:grid!important;grid-template-columns:58px minmax(0,1fr) auto!important;align-items:center!important;gap:13px!important;min-height:104px!important;padding:15px!important;border:2px solid #ffdb1e!important;border-radius:19px!important;background:radial-gradient(ellipse at 0 50%,#0b6c18,#041207 55%,#020904)!important;color:#fff!important;box-shadow:0 0 13px #ffe00066,0 0 30px #31ff2033,inset 0 0 22px #16ff201a!important}
-.menu-page .menu-featured-icon{display:grid!important;place-items:center!important;width:56px!important;height:56px!important;border-radius:17px!important;background:linear-gradient(145deg,#174e25,#05170a)!important;border:1px solid #8eff5a!important;font-size:32px!important}
-.menu-page .menu-featured-copy{display:grid!important;gap:5px!important;min-width:0!important}
-.menu-page .menu-featured-copy small{color:#b3ff61!important;font-size:9px!important;font-weight:950!important;letter-spacing:1px!important}
-.menu-page .menu-featured-copy b{font-size:clamp(15px,2.3vw,20px)!important}
-.menu-page .menu-featured-copy em{font-size:11px!important;color:#d5e9d6!important;font-style:normal!important}
-.menu-page .menu-featured-game>strong{padding:13px 17px!important;border:2px solid #baff32!important;border-radius:999px!important;background:linear-gradient(145deg,#22b900,#07580b)!important;color:white!important;box-shadow:0 0 16px #4cff28aa!important;white-space:nowrap!important}
-/* DISCOVER */
-.discover-page{width:min(100%,980px)!important;margin:0 auto!important;padding:clamp(12px,2.8vw,26px)!important;background:radial-gradient(ellipse at 50% -8%,#0d551b 0,transparent 38%),linear-gradient(180deg,#020904,#041009 65%,#020804)!important;color:#f7fff7!important}
-.discover-showcase{position:relative!important;overflow:hidden!important;display:block!important;margin:0 0 15px!important;padding:clamp(22px,4vw,34px)!important;border:2px solid #35ff24!important;border-radius:28px!important;background:radial-gradient(ellipse at 92% 5%,#1bdb3b55,transparent 38%),linear-gradient(125deg,#031407,#082510 58%,#020b05)!important;box-shadow:0 0 14px #27ff2399,0 0 36px #24ff1d38,inset 0 0 28px #2bff1b15!important}
-.discover-showcase-top small{color:#91ff6b!important;font-size:clamp(11px,1.7vw,15px)!important;font-weight:1000!important;letter-spacing:2.2px!important}
-.discover-crown{border:2px solid #ffdb24!important;border-radius:18px!important;background:linear-gradient(145deg,#3c3104,#171a05)!important;color:#ffdf27!important;box-shadow:0 0 17px #ffe51d66!important}
-.discover-showcase h1{color:#fff!important;font-size:clamp(30px,6vw,48px)!important;font-weight:1000!important;letter-spacing:-1.5px!important;text-shadow:0 3px 20px #000b!important}
-.discover-showcase>p{color:#d2ebd3!important}
-.discover-showcase-search{border:2px solid #28f63b!important;border-radius:999px!important;background:#020b05!important;box-shadow:0 0 14px #1eff3044,inset 0 2px 12px #000b!important}
-.discover-showcase-search>span{color:#ffdc1e!important}
-.discover-showcase-search input{color:#fff!important}
-.discover-universe-card{border:2px solid #009fff!important;border-radius:23px!important;background:radial-gradient(circle at 10% 30%,#0476e8aa,transparent 45%),linear-gradient(145deg,#052e66,#03132b 75%)!important;box-shadow:0 0 15px #009dff66,inset 0 0 20px #00aaff18!important}
-.discover-universe-casino{border-color:#ffcf18!important;background:radial-gradient(circle at 10% 30%,#a76b0b99,transparent 45%),linear-gradient(145deg,#3a2605,#100b02 75%)!important;box-shadow:0 0 15px #ffcf1866,inset 0 0 20px #ffd40018!important}
-.discover-universe-icon{border:2px solid #d5eaff!important;background:linear-gradient(145deg,#1a4b85,#08182b)!important;color:#fff!important}
-.discover-universe-casino .discover-universe-icon{border-color:#ffe28a!important;background:linear-gradient(145deg,#70500b,#241604)!important}
-.discover-universe-card>i{color:#fff!important}
-.discover-sport-tabs button{border:2px solid #24f52f!important;border-radius:19px!important;background:linear-gradient(145deg,#06200b,#020b05)!important;color:#fff!important;box-shadow:0 0 13px #1aff2b44!important}
-.discover-sport-tabs button.active,.discover-sport-tabs button[aria-pressed="true"]{border-color:#ffdb1e!important;background:linear-gradient(145deg,#ffe85d,#eab500)!important;color:#101007!important;box-shadow:0 0 22px #ffe21a88!important}
-.discover-featured-section,.discover-active-games-section{border:2px solid #27f52c!important;border-radius:22px!important;background:linear-gradient(145deg,#04180a,#061309)!important;box-shadow:0 0 14px #20ff2f44,inset 0 0 22px #17ff1b0d!important}
-.discover-featured-heading small,.discover-active-games-heading small{color:#9aff35!important;font-weight:950!important;letter-spacing:1.5px!important}
-.discover-featured-heading h2,.discover-active-games-heading h2{color:#fff!important;font-weight:1000!important}
-.discover-featured-heading>span,.discover-active-games-heading>span{border:1px solid #9cff28!important;border-radius:999px!important;color:#f5ffda!important;background:#0b3c0d!important;padding:7px 11px!important}
-.discover-virtual-card{border:2px solid #ffdc1b!important;border-radius:18px!important;background:radial-gradient(ellipse at 0 50%,#087b18,#031006 62%)!important;box-shadow:0 0 17px #ffdb1b55,0 0 28px #23ff2133!important}
-.discover-virtual-icon{border:1px solid #a9ff68!important;background:linear-gradient(145deg,#174d2b,#06150b)!important}
-.discover-virtual-copy small{color:#b7ff4d!important}
-.discover-virtual-card>strong{padding:10px 14px!important;border:2px solid #a9ff35!important;border-radius:999px!important;background:linear-gradient(145deg,#24bd00,#07540b)!important;color:#fff!important;box-shadow:0 0 14px #4bff2d77!important}
-.discover-page .menu-active-games{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
-.discover-page .menu-active-game{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:160px!important;padding:13px 9px!important;border:2px solid #20f52e!important;border-radius:19px!important;background:radial-gradient(ellipse at 50% 20%,#106b1c,#031007 72%)!important;color:#fff!important;text-align:center!important;box-shadow:0 0 13px #19ff2c55,inset 0 0 18px #2cff1a12!important}
-.discover-page .menu-active-game .menu-game-logo{width:100%!important;height:88px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#fff!important;font-size:clamp(38px,6vw,60px)!important;filter:drop-shadow(0 6px 8px #000b)!important}
-.discover-page .menu-active-game .menu-game-copy{display:grid!important;gap:3px!important;min-width:0!important}
-.discover-page .menu-active-game .menu-game-copy b{font-size:clamp(13px,1.8vw,17px)!important;font-weight:950!important}
-.discover-page .menu-active-game .menu-game-copy small{display:none!important}
-.discover-page .menu-active-game em{position:static!important;padding:4px 8px!important;border-radius:999px!important;background:#0d4a11!important;color:#aaff62!important;font-size:8px!important;font-weight:950!important}
-.discover-page .menu-active-game>strong{display:none!important}
-.discover-page .menu-active-jetx{border-color:#18d8ff!important;background:radial-gradient(ellipse at 50% 20%,#07559a,#030a1c 72%)!important}
-.discover-page .menu-active-aviator{border-color:#ff515b!important;background:radial-gradient(ellipse at 50% 20%,#6b1423,#10050a 72%)!important}
-.discover-page .menu-active-skyme{border-color:#3af5ff!important;background:radial-gradient(ellipse at 50% 20%,#07536a,#031018 72%)!important}
-.discover-page .menu-active-oriz{border-color:#ffbd32!important;background:radial-gradient(ellipse at 50% 20%,#6c4205,#100b02 72%)!important}
-.discover-page .menu-active-protex{border-color:#9b5cff!important;background:radial-gradient(ellipse at 50% 20%,#4b167d,#10051b 72%)!important}
-.discover-page .menu-active-splix{border-color:#ff4e4e!important;background:radial-gradient(ellipse at 50% 20%,#6c0e16,#100408 72%)!important}
-.discover-page .native-games-heading{margin:24px 0 14px!important;padding:15px 17px!important;border:2px solid #28ed30!important;border-radius:19px!important;background:linear-gradient(110deg,#06220b,#020b05)!important;box-shadow:0 0 13px #1cff2d44!important}
-.discover-page .native-games-heading small{color:#baff32!important;font-weight:950!important;letter-spacing:1.2px!important}
-.discover-page .native-games-heading h2{color:#fff!important;font-size:clamp(20px,4vw,28px)!important;font-weight:1000!important}
-.discover-page .native-games-heading p{color:#bcd7c0!important}
-.discover-page .native-games-catalogue{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
-.discover-page .discover-category{min-width:0!important;padding:13px!important;border:2px solid #27ee30!important;border-radius:20px!important;background:linear-gradient(145deg,#061b0b,#020b05)!important;box-shadow:0 0 13px #20ff2d36!important}
-.discover-page .discover-category-head{display:flex!important;gap:9px!important;align-items:center!important;margin-bottom:11px!important}
-.discover-page .discover-category-head>span{display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;border-radius:10px!important;background:#0b4513!important;color:#c4ff45!important;font-weight:950!important}
-.discover-page .discover-category-head>div{min-width:0!important}
-.discover-page .discover-category-head small{color:#a5ff45!important;font-size:8px!important;font-weight:950!important;letter-spacing:1px!important}
-.discover-page .discover-category-head h3{color:#fff!important;font-size:clamp(10px,1.4vw,14px)!important;line-height:1.2!important}
-.discover-page .discover-category-head p{color:#9fbaa4!important;font-size:9px!important;line-height:1.35!important}
-.discover-page .discover-category-head>b{margin-left:auto!important;color:#ffe02c!important;font-size:16px!important}
-.discover-page .discover-category-grid{display:grid!important;grid-template-columns:repeat(1,minmax(0,1fr))!important;gap:9px!important}
-.discover-page .native-game-tile{display:grid!important;grid-template-columns:58px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:center!important;gap:5px 9px!important;min-width:0!important;min-height:94px!important;padding:9px!important;border:1.5px solid #25ec32!important;border-radius:14px!important;background:radial-gradient(ellipse at 0 50%,#0b4914,#030b05 70%)!important;color:#fff!important;text-align:left!important;box-shadow:0 0 9px #20ff2c2c!important}
-.discover-page .native-game-tile .native-tile-mark{grid-row:1/3!important;width:54px!important;height:58px!important;display:grid!important;place-items:center!important;border:1px solid #a8ff42!important;border-radius:12px!important;background:linear-gradient(145deg,#12451a,#06130a)!important;color:#fff!important;font-size:31px!important;box-shadow:0 0 10px #37ff3b44!important}
-.discover-page .native-game-tile .native-tile-copy{display:grid!important;gap:3px!important;min-width:0!important}
-.discover-page .native-game-tile .native-tile-copy b{font-size:clamp(10px,1.3vw,14px)!important;line-height:1.2!important;font-weight:950!important}
-.discover-page .native-game-tile .native-tile-copy small{font-size:9px!important;line-height:1.25!important;color:#b5d5b9!important}
-.discover-page .native-game-tile>i{grid-column:2!important;margin:0!important;padding:0!important;border:0!important;color:#c8ff62!important;font-size:7px!important;font-weight:950!important;letter-spacing:.25px!important}
-.discover-page .native-game-tile.is-locked{opacity:.8!important}
-.discover-page .discover-info-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important;margin-top:18px!important}
-.discover-page .discover-info-grid article{min-width:0!important;border:1px solid #25e92e!important;border-radius:16px!important;background:#041309!important}
-@media(max-width:720px){.menu-six-recommended{grid-template-columns:repeat(3,minmax(0,1fr))!important}.menu-recommended-tile{min-height:138px!important}.discover-page .native-games-catalogue{grid-template-columns:repeat(2,minmax(0,1fr))!important}.discover-page .discover-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:480px){.menu-page.menu-restored,.discover-page{padding:10px!important}.menu-page .menu-category-card{min-height:150px!important;padding:13px!important}.menu-page .menu-category-card>span{width:45px!important;height:45px!important;font-size:25px!important}.menu-page .menu-sport-tabs button{min-height:82px!important}.menu-page .menu-featured-games{padding:12px!important}.menu-six-recommended{gap:7px!important}.menu-recommended-tile{min-height:120px!important;padding:8px 4px!important}.menu-recommended-tile .recommended-art{min-height:67px!important;font-size:36px!important}.menu-page .menu-featured-game{grid-template-columns:42px minmax(0,1fr)!important;gap:9px!important;padding:10px!important}.menu-page .menu-featured-icon{width:41px!important;height:41px!important;font-size:23px!important}.menu-page .menu-featured-game>strong{grid-column:2!important;justify-self:start!important;padding:8px 12px!important}.discover-showcase{padding:19px!important}.discover-showcase h1{font-size:29px!important}.discover-universe-card{min-height:150px!important;padding:13px!important}.discover-sport-tabs{gap:7px!important}.discover-sport-tabs button{min-height:80px!important}.discover-page .menu-active-games{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.discover-page .menu-active-game{min-height:130px!important}.discover-page .menu-active-game .menu-game-logo{height:67px!important}.discover-page .native-games-catalogue{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.discover-page .discover-category{padding:8px!important}.discover-page .discover-category-grid{gap:7px!important}.discover-page .native-game-tile{grid-template-columns:42px minmax(0,1fr)!important;min-height:83px!important;padding:7px!important;gap:5px!important}.discover-page .native-game-tile .native-tile-mark{width:40px!important;height:45px!important;font-size:24px!important}.discover-page .native-game-tile .native-tile-copy b{font-size:10px!important}.discover-page .native-game-tile .native-tile-copy small{font-size:8px!important}}

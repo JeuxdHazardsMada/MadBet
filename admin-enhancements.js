@@ -172,7 +172,7 @@
   }
 
   const getInstalledVersion = () => String(
-    document.querySelector('meta[name="klsbet-version"]')?.content || window.MADBET_VERSION || '3.2.44'
+    document.querySelector('meta[name="klsbet-version"]')?.content || window.MADBET_VERSION || '3.2.77'
   ).trim();
   let dismissedReleaseVersion = '';
   async function loadReleaseAdmin() {
@@ -191,7 +191,7 @@
   }
   function showRemoteRelease(release) {
     const version=String(release?.version||'').trim();
-    if(!/^\\d+\\.\\d+\\.\\d+$/.test(version)) return;
+    if(!/^\d+\.\d+\.\d+$/.test(version)) return;
     if(compareVersions(version,getInstalledVersion())<=0) return;
     if(localStorage.getItem('madbet-release-accepted-version')===version) return;
     if(dismissedReleaseVersion===version || $('#madbetRemoteUpdateNotice')) return;

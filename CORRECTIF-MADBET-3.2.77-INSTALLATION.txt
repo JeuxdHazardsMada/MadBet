@@ -1,0 +1,23 @@
+MADBET 3.2.77 — CORRECTIFS NAVIGATION, MENUS ET NOTIFICATIONS
+
+FICHIERS MODIFIÉS UNIQUEMENT
+- index.html et app/index.html : suppression du bloc Découvrir dupliqué ; services Casino/Assistance/Jeu responsable/Mon compte déplacés dans la page Jeux ; catalogue Découvrir renommé clairement ; cache version 3.2.77.
+- app.js et app/app.js : synchronisation de la version affichée.
+- styles.css et app/styles.css : mise en page des services de la page Jeux, menus, filtres et cartes responsive.
+- admin-enhancements.js et app/admin-enhancements.js : correction du contrôle de format de version pour que la notification distante soit bien reconnue.
+- package.json, manifest.json, app/manifest.json, app-version.json, app/app-version.json : version synchronisée.
+- .github/workflows/version-bump.yml : publication automatique de la nouvelle version après le bump GitHub Actions.
+- supabase/migrations/20261231_madbet_auto_release_notifications.sql : autorise la publication de release par le compte de déploiement GitHub.
+
+INSTALLATION
+1. Remplacer uniquement les fichiers du ZIP aux mêmes chemins dans le projet.
+2. Appliquer la migration SQL dans Supabase (ou via le processus habituel de migrations).
+3. Dans GitHub > Settings > Secrets and variables > Actions, créer :
+   - SUPABASE_URL : URL du projet Supabase.
+   - SUPABASE_SERVICE_ROLE_KEY : clé service_role du projet (secret, ne jamais la publier dans le code).
+4. Pousser le projet sur main/master. Le workflow augmente la version, puis publie la release distante. Les utilisateurs connectés à l'application reçoivent la notification premium via Realtime ; les autres la verront à leur prochaine ouverture grâce au contrôle périodique.
+
+LIMITES IMPORTANTES
+- La notification est une notification premium dans l'application lorsque celle-ci est ouverte/en ligne, et au prochain lancement si l'utilisateur était absent.
+- Une notification système push lorsque le navigateur/l'application est complètement fermé nécessite en plus une configuration Web Push (VAPID, service worker et abonnements push) ; elle n'est pas prétendue activée par ce correctif.
+- Le correctif ne modifie aucune table de portefeuille, aucun solde, pari, jeu ou historique.
