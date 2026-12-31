@@ -15,14 +15,19 @@
 <button id="verify">Vérifier la preuve</button>
 <div id="result" class="result" aria-live="polite" style="margin-top:14px">En attente d’une preuve.</div>
 </section>
-<section class="card"><strong>Ce que l’outil contrôle</strong><p>1. SHA-256 du Server Seed comparé au hash publié.<br>2. HMAC-SHA256 avec le Client Seed et le Nonce.<br>3. Recalcul du bucket et du Crash Point selon la distribution version v2-65-25-9-0.9-0.1.</p><p class="muted">L’outil ne contacte aucun serveur et n’envoie aucune donnée. Il ne prouve pas à lui seul l’équité de l’ensemble du système ni l’absence de manipulation avant la création du tour.</p></section>
+<section class="card"><strong>Ce que l’outil contrôle</strong><p>1. SHA-256 du Server Seed comparé au hash publié.<br>2. HMAC-SHA256 avec le Client Seed et le Nonce.<br>3. Recalcul du bucket et du Crash Point selon la version du Client Seed (V2 : 97 % ; anciens tours : 65-25-9-0.9-0.1).</p><p class="muted">L’outil ne contacte aucun serveur et n’envoie aucune donnée. Il ne prouve pas à lui seul l’équité de l’ensemble du système ni l’absence de manipulation avant la création du tour.</p></section>
 <script>
 const enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 async function sha256(s){return hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));}
 function hexBytes(s){if(typeof s!=='string'||! /^[0-9a-f]{64}$/i.test(s))throw Error('Server Seed invalide : 64 caractères hexadécimaux attendus.');return Uint8Array.from(s.match(/.{2}/g),b=>parseInt(b,16));}
 async function hmacSha256(keyHex,msg){const key=await crypto.subtle.importKey('raw',hexBytes(keyHex),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(await crypto.subtle.sign('HMAC',key,enc.encode(msg)));}
-function expectedCrash(mac){
+function expectedCrash(mac,clientSeed){
+ if(String(clientSeed).endsWith('-V2')){
+  const n=BigInt('0x'+mac.slice(0,12)),M=1n<<48n;
+  let c=97n*M/(M-n);c=c<101n?101n:c>100000n?100000n:c;
+  return {crash:Number(c)/100,bucket:'—',band:'V2 (97 %)',mac};
+ }
  const roll=BigInt('0x'+mac.slice(0,14));
  const bucket=Number(roll%1000000n);
  const q=roll/1000000n;
@@ -47,11 +52,11 @@ document.getElementById('verify').addEventListener('click',async()=>{
   const hash=await sha256(String(p.server_seed));
   const hashOK=hash.toLowerCase()===String(p.server_seed_hash).toLowerCase();
   const mac=await hmacSha256(String(p.server_seed),String(p.client_seed)+':'+String(p.nonce));
-  const calc=expectedCrash(mac);
+  const calc=expectedCrash(mac,p.client_seed);
   const crashOK=Math.abs(Number(p.crash_at)-calc.crash)<0.000001;
   const ok=hashOK&&crashOK;
   out.className='result '+(ok?'ok':'bad');
-  out.textContent=(ok?'PREUVE VALIDE':'ÉCHEC DE VÉRIFICATION')+'\n\nSHA-256 : '+(hashOK?'OK':'ÉCHEC')+'\nHash calculé : '+hash+'\nHash publié : '+p.server_seed_hash+'\n\nHMAC-SHA256 : calculé\nBucket : '+calc.bucket+' / 1 000 000\nClasse : '+calc.band+'\nCrash Point recalculé : '+calc.crash.toFixed(2)+'x\nCrash Point enregistré : '+Number(p.crash_at).toFixed(2)+'x\n\n'+(crashOK?'Crash Point cohérent.':'Crash Point NON cohérent.');
+  out.textContent=(ok?'PREUVE VALIDE':'ÉCHEC DE VÉRIFICATION')+'\n\nSHA-256 : '+(hashOK?'OK':'ÉCHEC')+'\nHash calculé : '+hash+'\nHash publié : '+p.server_seed_hash+'\n\nHMAC-SHA256 : calculé\nBucket (V1) : '+calc.bucket\nClasse : '+calc.band+'\nCrash Point recalculé : '+calc.crash.toFixed(2)+'x\nCrash Point enregistré : '+Number(p.crash_at).toFixed(2)+'x\n\n'+(crashOK?'Crash Point cohérent.':'Crash Point NON cohérent.');
  }catch(e){out.className='result bad';out.textContent='Impossible de vérifier : '+e.message;}
 });
 </script>

@@ -1857,7 +1857,11 @@ const aviatorCashGame = (() => {
     const digestHex=[...digest].map(x=>x.toString(16).padStart(2,'0')).join('');
     const roll=BigInt(`0x${digestHex.slice(0,14)}`), bucket=Number(roll%1000000n), quotient=roll/1000000n;
     let cents;
-    if(bucket<650000)cents=101n+(quotient%99n);
+    if(String(proof.client_seed).endsWith('-V2')){
+      const n=BigInt(`0x${digestHex.slice(0,12)}`),M=1n<<48n;
+      cents=97n*M/(M-n);cents=cents<101n?101n:cents>100000n?100000n:cents;
+    }
+    else if(bucket<650000)cents=101n+(quotient%99n);
     else if(bucket<900000)cents=200n+(quotient%300n);
     else if(bucket<990000)cents=500n+(quotient%500n);
     else if(bucket<999000)cents=1000n+(quotient%4000n);
