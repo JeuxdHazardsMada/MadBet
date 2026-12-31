@@ -1,0 +1,12 @@
+#takeoff{position:fixed;inset:0;width:100%;height:100%;z-index:999}
+body[data-view=chat] section.talk{display:flex!important;flex-direction:column;height:calc(100dvh - 130px);margin:0;padding:0 8px;background:radial-gradient(circle at top,#23284d,#0a0c1a 70%);border:0}
+.talk h4{margin:0;padding:14px 6px;border-bottom:1px solid #d9b45a55;font-size:20px;color:#f3d27a}
+body[data-view=chat] #chat{flex:1;height:auto!important;max-height:none;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px 2px}
+#chat div{align-self:flex-start;max-width:82%;background:#222745;border-radius:4px 18px 18px;padding:10px 14px;box-shadow:0 4px 14px #0006;overflow-wrap:anywhere}
+#chat div.mine{align-self:flex-end;background:linear-gradient(135deg,#f3d27a,#c8953a);color:#171203;border-radius:18px 4px 18px 18px}
+#quick{display:flex;gap:6px;overflow-x:auto;padding:6px 0;flex:none}
+#quick button{flex:none;background:#1b2040;border:1px solid #ffffff22;border-radius:99px;color:#fff;padding:7px 13px}
+#say{display:flex;gap:8px;background:#11142b;border:1px solid #d9b45a66;border-radius:99px;padding:6px;margin:0 0 8px}
+#say input{flex:1;min-width:0;background:none;border:0;color:#fff;padding:0 12px}
+#say button{background:#e8bd5c;color:#171203;border:0;border-radius:99px;padding:11px 18px;font-weight:700}
+body:not([data-view=chat]) #quick{display:none}
