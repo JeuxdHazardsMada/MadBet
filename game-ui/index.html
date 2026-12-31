@@ -1,11 +1,4 @@
-<!doctype html><html lang="fr"><head><script>
-// Manala ny "?" tafahoatra, ary manakana ny formulaire tsy hamerina ny pejy.
-if (location.href.split('#')[0].endsWith('?')) history.replaceState(history.state, '', location.pathname + location.hash);
-document.addEventListener('submit', e => {
-  const f = e.target;
-  if (!f.hasAttribute('action') && f.getAttribute('method') !== 'dialog') e.preventDefault();
-}, true);
-</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MadBet MG</title><style>*{box-sizing:border-box}[hidden]{display:none!important}
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MadBet MG</title><style>*{box-sizing:border-box}[hidden]{display:none!important}
 body{--c:#7c4dff;margin:0 auto;max-width:620px;padding:12px;color:#f1f3ff;font:14px system-ui,sans-serif;background:#080a14}
 button,input{font:inherit;border:0;border-radius:10px;padding:10px;cursor:pointer;color:#fff;background:#1d2340}
 button:disabled{opacity:.4}
@@ -243,7 +236,7 @@ body>header>span b{font-size:15px;line-height:1.2;color:#ffd166;white-space:nowr
 #stats div{align-items:center;justify-content:center}.cells>div{text-align:center}
 .casino-bal,#casino .bal{align-self:center;width:auto!important;padding:6px 16px;border-radius:99px;border:1px solid #f2b63d66;color:#ffd166;font-weight:800}
 body>header{column-gap:4px;padding:6px}body>header>span{min-width:0;padding:0 8px}body>header>span b{font-size:14px}body>header #help,body>header #sound{width:30px;height:30px}#hlogo{width:30px;height:30px}
-</style><link rel="stylesheet" href="premium.css"></head><body>
+</style></head><body>
 <div id="intro" hidden><div id="art"><i></i><i></i><i></i><b id="icon"></b></div><h1 id="name"></h1><p id="tag"></p><strong>MadBet MG</strong></div>
 <div id="mode"><button data-m="demo" class="on">Démo (argent fictif)</button><button data-m="real">Réel (MGA)</button></div>
 <nav id="games" aria-label="Jeux"></nav>
@@ -259,4 +252,4 @@ body>header{column-gap:4px;padding:6px}body>header>span{min-width:0;padding:0 8p
 <section class="proof"><h4>Équité du tour</h4><div class="pcard"><span>Empreinte SHA-512 publiée avant le départ</span><code id="hash">—</code></div><div id="proof"></div></section>
 <dialog id="rules"><h3>Comment jouer</h3><p>Misez avant le départ. Le multiplicateur monte : encaissez avant la chute pour gagner votre mise × le multiplicateur. Après la chute, la mise est perdue.</p><p>Vous pouvez placer deux mises, annuler avant le départ et régler un encaissement automatique. Gain maximal : 10 000 000 MGA par mise.</p><p>Retour théorique au joueur : 92 %.</p><form method="dialog"><button>Fermer</button></form></dialog>
 <footer>MadBet MG · Réservé aux plus de 18 ans · Jouez avec modération</footer>
-<script src="app1.js"></script><script src="app2.js"></script><script src="app3.js"></script><script src="app4.js"></script><script src="app5.js"></script><script src="app6.js"></script><script src="app7.js"></script><script src="app8.js"></script><script src="premium.js"></script><style>html,body{min-height:100%}body{max-width:none!important;width:100%}#cv{max-height:55vh;object-fit:cover}</style><link rel="stylesheet" href="nav.css"><script src="nav.js"></script></body></html>
+<script src="app1.js"></script><script src="app2.js"></script><script src="app3.js"></script><script src="app4.js"></script><script src="app5.js"></script><script src="app6.js"></script><script src="app7.js"></script><script src="app8.js"></script><style>html,body{min-height:100%}body{max-width:none!important;width:100%}#cv{max-height:55vh;object-fit:cover}</style><link rel="stylesheet" href="nav.css"><script src="nav.js"></script></body></html>
