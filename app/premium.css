@@ -1,0 +1,5 @@
+/* Compte sy Accueil : feno ny pejy, tsy misy boaty */
+:is([data-view=profile],[data-view=home],[data-view=games]):not([hidden]){width:100%!important;max-width:none!important;margin:0!important;padding:8px 12px 90px!important;min-height:100dvh;box-sizing:border-box}
+:is([data-view=profile],[data-view=home],[data-view=games]) :is([class*=card],[class*=hero],.profile-panel,.profile-support){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-inline:0!important;margin-inline:0!important;max-width:none!important}
+[data-view=profile] :is(.profile-row,.profile-card,.profile-balance-hero){width:100%!important;border-bottom:1px solid #ffffff14!important}
+[data-view=profile] .profile-row{min-height:58px}
