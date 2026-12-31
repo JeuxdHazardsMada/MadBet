@@ -1,0 +1,14 @@
+/* Thème MadBet MG : bleu nuit et or, comme les nouveaux jeux. Retirer ce fichier rétablit l’ancien style. */
+html body,html body #app,html body main{background:#080a14!important;color:#f1f3ff}
+html body [data-view]:not(#_){background:transparent!important;border-color:#2a3154!important;box-shadow:none!important}
+html body :is(.menu-intro,.menu-category-card,.menu-sport-tabs,.menu-featured-games,.menu-featured-game,.menu-directory,.casino-info-panel,.madbet-ad-card,.profile-support):not(#_){background:linear-gradient(160deg,#161b36,#0e1122)!important;border:1px solid #2a3154!important;box-shadow:0 8px 22px #0007!important}
+html body :is(.menu-intro,.menu-featured-game):not(#_){border-color:#f2b63d66!important}
+html body :is(.menu-sport-tabs button,.menu-search,.casino-help-list button,.casino-help-list a,.casino-help-list>*,.menu-featured-icon,.menu-search-icon,.menu-category-card>span:first-child,.profile-row):not(#_){background:#1d2340!important;border-color:#2f3760!important;box-shadow:none!important;color:#f1f3ff!important}
+html body :is(.menu-kicker,.menu-featured-heading small,.menu-featured-copy small,.casino-directory-title,.profile-kicker,.menu-featured-copy strong,.menu-featured-game>strong):not(#_){color:#f2b63d!important}
+html body [data-view="menu"] :is(h1,h2,h3,strong,b):not(#_){color:#fff}
+html body #bottomNav.bottom-nav:not(#_){background:linear-gradient(180deg,#1a2040,#0d1022)!important;border:1px solid #f2b63d66!important;border-radius:22px!important;box-shadow:0 10px 30px #000c!important;padding:6px!important;gap:4px}
+html body #bottomNav.bottom-nav button:not(#_),html body #bottomNav.bottom-nav button:not(#_)::before,html body #bottomNav.bottom-nav button:not(#_)::after{box-shadow:none!important}
+html body #bottomNav.bottom-nav button:not(#_){background:transparent!important;border:0!important;border-radius:16px!important;color:#aab1d0!important}
+html body #bottomNav.bottom-nav button.active:not(#_){background:linear-gradient(135deg,#ffe29a,#f2b63d)!important;color:#1b1204!important;box-shadow:0 4px 14px #f2b63d55!important}
+html body #bottomNav.bottom-nav button:not(#_) :is(small,svg,span,i){color:inherit!important;stroke:currentColor;text-shadow:none!important;filter:none!important}
+html body .casino-help-list>*>:last-child:not(#_){color:#f2b63d!important}
