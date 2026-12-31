@@ -23,5 +23,24 @@
     box.append(button('✕ Fermer', 'align-self:flex-end;margin:6px;padding:8px 14px', close), frame);
     document.body.append(box);
   };
-  document.body.append(button('✈ MadBet MG', 'position:fixed;right:14px;bottom:90px;z-index:9999;padding:12px 16px;border:0;border-radius:24px;background:#7c4dff;color:#fff;font-weight:700', open));
+  // Remplace les anciens jeux (6 crash + 11 casino) par MadBet MG.
+  // Le code et les données des anciens jeux sont conservés : retirer ce fichier les rétablit.
+  const grids = ['crashGameGrid', 'crashExtraGrid', 'nativeGamesGrid', 'nativeTablesGrid', 'nativeInstantGrid', 'nativeSlotsGrid', 'nativeChanceGrid', 'nativeLiveGrid'];
+  const style = document.createElement('style');
+  style.textContent = '#crashGameGrid [data-crash-game],' + grids.slice(1).map(id => '#' + id + '>*:not(.mb-mg)').join(',') + '{display:none!important}';
+  document.head.append(style);
+  const card = id => {
+    const host = document.getElementById(id);
+    if (!host) return;
+    const b = button('✈ MadBet MG · Crash, Grattage, Roulette, Dés', 'grid-column:1/-1;width:100%;padding:28px 16px;border:0;border-radius:18px;background:#7c4dff;color:#fff;font-size:18px;font-weight:800', open);
+    b.className = 'mb-mg';
+    host.prepend(b);
+  };
+  card('crashGameGrid'); card('nativeGamesGrid'); card('nativeTablesGrid');
+  // Tout autre raccourci vers un ancien jeu ouvre aussi MadBet MG.
+  const old = '[data-crash-game],[data-open-aviator],[data-menu-open-jetx],[data-menu-open-v30],' + grids.slice(1).map(id => '#' + id + ' button:not(.mb-mg)').join(',');
+  addEventListener('click', e => {
+    if (!e.target.closest?.(old)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); open();
+  }, true);
 })();
