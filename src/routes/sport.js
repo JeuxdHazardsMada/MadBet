@@ -19,4 +19,31 @@ router.get('/fixtures/:id',async(req,res)=>{const id=String(req.params.id);if(!/
 router.get('/fixtures/:id/events',async(req,res)=>{const id=String(req.params.id);if(!/^\d{1,12}$/.test(id))return res.status(400).json({error:'Fixture ID tsy mety.'});const k='events:'+id,hit=getCache(k,TTL.stats);if(hit)return res.json(hit);try{const p=await call('/fixtures/events',{fixture:id});return res.json(putCache(k,{provider:'API-Football',results:p.results||0,response:p.response||[],checkedAt:new Date().toISOString()}));}catch(e){return fail(res,e);}});
 router.get('/fixtures/:id/odds',async(req,res)=>{const id=String(req.params.id);if(!/^\d{1,12}$/.test(id))return res.status(400).json({error:'Fixture ID tsy mety.'});const k='odds:'+id,hit=getCache(k,TTL.odds);if(hit)return res.json(hit);try{const p=await call('/odds',{fixture:id});return res.json(putCache(k,{provider:'API-Football',results:p.results||0,response:p.response||[],checkedAt:new Date().toISOString()}));}catch(e){return fail(res,e);}});
 router.get('/fixtures/:id/statistics',async(req,res)=>{const id=String(req.params.id);if(!/^\d{1,12}$/.test(id))return res.status(400).json({error:'Fixture ID tsy mety.'});const k='stats:'+id,hit=getCache(k,TTL.stats);if(hit)return res.json(hit);try{const p=await call('/fixtures/statistics',{fixture:id});return res.json(putCache(k,{provider:'API-Football',results:p.results||0,statistics:p.response||[],checkedAt:new Date().toISOString()}));}catch(e){return fail(res,e);}});
+
+// Catalogue étendu API-Football : chaque option pointe vers un endpoint officiel.
+const DATA_ENDPOINTS = {
+  countries:'/countries', seasons:'/leagues/seasons', leagues:'/leagues', teams:'/teams', venues:'/venues',
+  standings:'/standings', rounds:'/fixtures/rounds', players:'/players',
+  topscorers:'/players/topscorers', topassists:'/players/topassists', topyellowcards:'/players/topyellowcards',
+  topredcards:'/players/topredcards', injuries:'/injuries', predictions:'/predictions',
+  headtohead:'/fixtures/headtohead', transfers:'/transfers', trophies:'/trophies',
+  sidelined:'/sidelined', coaches:'/coachs', bookmakers:'/odds/bookmakers', bets:'/odds/bets', livebets:'/odds/live/bets'
+};
+const ID_PARAMS = new Set(['league','season','team','player','fixture','country','search','name','id','h2h','type','venue','page','current','date','last','next','from','to','timezone','bookmaker','bet']);
+for (const [slug, endpoint] of Object.entries(DATA_ENDPOINTS)) {
+  router.get('/data/'+slug, async (req,res) => {
+    const params={};
+    for (const [key,value] of Object.entries(req.query)) {
+      if (!ID_PARAMS.has(key) || typeof value!=='string') continue;
+      const clean=value.trim().slice(0,100);
+      if (clean) params[key]=clean;
+    }
+    const key='data:'+slug+':'+JSON.stringify(params);
+    const hit=getCache(key, slug==='countries'||slug==='seasons'||slug==='bookmakers'||slug==='bets'?86400000:slug==='standings'?3600000:300000);
+    if(hit)return res.json(hit);
+    try { const payload=await call(endpoint,params); return res.json(putCache(key,{ok:true,provider:'API-Football',endpoint,results:payload.results||0,response:payload.response||[],paging:payload.paging||{},checkedAt:new Date().toISOString()})); }
+    catch(e){return fail(res,e);}
+  });
+}
+
 export default router;
